@@ -42,11 +42,14 @@ public:
 private:
 	void initFeaturePixmaps();
 	void drawFeatureIcons(QPainter* painter, const QPoint& pos, ComputerControlInterface::Pointer controlInterface) const;
+	void drawAccessBlockBadge( QPainter* painter, const QStyleOptionViewItem& option,
+							   const QString& text, const ComputerControlInterface& controlInterface ) const;
 
 	static constexpr int OverlayIconSize = 32;
 	static constexpr int OverlayIconSpacing = 4;
 	static constexpr int OverlayIconsPadding = 8;
 	static constexpr int OverlayIconsRadius = 6;
+	static constexpr int BadgeVerticalPadding = 8;
 
 	QMap<QUuid, QPixmap> m_featurePixmaps;
 

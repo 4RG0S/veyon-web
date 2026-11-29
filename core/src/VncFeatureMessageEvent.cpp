@@ -26,12 +26,25 @@
 
 #include "SocketDevice.h"
 #include "VncConnection.h"
+#include <utility>
+
 #include "VncFeatureMessageEvent.h"
 
 
-VncFeatureMessageEvent::VncFeatureMessageEvent( const FeatureMessage& featureMessage ) :
-	m_featureMessage( featureMessage )
+VncFeatureMessageEvent::VncFeatureMessageEvent( const FeatureMessage& featureMessage, std::function<void(bool)> completion ) :
+	m_featureMessage( featureMessage ),
+	m_completion( std::move( completion ) )
 {
+}
+
+
+
+VncFeatureMessageEvent::~VncFeatureMessageEvent()
+{
+	if( m_completion )
+	{
+		m_completion( false );
+	}
 }
 
 
@@ -43,5 +56,10 @@ void VncFeatureMessageEvent::fire( rfbClient* client )
 
 	SocketDevice socketDevice( VncConnection::libvncClientDispatcher, client );
 
-	m_featureMessage.sendAsRfbMessage(&socketDevice);
+	const auto sent = m_featureMessage.sendAsRfbMessage( &socketDevice );
+	if( m_completion )
+	{
+		auto completion = std::exchange( m_completion, {} );
+		completion( sent );
+	}
 }

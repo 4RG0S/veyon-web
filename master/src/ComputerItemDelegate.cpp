@@ -39,13 +39,64 @@ ComputerItemDelegate::ComputerItemDelegate(QObject* parent) :
 
 void ComputerItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
-	QStyledItemDelegate::paint(painter, option, index);
+	auto thumbnail = option;
+	thumbnail.rect.adjust( 0, 0, 0, -( option.fontMetrics.height() + BadgeVerticalPadding ) );
+	QStyledItemDelegate::paint(painter, thumbnail, index);
 
 	if (index.isValid() && index.model())
 	{
-		drawFeatureIcons(painter, option.rect.topLeft(),
-						 index.model()->data(index, ComputerControlListModel::ControlInterfaceRole).value<ComputerControlInterface::Pointer>());
+		const auto computer = index.data( ComputerControlListModel::ControlInterfaceRole ).value<ComputerControlInterface::Pointer>();
+		drawFeatureIcons( painter, option.rect.topLeft(), computer );
+		const auto badge = index.data( ComputerControlListModel::AccessBlockRequestRole ).toString();
+		if( computer && badge.isEmpty() == false )
+		{
+			drawAccessBlockBadge( painter, option, badge, *computer );
+		}
 	}
+}
+
+
+
+void ComputerItemDelegate::drawAccessBlockBadge( QPainter* painter, const QStyleOptionViewItem& option,
+												const QString& text, const ComputerControlInterface& controlInterface ) const
+{
+	const auto& request = controlInterface.accessBlockRequest();
+	const bool connected = controlInterface.state() == ComputerControlInterface::State::Connected;
+	const bool dark = option.palette.color( QPalette::Base ).lightness() < 128;
+	QColor ink = dark ? QColor( "#e1e4e9" ) : QColor( "#414950" );
+	QColor fill = dark ? QColor( "#35393e" ) : QColor( "#e9edf0" );
+	if( connected && request.delivery == ComputerControlInterface::AccessBlockRequest::Delivery::Failed )
+	{
+		ink = dark ? QColor( "#ffc7ce" ) : QColor( "#941c2b" );
+		fill = dark ? QColor( "#571e27" ) : QColor( "#fce7ea" );
+	}
+	else if( connected && request.group.isEmpty() == false )
+	{
+		ink = dark ? QColor( "#d4e7ff" ) : QColor( "#164981" );
+		fill = dark ? QColor( "#233e60" ) : QColor( "#e3efff" );
+	}
+
+	constexpr int textPadding = 7;
+	const auto availableWidth = option.rect.width() - 2 * textPadding - 4;
+	if( availableWidth <= 0 )
+	{
+		return;
+	}
+	const auto label = option.fontMetrics.elidedText( text, Qt::ElideMiddle, availableWidth );
+	const auto width = option.fontMetrics.horizontalAdvance( label ) + 2 * textPadding;
+	const auto height = option.fontMetrics.height() + 3;
+	const QRect rect( option.rect.x() + ( option.rect.width() - width ) / 2,
+					  option.rect.bottom() - height - 2, width, height );
+
+	painter->save();
+	painter->setFont( option.font );
+	painter->setRenderHint( QPainter::Antialiasing );
+	painter->setPen( Qt::NoPen );
+	painter->setBrush( fill );
+	painter->drawRoundedRect( rect, 5, 5 );
+	painter->setPen( ink );
+	painter->drawText( rect, Qt::AlignCenter, label );
+	painter->restore();
 }
 
 
@@ -64,11 +115,14 @@ QSize ComputerItemDelegate::sizeHint(const QStyleOptionViewItem& option, const Q
 			const auto rowSize = style->sizeFromContents(QStyle::CT_ItemViewItem, &opt, QSize(), nullptr);
 			maxSize = maxSize.expandedTo(rowSize);
 		}
+		maxSize.rheight() += option.fontMetrics.height() + BadgeVerticalPadding;
 		return maxSize;
 	}
 
 	initStyleOption(&opt, index);
-	return style->sizeFromContents(QStyle::CT_ItemViewItem, &opt, QSize(), nullptr);
+	auto size = style->sizeFromContents(QStyle::CT_ItemViewItem, &opt, QSize(), nullptr);
+	size.rheight() += option.fontMetrics.height() + BadgeVerticalPadding;
+	return size;
 }
 
 

@@ -23,13 +23,17 @@
  */
 
 #include <QCloseEvent>
+#include <QCoreApplication>
+#include <QDir>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QKeyEvent>
 #include <QHostAddress>
 #include <QMenu>
 #include <QMessageBox>
 #include <QSplitter>
+#include <QToolButton>
 
 #include "AboutDialog.h"
 #include "AccessControlProvider.h"
@@ -44,6 +48,7 @@
 #include "MonitoringMode.h"
 #include "NetworkObjectDirectory.h"
 #include "NetworkObjectDirectoryManager.h"
+#include "PlatformCoreFunctions.h"
 #include "PlatformUserFunctions.h"
 #include "SlideshowPanel.h"
 #include "SpotlightPanel.h"
@@ -79,6 +84,30 @@ MainWindow::MainWindow( VeyonMaster &masterCore, QWidget* parent ) :
 	ui->statusBar->addWidget( ui->useCustomComputerPositionsButton );
 	ui->statusBar->addWidget( ui->alignComputersButton );
 	ui->statusBar->addWidget( ui->spacerLabel4 );
+
+#ifdef Q_OS_WIN
+	auto* administratorSettingsButton = new QToolButton( ui->statusBar );
+	administratorSettingsButton->setObjectName( QStringLiteral("administratorSettingsButton") );
+	administratorSettingsButton->setText( tr("Local administrator settings") );
+	administratorSettingsButton->setToolButtonStyle( Qt::ToolButtonTextOnly );
+	ui->statusBar->addPermanentWidget( administratorSettingsButton );
+	connect( administratorSettingsButton, &QToolButton::clicked, this, [this] {
+		const auto configuratorPath = QDir::toNativeSeparators( QDir( QCoreApplication::applicationDirPath() ).filePath(
+			QStringLiteral("veyon-configurator") + VeyonCore::executableSuffix() ) );
+		if( QFileInfo( configuratorPath ).isFile() == false )
+		{
+			QMessageBox::warning( this, tr("Local administrator settings"),
+								  tr("Veyon Configurator is missing from the Veyon installation.") );
+			return;
+		}
+
+		if( VeyonCore::platform().coreFunctions().runProgramAsAdmin( configuratorPath, {} ) == false )
+		{
+			ui->statusBar->showMessage( tr("Opening Veyon Configurator was canceled or failed."), 5000 );
+		}
+	} );
+#endif
+
 	ui->statusBar->addWidget( ui->aboutButton );
 
 	// create all views

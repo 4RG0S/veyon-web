@@ -102,6 +102,7 @@ void ComputerControlInterface::start( QSize scaledFramebufferSize, UpdateMode up
 		connect( vncConnection, &VncConnection::stateChanged, this, &ComputerControlInterface::updateActiveFeatures );
 		connect( vncConnection, &VncConnection::stateChanged, this, &ComputerControlInterface::updateScreens );
 		connect( vncConnection, &VncConnection::stateChanged, this, &ComputerControlInterface::stateChanged );
+		connect( vncConnection, &VncConnection::featureMessageSent, this, &ComputerControlInterface::updateAccessBlockDelivery );
 
 		connect( m_connection, &VeyonConnection::featureMessageReceived, this, &ComputerControlInterface::handleFeatureMessage );
 		connect( m_connection, &VeyonConnection::featureMessageReceived, this, &ComputerControlInterface::resetWatchdog );
@@ -322,6 +323,35 @@ void ComputerControlInterface::sendFeatureMessage(const FeatureMessage& featureM
 	if( m_connection && m_connection->isConnected() )
 	{
 		m_connection->sendFeatureMessage(featureMessage);
+	}
+}
+
+
+
+void ComputerControlInterface::sendAccessBlockRequest( const FeatureMessage& message, const QString& group,
+													const QStringList& urls, const QStringList& apps )
+{
+	m_accessBlockRequestId = QUuid::createUuid();
+	m_accessBlockRequest = { group, urls, apps, QDateTime::currentDateTime(), AccessBlockRequest::Delivery::Queued };
+	if( m_connection && m_connection->isConnected() )
+	{
+		m_connection->sendFeatureMessage( message, m_accessBlockRequestId );
+	}
+	else
+	{
+		m_accessBlockRequest.delivery = AccessBlockRequest::Delivery::Failed;
+	}
+	Q_EMIT accessBlockRequestChanged();
+}
+
+
+
+void ComputerControlInterface::updateAccessBlockDelivery( const QUuid& requestId, bool sent )
+{
+	if( requestId == m_accessBlockRequestId )
+	{
+		m_accessBlockRequest.delivery = sent ? AccessBlockRequest::Delivery::Sent : AccessBlockRequest::Delivery::Failed;
+		Q_EMIT accessBlockRequestChanged();
 	}
 }
 

@@ -24,6 +24,8 @@
 
 #pragma once
 
+#include <QDateTime>
+
 #include "Computer.h"
 #include "Feature.h"
 #include "Lockable.h"
@@ -166,6 +168,22 @@ public:
 	}
 
 	void sendFeatureMessage(const FeatureMessage& featureMessage);
+
+	struct AccessBlockRequest
+	{
+		enum class Delivery { Queued, Sent, Failed };
+
+		QString group;
+		QStringList urls;
+		QStringList apps;
+		QDateTime time;
+		Delivery delivery{ Delivery::Queued };
+	};
+
+	const AccessBlockRequest& accessBlockRequest() const { return m_accessBlockRequest; }
+	void sendAccessBlockRequest( const FeatureMessage& message, const QString& group,
+								 const QStringList& urls, const QStringList& apps );
+
 	bool isMessageQueueEmpty();
 
 	void setUpdateMode( UpdateMode updateMode );
@@ -206,6 +224,7 @@ private:
 	void updateScreens();
 
 	void handleFeatureMessage( const FeatureMessage& message );
+	void updateAccessBlockDelivery( const QUuid& requestId, bool sent );
 
 	static constexpr int ConnectionWatchdogPingDelay = 10000;
 	static constexpr int ConnectionWatchdogTimeout = ConnectionWatchdogPingDelay*2;
@@ -225,6 +244,8 @@ private:
 	ScreenList m_screens;
 	FeatureUidList m_activeFeatures;
 	Feature::Uid m_designatedModeFeature;
+	AccessBlockRequest m_accessBlockRequest;
+	QUuid m_accessBlockRequestId;
 
 	QSize m_scaledFramebufferSize{};
 	int m_timestamp{0};
@@ -250,6 +271,7 @@ Q_SIGNALS:
 	void screensChanged();
 	void stateChanged();
 	void activeFeaturesChanged();
+	void accessBlockRequestChanged();
 	void propertyChanged(QUuid propertyId);
 
 };

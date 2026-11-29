@@ -84,6 +84,8 @@ public:
 
 	bool controlFeature( Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
 						const ComputerControlInterfaceList& computerControlInterfaces ) override;
+	bool startFeature( VeyonMasterInterface& master, const Feature& feature,
+					   const ComputerControlInterfaceList& computerControlInterfaces ) override;
 
 	bool handleFeatureMessage( VeyonServerInterface& server,
 							   const MessageContext& messageContext,
@@ -96,9 +98,14 @@ public:
 	ConfigurationPage* createConfigurationPage() override;
 
 private:
+	void showBlockDialog( VeyonMasterInterface& master );
+	void sendBlockRequest( const QStringList& urls, const QStringList& apps,
+						   const ComputerControlInterfaceList& computers, const QString* trackedGroup = nullptr );
+
 	AccessBlockConfiguration m_configuration;
 
 	const Feature m_accessBlockFeature;
+	const Feature m_accessBlockGroupsFeature;
 	const Feature m_accessBlockV2Feature;
 	const FeatureList m_features;
 

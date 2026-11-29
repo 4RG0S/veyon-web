@@ -22,6 +22,7 @@
  *
  */
 
+#include <QLocale>
 #include <QPainter>
 
 #include "ComputerControlListModel.h"
@@ -116,6 +117,19 @@ QVariant ComputerControlListModel::data( const QModelIndex& index, int role ) co
 
 	case ControlInterfaceRole:
 		return QVariant::fromValue( computerControl );
+
+	case AccessBlockRequestRole:
+	case Qt::AccessibleDescriptionRole:
+		if( computerControl->state() == ComputerControlInterface::State::Disconnected ||
+			computerControl->state() == ComputerControlInterface::State::HostOffline )
+		{
+			return tr("Offline");
+		}
+		if( computerControl->state() == ComputerControlInterface::State::Connected )
+		{
+			return accessBlockRequestText( computerControl->accessBlockRequest() );
+		}
+		return {};
 
 	default:
 		break;
@@ -282,7 +296,8 @@ QVariant ComputerControlListModel::uidRoleData(const ComputerControlInterface::P
 void ComputerControlListModel::updateState( const QModelIndex& index )
 {
 	Q_EMIT stateChanged(index);
-	Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::DecorationRole, Qt::SizeHintRole, Qt::ToolTipRole, FramebufferRole});
+	Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::DecorationRole, Qt::SizeHintRole, Qt::ToolTipRole,
+									 Qt::AccessibleDescriptionRole, FramebufferRole, AccessBlockRequestRole});
 }
 
 
@@ -355,6 +370,11 @@ void ComputerControlListModel::startComputerControlInterface( ComputerControlInt
 
 	connect(controlInterface, &ComputerControlInterface::activeFeaturesChanged,
 			this, [=, this] () { updateActiveFeatures(interfaceIndex(controlInterface)); });
+
+	connect(controlInterface, &ComputerControlInterface::accessBlockRequestChanged, this, [=, this] {
+		const auto index = interfaceIndex(controlInterface);
+		Q_EMIT dataChanged(index, index, { AccessBlockRequestRole, Qt::ToolTipRole, Qt::AccessibleDescriptionRole });
+	});
 
 	connect(controlInterface, &ComputerControlInterface::stateChanged,
 			this, [=, this] () { updateState(interfaceIndex(controlInterface)); });
@@ -454,6 +474,27 @@ QImage ComputerControlListModel::computerDecorationRole( const ComputerControlIn
 
 
 
+QString ComputerControlListModel::accessBlockRequestText( const ComputerControlInterface::AccessBlockRequest& request )
+{
+	if( request.time.isValid() == false )
+	{
+		return {};
+	}
+
+	QString status;
+	if( request.delivery == ComputerControlInterface::AccessBlockRequest::Delivery::Failed )
+	{
+		status = tr("Send failed");
+	}
+	else
+	{
+		status = request.group.isEmpty() ? tr("Unblock requested") : tr("Block requested");
+	}
+	return request.group.isEmpty() ? status : QStringLiteral("%1 · %2").arg( request.group, status );
+}
+
+
+
 QString ComputerControlListModel::computerToolTipRole( const ComputerControlInterface::Pointer& controlInterface ) const
 {
 	const QString state( computerStateDescription( controlInterface ) );
@@ -470,12 +511,22 @@ QString ComputerControlListModel::computerToolTipRole( const ComputerControlInte
 	const QString user(userInformation(controlInterface));
 	const QString features = activeFeaturesInformation(controlInterface);
 
-	if (controlInterface->state() != ComputerControlInterface::State::Connected)
+	auto tooltip = QStringLiteral("<b>%1</b><br>%2<br>%3<br>%4").arg(state, name, location, host);
+	if( controlInterface->state() == ComputerControlInterface::State::Connected )
 	{
-		return QStringLiteral("<b>%1</b><br>%2<br>%3<br>%4").arg(state, name, location, host);
+		tooltip += QStringLiteral("<br>%1<br>%2").arg( features, user );
 	}
 
-	return QStringLiteral("<b>%1</b><br>%2<br>%3<br>%4<br>%5<br>%6").arg(state, name, location, host, features, user);
+	const auto& request = controlInterface->accessBlockRequest();
+	if( request.time.isValid() )
+	{
+		const auto time = QLocale().toString( request.time, QLocale::ShortFormat );
+		tooltip += QStringLiteral("<br><b>%1</b><br>%2<br>%3<br>%4")
+			.arg( accessBlockRequestText( request ).toHtmlEscaped(), tr("Last request: %1").arg( time.toHtmlEscaped() ),
+				  tr("Domains and URLs: %1").arg( request.urls.join( QStringLiteral(", ") ).toHtmlEscaped() ),
+				  tr("Applications: %1").arg( request.apps.join( QStringLiteral(", ") ).toHtmlEscaped() ) );
+	}
+	return tooltip;
 }
 
 

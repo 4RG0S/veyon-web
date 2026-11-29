@@ -221,6 +221,7 @@ VncConnection::~VncConnection()
 		terminate();
 		wait();
 	}
+	qDeleteAll( m_eventQueue );
 }
 
 
@@ -697,6 +698,24 @@ void VncConnection::closeConnection()
 	}
 
 	setState( State::Disconnected );
+
+	QList<VncEvent*> abandoned;
+	{
+		QMutexLocker lock( &m_eventQueueMutex );
+		for( auto event = m_eventQueue.begin(); event != m_eventQueue.end(); )
+		{
+			if( (*event)->discardOnDisconnect() )
+			{
+				abandoned.append( *event );
+				event = m_eventQueue.erase( event );
+			}
+			else
+			{
+				++event;
+			}
+		}
+	}
+	qDeleteAll( abandoned );
 }
 
 
@@ -889,14 +908,16 @@ void VncConnection::deleteLaterInMainThread()
 
 void VncConnection::enqueueEvent(VncEvent* event)
 {
+	QMutexLocker lock( &m_eventQueueMutex );
 	if( state() != State::Connected )
 	{
+		lock.unlock();
+		delete event;
 		return;
 	}
 
-	m_eventQueueMutex.lock();
 	m_eventQueue.enqueue( event );
-	m_eventQueueMutex.unlock();
+	lock.unlock();
 
 	m_updateIntervalSleeper.wakeAll();
 }

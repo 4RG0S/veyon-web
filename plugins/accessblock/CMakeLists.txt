@@ -10,6 +10,11 @@ build_veyon_plugin(accessblock
 	AccessBlockConfiguration.h
 	AccessBlockConfigurationPage.cpp
 	AccessBlockConfigurationPage.h
+	AccessBlockApplyDialog.cpp
+	AccessBlockApplyDialog.h
+	AccessBlockGroupSettings.h
+	AccessBlockGroupsDialog.cpp
+	AccessBlockGroupsDialog.h
 	UrlBlocker.cpp
 	UrlBlocker.h
 	ProcessBlocker.cpp

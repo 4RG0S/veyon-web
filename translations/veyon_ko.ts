@@ -1,5 +1,134 @@
 <?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="ko">
 <context>
+    <name>AccessBlockApplyDialog</name>
+    <message>
+        <source>Block</source>
+        <translation>차단</translation>
+    </message>
+    <message>
+        <source>Block access</source>
+        <translation>접근 차단</translation>
+    </message>
+    <message>
+        <source>Selected computers</source>
+        <translation>선택한 PC</translation>
+    </message>
+    <message>
+        <source>%1 (offline)</source>
+        <translation>%1 (오프라인)</translation>
+    </message>
+    <message>
+        <source>Choose a group</source>
+        <translation>그룹을 선택하세요</translation>
+    </message>
+    <message>
+        <source>Common rules only</source>
+        <translation>공통 목록만</translation>
+    </message>
+    <message>
+        <source>Block group</source>
+        <translation>차단 그룹</translation>
+    </message>
+    <message>
+        <source>Domains and URL patterns</source>
+        <translation>도메인 및 URL 패턴</translation>
+    </message>
+    <message>
+        <source>Applications</source>
+        <translation>앱</translation>
+    </message>
+    <message>
+        <source>Unblock access</source>
+        <translation>차단 해제</translation>
+    </message>
+</context>
+<context>
+    <name>AccessBlockFeaturePlugin</name>
+    <message>
+        <source>Block access</source>
+        <translation>접근 차단</translation>
+    </message>
+    <message>
+        <source>Block groups</source>
+        <translation>차단 그룹</translation>
+    </message>
+    <message>
+        <source>Edit the rules in each block group.</source>
+        <translation>그룹별 차단 목록을 편집합니다.</translation>
+    </message>
+    <message>
+        <source>Choose a block group for the selected computers.</source>
+        <translation>선택한 PC에 적용할 차단 그룹을 고릅니다.</translation>
+    </message>
+    <message>
+        <source>Select one or more computers first.</source>
+        <translation>먼저 PC를 한 대 이상 선택하세요.</translation>
+    </message>
+    <message>
+        <source>All selected computers are offline.</source>
+        <translation>선택한 PC가 모두 오프라인입니다.</translation>
+    </message>
+</context>
+<context>
+    <name>AccessBlockGroupsDialog</name>
+    <message>
+        <source>Block groups</source>
+        <translation>차단 그룹</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>그룹</translation>
+    </message>
+    <message>
+        <source>Add group</source>
+        <translation>그룹 추가</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>이름 변경</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>삭제</translation>
+    </message>
+    <message>
+        <source>Rules</source>
+        <translation>차단 목록</translation>
+    </message>
+    <message>
+        <source>One domain or URL pattern per line</source>
+        <translation>한 줄에 도메인 또는 URL 패턴 하나씩 입력</translation>
+    </message>
+    <message>
+        <source>One executable name per line</source>
+        <translation>한 줄에 실행 파일 이름 하나씩 입력</translation>
+    </message>
+    <message>
+        <source>Domains and URL patterns</source>
+        <translation>도메인 및 URL 패턴</translation>
+    </message>
+    <message>
+        <source>Applications</source>
+        <translation>앱</translation>
+    </message>
+    <message>
+        <source>Common rules are included whenever you apply a block. Edit them on the Access Block page of Veyon Configurator.</source>
+        <translation>공통 목록은 차단을 적용할 때 항상 포함됩니다. Veyon Configurator의 차단 설정에서 편집할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Common rules</source>
+        <translation>공통 차단 목록</translation>
+    </message>
+    <message>
+        <source>Group name</source>
+        <translation>그룹 이름</translation>
+    </message>
+    <message>
+        <source>Choose a group name that is not already in use.</source>
+        <translation>다른 그룹 이름을 입력하세요.</translation>
+    </message>
+</context>
+<context>
     <name>AboutDialog</name>
     <message>
         <source>About Veyon</source>
@@ -1020,6 +1149,34 @@ Make sure that the names of the keys belonging to each other are identical on al
 </context>
 <context>
     <name>ComputerControlListModel</name>
+    <message>
+        <source>Offline</source>
+        <translation>오프라인</translation>
+    </message>
+    <message>
+        <source>Block requested</source>
+        <translation>차단 요청</translation>
+    </message>
+    <message>
+        <source>Unblock requested</source>
+        <translation>해제 요청</translation>
+    </message>
+    <message>
+        <source>Send failed</source>
+        <translation>전송 실패</translation>
+    </message>
+    <message>
+        <source>Last request: %1</source>
+        <translation>마지막 요청 시각 %1</translation>
+    </message>
+    <message>
+        <source>Domains and URLs: %1</source>
+        <translation>도메인 및 URL %1</translation>
+    </message>
+    <message>
+        <source>Applications: %1</source>
+        <translation>앱 %1</translation>
+    </message>
     <message>
         <source>Name: %1</source>
         <translation>이름: %1</translation>
@@ -3167,6 +3324,18 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Search users and computers</source>
         <translation>사용자 또는 컴퓨터 검색</translation>
+    </message>
+    <message>
+        <source>Local administrator settings</source>
+        <translation>이 PC의 관리자 설정</translation>
+    </message>
+    <message>
+        <source>Veyon Configurator is missing from the Veyon installation.</source>
+        <translation>Veyon 설치 폴더에서 Veyon Configurator를 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Opening Veyon Configurator was canceled or failed.</source>
+        <translation>Veyon Configurator 실행이 취소되었거나 실패했습니다.</translation>
     </message>
     <message>
         <source>Align computers to grid</source>

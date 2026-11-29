@@ -37,6 +37,7 @@ class ComputerControlListModel : public ComputerListModel
 	Q_OBJECT
 public:
 	explicit ComputerControlListModel( VeyonMaster* masterCore, QObject* parent = nullptr );
+	static constexpr int AccessBlockRequestRole = ControlInterfaceRole + 1;
 
 	int rowCount( const QModelIndex& parent = QModelIndex() ) const override;
 
@@ -84,6 +85,7 @@ private:
 	QImage scaleAndAlignIcon( const QImage& icon, QSize size ) const;
 	QImage computerDecorationRole( const ComputerControlInterface::Pointer& controlInterface ) const;
 	QString computerToolTipRole( const ComputerControlInterface::Pointer& controlInterface ) const;
+	static QString accessBlockRequestText( const ComputerControlInterface::AccessBlockRequest& request );
 	QString computerDisplayRole( const ComputerControlInterface::Pointer& controlInterface ) const;
 	QString computerSortRole( const ComputerControlInterface::Pointer& controlInterface ) const;
 	static QString computerStateDescription( const ComputerControlInterface::Pointer& controlInterface );

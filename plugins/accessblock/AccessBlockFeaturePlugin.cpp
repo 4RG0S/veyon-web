@@ -22,9 +22,15 @@
  *
  */
 
+#include <QMessageBox>
+
 #include "AccessBlockFeaturePlugin.h"
+#include "AccessBlockApplyDialog.h"
 #include "AccessBlockConfigurationPage.h"
+#include "AccessBlockGroupSettings.h"
+#include "AccessBlockGroupsDialog.h"
 #include "ComputerControlInterface.h"
+#include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
 
 
@@ -32,17 +38,103 @@ AccessBlockFeaturePlugin::AccessBlockFeaturePlugin( QObject* parent ) :
 	QObject( parent ),
 	m_configuration( &VeyonCore::config() ),
 	m_accessBlockFeature( QStringLiteral( "AccessBlock" ),
-						  Feature::Flag::Mode | Feature::Flag::AllComponents,
+						  Feature::Flag::Action | Feature::Flag::AllComponents,
 						  AccessBlockProtocol::legacyFeatureUid(),
 						  Feature::Uid(),
-						  tr( "Block access" ), tr( "Unblock access" ),
-						  tr( "Block access to certain URLs and applications on all computers." ) ),
+						  tr( "Block access" ), {},
+						  tr( "Choose a block group for the selected computers." ) ),
+	m_accessBlockGroupsFeature( QStringLiteral("AccessBlockGroups"), Feature::Flag::Action | Feature::Flag::Master,
+								Feature::Uid{ QStringLiteral("1ee8cff3-96c6-42a6-a634-3fe686a31e97") }, Feature::Uid(),
+								tr("Block groups"), {}, tr("Edit the rules in each block group."),
+								QStringLiteral(":/core/document-edit.png") ),
 	m_accessBlockV2Feature( QStringLiteral( "AccessBlockPolicyV2" ),
 							Feature::Flag::Meta | Feature::Flag::AllComponents,
 							AccessBlockProtocol::policyV2FeatureUid(),
 							Feature::Uid(), {}, {}, {} ),
-	m_features( { m_accessBlockFeature, m_accessBlockV2Feature } )
+	m_features( { m_accessBlockFeature, m_accessBlockGroupsFeature, m_accessBlockV2Feature } )
 {
+}
+
+
+
+bool AccessBlockFeaturePlugin::startFeature( VeyonMasterInterface& master, const Feature& feature,
+											 const ComputerControlInterfaceList& )
+{
+	if( feature == m_accessBlockGroupsFeature )
+	{
+		AccessBlockUserConfiguration userConfig( master.userConfigurationObject() );
+		AccessBlockGroupsDialog dialog( userConfig.groupSettings(), m_configuration.blockedUrls(),
+									m_configuration.blockedApps(), master.mainWindow() );
+		if( dialog.exec() == QDialog::Accepted )
+		{
+			userConfig.setGroupSettings( dialog.settings() );
+			userConfig.flushStore();
+		}
+		return true;
+	}
+	if( feature == m_accessBlockFeature )
+	{
+		showBlockDialog( master );
+		return true;
+	}
+	return false;
+}
+
+
+
+void AccessBlockFeaturePlugin::showBlockDialog( VeyonMasterInterface& master )
+{
+	auto selectedComputers = master.selectedComputerControlInterfaces();
+	selectedComputers.removeAll( {} );
+	if( selectedComputers.isEmpty() )
+	{
+		QMessageBox::information( master.mainWindow(), tr("Block access"), tr("Select one or more computers first.") );
+		return;
+	}
+
+	AccessBlockUserConfiguration userConfig( master.userConfigurationObject() );
+	AccessBlockGroupSettings settings( userConfig.groupSettings() );
+	AccessBlockApplyDialog dialog( settings, m_configuration.blockedUrls(), m_configuration.blockedApps(),
+								   selectedComputers, master.mainWindow() );
+	const auto result = dialog.exec();
+	if( result == QDialog::Rejected )
+	{
+		return;
+	}
+
+	ComputerControlInterfaceList connectedComputers;
+	for( const auto& computer : selectedComputers )
+	{
+		if( computer->state() == ComputerControlInterface::State::Connected )
+		{
+			connectedComputers.append( computer );
+		}
+	}
+	if( connectedComputers.isEmpty() )
+	{
+		QMessageBox::information( master.mainWindow(), tr("Block access"), tr("All selected computers are offline.") );
+		return;
+	}
+	if( result == AccessBlockApplyDialog::Unblock )
+	{
+		const QString groupName;
+		sendBlockRequest( {}, {}, connectedComputers, &groupName );
+		return;
+	}
+
+	const auto groupName = dialog.groupName();
+	sendBlockRequest( dialog.urls(), dialog.apps(), connectedComputers, &groupName );
+	const auto groupId = dialog.groupId();
+	for( const auto& computer : connectedComputers )
+	{
+		const auto uid = computer->computer().networkObjectUid();
+		if( uid.isNull() == false )
+		{
+			settings.assignments.insert( uid.toString( QUuid::WithoutBraces ), groupId );
+		}
+	}
+	userConfig.setGroupSettings( settings.toJson() );
+	userConfig.flushStore();
 }
 
 
@@ -67,45 +159,43 @@ bool AccessBlockFeaturePlugin::controlFeature( Feature::Uid featureUid, Operatio
 				? arguments.value( argToString(Argument::BlockedApps) ).toStringList()
 				: m_configuration.blockedApps();
 
-		sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}
-						   .addArgument(Argument::BlockedUrls, urls)
-						   .addArgument(Argument::BlockedApps, apps),
-						   computerControlInterfaces);
-		const auto query = AccessBlockProtocol::makeMessage(
-				AccessBlockProtocol::Command::QueryCapabilities );
-		AccessBlockProtocol::Envelope queryEnvelope;
-		AccessBlockProtocol::decode( query, &queryEnvelope, nullptr );
-		for( const auto& computerControlInterface : computerControlInterfaces )
-		{
-			computerControlInterface.data()->QObject::setProperty(
-					"accessBlockV2PendingCommandId", queryEnvelope.commandId );
-		}
-		sendFeatureMessage( query, computerControlInterfaces );
-
+		sendBlockRequest( urls, apps, computerControlInterfaces );
 		return true;
 	}
 
 	if( operation == Operation::Stop )
 	{
-		sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}
-						   .addArgument(Argument::BlockedUrls, QStringList{})
-						   .addArgument(Argument::BlockedApps, QStringList{}),
-						   computerControlInterfaces);
-		const auto query = AccessBlockProtocol::makeMessage(
-				AccessBlockProtocol::Command::QueryCapabilities );
-		AccessBlockProtocol::Envelope queryEnvelope;
-		AccessBlockProtocol::decode( query, &queryEnvelope, nullptr );
-		for( const auto& computerControlInterface : computerControlInterfaces )
-		{
-			computerControlInterface.data()->QObject::setProperty(
-					"accessBlockV2PendingCommandId", queryEnvelope.commandId );
-		}
-		sendFeatureMessage( query, computerControlInterfaces );
-
+		sendBlockRequest( {}, {}, computerControlInterfaces );
 		return true;
 	}
 
 	return false;
+}
+
+
+
+void AccessBlockFeaturePlugin::sendBlockRequest( const QStringList& urls, const QStringList& apps,
+												const ComputerControlInterfaceList& computers, const QString* trackedGroup )
+{
+	FeatureMessage request{m_accessBlockFeature.uid(), FeatureMessage::Command::Default};
+	request.addArgument( Argument::BlockedUrls, urls );
+	request.addArgument( Argument::BlockedApps, apps );
+	const auto query = AccessBlockProtocol::makeMessage( AccessBlockProtocol::Command::QueryCapabilities );
+	AccessBlockProtocol::Envelope queryEnvelope;
+	AccessBlockProtocol::decode( query, &queryEnvelope, nullptr );
+	for( const auto& computer : computers )
+	{
+		if( trackedGroup )
+		{
+			computer->sendAccessBlockRequest( request, *trackedGroup, urls, apps );
+		}
+		else
+		{
+			computer->sendFeatureMessage( request );
+		}
+		computer.data()->QObject::setProperty( "accessBlockV2PendingCommandId", queryEnvelope.commandId );
+		computer->sendFeatureMessage( query );
+	}
 }
 
 
@@ -280,3 +370,4 @@ ConfigurationPage* AccessBlockFeaturePlugin::createConfigurationPage()
 
 
 IMPLEMENT_CONFIG_PROXY(AccessBlockConfiguration)
+IMPLEMENT_CONFIG_PROXY(AccessBlockUserConfiguration)

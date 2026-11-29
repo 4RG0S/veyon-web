@@ -24,6 +24,8 @@
 
 #pragma once
 
+#include <QJsonObject>
+
 #include "VeyonConfiguration.h"
 #include "Configuration/Proxy.h"
 
@@ -32,3 +34,8 @@
 	OP( AccessBlockConfiguration, m_configuration, QStringList, blockedApps, setBlockedApps, "BlockedApps", "AccessBlock", QStringList(), Configuration::Property::Flag::Standard )	\
 
 DECLARE_CONFIG_PROXY(AccessBlockConfiguration, FOREACH_ACCESS_BLOCK_CONFIG_PROPERTY)
+
+#define FOREACH_ACCESS_BLOCK_USER_CONFIG_PROPERTY(OP) \
+	OP( AccessBlockUserConfiguration, m_configuration, QJsonObject, groupSettings, setGroupSettings, "GroupSettings", "AccessBlock", QJsonObject(), Configuration::Property::Flag::Standard )
+
+DECLARE_CONFIG_PROXY(AccessBlockUserConfiguration, FOREACH_ACCESS_BLOCK_USER_CONFIG_PROPERTY)

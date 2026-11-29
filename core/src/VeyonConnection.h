@@ -75,7 +75,7 @@ public:
 		m_authenticationProxy = authenticationProxy;
 	}
 
-	void sendFeatureMessage(const FeatureMessage& featureMessage);
+	void sendFeatureMessage( const FeatureMessage& featureMessage, const QUuid& requestId = {} );
 
 	bool handleServerMessage( rfbClient* client, uint8_t msg );
 

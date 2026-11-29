@@ -34,6 +34,7 @@
 #include <QReadWriteLock>
 #include <QThread>
 #include <QTimer>
+#include <QUuid>
 #include <QWaitCondition>
 
 #include "SocketDevice.h"
@@ -165,6 +166,7 @@ Q_SIGNALS:
 	void cursorShapeUpdated( const QImage& cursorShape, int xh, int yh );
 	void gotCut( const QString& text );
 	void stateChanged();
+	void featureMessageSent( const QUuid& requestId, bool sent );
 
 protected:
 	void run() override;

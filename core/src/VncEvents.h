@@ -35,6 +35,7 @@ class VncEvent
 public:
 	virtual ~VncEvent() = default;
 	virtual void fire( rfbClient* client ) = 0;
+	virtual bool discardOnDisconnect() const { return false; }
 
 } ;
 

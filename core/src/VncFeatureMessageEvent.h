@@ -24,6 +24,8 @@
 
 #pragma once
 
+#include <functional>
+
 #include "FeatureMessage.h"
 #include "VncEvents.h"
 
@@ -32,11 +34,14 @@
 class VncFeatureMessageEvent : public VncEvent
 {
 public:
-	explicit VncFeatureMessageEvent( const FeatureMessage& featureMessage );
+	explicit VncFeatureMessageEvent( const FeatureMessage& featureMessage, std::function<void(bool)> completion = {} );
+	~VncFeatureMessageEvent() override;
 
 	void fire( rfbClient* client ) override;
+	bool discardOnDisconnect() const override { return bool( m_completion ); }
 
 private:
 	FeatureMessage m_featureMessage;
+	std::function<void(bool)> m_completion;
 
 } ;
