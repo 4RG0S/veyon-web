@@ -58,6 +58,14 @@ constexpr wchar_t EdgeOwnershipKey[] = L"SOFTWARE\\Veyon\\AccessBlock\\BrowserOw
 constexpr qsizetype MaximumBrowserPolicyEntries = 1000;
 constexpr UINT32 DynamicWfpSessionFlag = 0x00000001;
 
+// MinGW-w64's fwpmu.h omits these Windows SDK identifiers.
+constexpr GUID WfpRemoteAddressCondition =
+{ 0xb235ae9a, 0x1d64, 0x49b8, { 0xa4, 0x4c, 0x5f, 0xf3, 0xd9, 0x09, 0x50, 0x45 } };
+constexpr GUID WfpConnectV4Layer =
+{ 0xc38d57d1, 0x05a7, 0x4c33, { 0x90, 0x4f, 0x7f, 0xbc, 0xee, 0xe6, 0x0e, 0x82 } };
+constexpr GUID WfpConnectV6Layer =
+{ 0x4a72393b, 0x319f, 0x44bc, { 0x84, 0xc3, 0xba, 0x54, 0xdc, 0xb3, 0xb6, 0xb4 } };
+
 const GUID AccessBlockSublayer =
 { 0x9bf09f59, 0x6fe5, 0x4fef, { 0x9e, 0xb6, 0x37, 0xd5, 0x42, 0x64, 0xa1, 0xd2 } };
 
@@ -646,8 +654,9 @@ bool writeOwnedPolicyValues( const wchar_t* policyKey,
 			obsoleteOwnedNames.insert( it.key().toULongLong(), it.key() );
 		}
 	}
-	for( auto it = obsoleteOwnedNames.crbegin(); it != obsoleteOwnedNames.crend(); ++it )
+	for( auto it = obsoleteOwnedNames.cend(); it != obsoleteOwnedNames.cbegin(); )
 	{
+		--it;
 		const auto& name = it.value();
 		const auto oldValue = currentState.ownedValues.value( name );
 		const auto oldHash = QString::fromLatin1( policyValueHash( oldValue ) );
@@ -994,7 +1003,7 @@ void UrlBlocker::replaceNetworkFilters(
 		const auto& domain = resolvedAddress.first;
 		const auto& address = resolvedAddress.second;
 		FWPM_FILTER_CONDITION0 condition{};
-		condition.fieldKey = FWPM_CONDITION_IP_REMOTE_ADDRESS;
+		condition.fieldKey = WfpRemoteAddressCondition;
 		condition.matchType = FWP_MATCH_EQUAL;
 
 		FWP_BYTE_ARRAY16 ipv6Address{};
@@ -1006,7 +1015,7 @@ void UrlBlocker::replaceNetworkFilters(
 		else if( address.protocol() == QAbstractSocket::IPv6Protocol )
 		{
 			const auto bytes = address.toIPv6Address();
-			std::copy( bytes.cbegin(), bytes.cend(), std::begin( ipv6Address.byteArray16 ) );
+			std::copy( std::begin( bytes.c ), std::end( bytes.c ), std::begin( ipv6Address.byteArray16 ) );
 			condition.conditionValue.type = FWP_BYTE_ARRAY16_TYPE;
 			condition.conditionValue.byteArray16 = &ipv6Address;
 		}
@@ -1020,7 +1029,7 @@ void UrlBlocker::replaceNetworkFilters(
 		filter.displayData.name = const_cast<wchar_t*>( filterName.c_str() );
 		filter.subLayerKey = accessBlockSublayerKey();
 		filter.layerKey = address.protocol() == QAbstractSocket::IPv4Protocol
-				? FWPM_LAYER_ALE_AUTH_CONNECT_V4 : FWPM_LAYER_ALE_AUTH_CONNECT_V6;
+				? WfpConnectV4Layer : WfpConnectV6Layer;
 		filter.action.type = FWP_ACTION_BLOCK;
 		filter.weight.type = FWP_EMPTY;
 		filter.numFilterConditions = 1;

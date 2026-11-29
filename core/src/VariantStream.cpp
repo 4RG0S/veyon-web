@@ -41,7 +41,7 @@ QVariant VariantStream::read() // Flawfinder: ignore
 	QVariant v;
 
 	m_dataStream.startTransaction();
-	const auto isValid = checkVariant(0);
+	const auto isValid = checkVariant(0) && m_dataStream.status() == QDataStream::Ok;
 	m_dataStream.rollbackTransaction();
 
 	if (isValid == false)
@@ -49,6 +49,8 @@ QVariant VariantStream::read() // Flawfinder: ignore
 		return {};
 	}
 
+	// Rolling back a successful validation leaves the stream in ReadPastEnd.
+	m_dataStream.resetStatus();
 	m_dataStream >> v;
 
 	if( v.isValid() == false || v.isNull() )
