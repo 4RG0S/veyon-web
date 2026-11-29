@@ -54,11 +54,11 @@ QSize ScreenCapture::screenSize() const
 
 
 
-void ScreenCapture::ensureResources( int width, int height )
+bool ScreenCapture::ensureResources( int width, int height )
 {
 	if( m_memDc != nullptr && m_bitmap != nullptr && m_width == width && m_height == height )
 	{
-		return;
+		return true;
 	}
 
 	releaseResources();
@@ -66,25 +66,30 @@ void ScreenCapture::ensureResources( int width, int height )
 	auto screenDc = static_cast<HDC>( m_screenDc );
 	m_memDc = CreateCompatibleDC( screenDc );
 	m_bitmap = CreateCompatibleBitmap( screenDc, width, height );
-	SelectObject( static_cast<HDC>( m_memDc ), static_cast<HBITMAP>( m_bitmap ) );
+	if( m_memDc == nullptr || m_bitmap == nullptr )
+	{
+		releaseResources();
+		return false;
+	}
 
 	m_width = width;
 	m_height = height;
+	return true;
 }
 
 
 
 void ScreenCapture::releaseResources()
 {
-	if( m_bitmap )
-	{
-		DeleteObject( static_cast<HBITMAP>( m_bitmap ) );
-		m_bitmap = nullptr;
-	}
 	if( m_memDc )
 	{
 		DeleteDC( static_cast<HDC>( m_memDc ) );
 		m_memDc = nullptr;
+	}
+	if( m_bitmap )
+	{
+		DeleteObject( static_cast<HBITMAP>( m_bitmap ) );
+		m_bitmap = nullptr;
 	}
 	m_width = 0;
 	m_height = 0;
@@ -99,13 +104,28 @@ bool ScreenCapture::grab( unsigned char* dst, int width, int height )
 		return false;
 	}
 
-	ensureResources( width, height );
+	if( ensureResources( width, height ) == false )
+	{
+		return false;
+	}
 
 	auto screenDc = static_cast<HDC>( m_screenDc );
 	auto memDc = static_cast<HDC>( m_memDc );
+	auto bitmap = static_cast<HBITMAP>( m_bitmap );
+	const auto previousBitmap = SelectObject( memDc, bitmap );
+	if( previousBitmap == nullptr )
+	{
+		return false;
+	}
 
-	// copy the live desktop into our compatible bitmap
-	if( BitBlt( memDc, 0, 0, width, height, screenDc, 0, 0, SRCCOPY ) == FALSE )
+	const auto copied = BitBlt( memDc, 0, 0, width, height, screenDc, 0, 0, SRCCOPY );
+	// GetDIBits requires the capture bitmap to be deselected.
+	if( SelectObject( memDc, previousBitmap ) == nullptr )
+	{
+		releaseResources();
+		return false;
+	}
+	if( copied == FALSE )
 	{
 		return false;
 	}
@@ -120,6 +140,5 @@ bool ScreenCapture::grab( unsigned char* dst, int width, int height )
 	bmi.bmiHeader.biBitCount = 32;
 	bmi.bmiHeader.biCompression = BI_RGB;
 
-	return GetDIBits( memDc, static_cast<HBITMAP>( m_bitmap ), 0,
-					  static_cast<UINT>( height ), dst, &bmi, DIB_RGB_COLORS ) != 0;
+	return GetDIBits( memDc, bitmap, 0, static_cast<UINT>( height ), dst, &bmi, DIB_RGB_COLORS ) == height;
 }

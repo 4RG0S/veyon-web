@@ -6,17 +6,17 @@ build_veyon_plugin(headless-vnc-server
 	HeadlessVncServer.cpp
 	HeadlessVncServer.h
 	HeadlessVncConfiguration.h
-	ScreenCapture.cpp
-	ScreenCapture.h
 )
+
+if(VEYON_BUILD_WINDOWS)
+	target_sources(headless-vnc-server PRIVATE ScreenCapture.cpp ScreenCapture.h)
+	target_link_libraries(headless-vnc-server PRIVATE gdi32 user32)
+endif()
 
 if(WITH_BUNDLED_LIBVNC)
 	target_link_libraries(headless-vnc-server PRIVATE vncserver)
 else()
 	target_link_libraries(headless-vnc-server PRIVATE LibVNC::LibVNCServer)
 endif()
-
-# GDI screen capture needs the Win32 GDI/user libraries
-target_link_libraries(headless-vnc-server PRIVATE gdi32 user32)
 
 target_compile_options(headless-vnc-server PRIVATE -Wno-parentheses)

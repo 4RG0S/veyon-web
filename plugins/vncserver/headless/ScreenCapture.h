@@ -51,7 +51,7 @@ public:
 	bool grab( unsigned char* dst, int width, int height );
 
 private:
-	void ensureResources( int width, int height );
+	bool ensureResources( int width, int height );
 	void releaseResources();
 
 	void* m_screenDc = nullptr;   // HDC

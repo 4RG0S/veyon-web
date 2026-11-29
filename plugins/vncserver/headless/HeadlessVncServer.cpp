@@ -28,13 +28,16 @@ extern "C" {
 
 #include <array>
 #include <cstdio>
-#include <cstring>
 
 #include <QImage>
 
 #include "HeadlessVncServer.h"
-#include "ScreenCapture.h"
 #include "VeyonConfiguration.h"
+
+#ifdef Q_OS_WIN
+#include <cstring>
+#include "ScreenCapture.h"
+#endif
 
 
 struct HeadlessVncScreen
@@ -47,8 +50,10 @@ struct HeadlessVncScreen
 	rfbScreenInfoPtr rfbScreen{nullptr};
 	std::array<char *, 2> passwords{};
 	QImage framebuffer;
+#ifdef Q_OS_WIN
 	QImage previousFrame;   // last frame sent, for damage tracking
 	ScreenCapture capture;
+#endif
 
 };
 
@@ -92,7 +97,9 @@ bool HeadlessVncServer::runServer( int serverPort, const Password& password )
 	{
 		QThread::msleep( DefaultSleepTime );
 
+#ifdef Q_OS_WIN
 		handleScreenChanges( &screen );
+#endif
 
 		rfbProcessEvents( screen.rfbScreen, 0 );
 	}
@@ -107,10 +114,15 @@ bool HeadlessVncServer::runServer( int serverPort, const Password& password )
 
 bool HeadlessVncServer::initScreen( HeadlessVncScreen* screen )
 {
+#ifdef Q_OS_WIN
 	// size the framebuffer to the real screen so we can mirror it
 	const auto screenSize = screen->capture.screenSize();
 	const int width = screenSize.width() > 0 ? screenSize.width() : DefaultFramebufferWidth;
 	const int height = screenSize.height() > 0 ? screenSize.height() : DefaultFramebufferHeight;
+#else
+	const int width = DefaultFramebufferWidth;
+	const int height = DefaultFramebufferHeight;
+#endif
 
 	screen->framebuffer = QImage( width, height, QImage::Format_RGB32 );
 	screen->framebuffer.fill( m_configuration.backgroundColor() );
@@ -120,6 +132,7 @@ bool HeadlessVncServer::initScreen( HeadlessVncScreen* screen )
 
 
 
+#ifdef Q_OS_WIN
 bool HeadlessVncServer::handleScreenChanges( HeadlessVncScreen* screen )
 {
 	const int width = screen->framebuffer.width();
@@ -151,7 +164,7 @@ bool HeadlessVncServer::handleScreenChanges( HeadlessVncScreen* screen )
 	for( int y = 0; y < height; ++y )
 	{
 		const bool rowChanged =
-			memcmp( current.constScanLine( y ), previous.constScanLine( y ), bytesPerLine ) != 0;
+			std::memcmp( current.constScanLine( y ), previous.constScanLine( y ), bytesPerLine ) != 0;
 
 		if( rowChanged && runStart < 0 )
 		{
@@ -177,6 +190,7 @@ bool HeadlessVncServer::handleScreenChanges( HeadlessVncScreen* screen )
 
 	return anyChange;
 }
+#endif
 
 
 

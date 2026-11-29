@@ -109,7 +109,9 @@ private:
 	bool initVncServer( int serverPort, const VncServerPluginInterface::Password& password,
 						HeadlessVncScreen* screen );
 
+#ifdef Q_OS_WIN
 	bool handleScreenChanges( HeadlessVncScreen* screen );
+#endif
 
 	static void rfbLogDebug(const char* format, ...);
 	static void rfbLogNone(const char* format, ...);
