@@ -192,6 +192,12 @@ public:
 		QUuid revision;
 		bool active{};
 		std::optional<bool> appTerminationConfirmed;
+		std::optional<bool> browserEnforcementUnconfirmed;
+
+		bool blockingConfirmed() const
+		{
+			return active && appTerminationConfirmed == true && browserEnforcementUnconfirmed == false;
+		}
 
 		bool operator==( const AccessBlockStatus& ) const = default;
 	};

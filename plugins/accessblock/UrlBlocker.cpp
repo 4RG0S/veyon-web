@@ -810,6 +810,7 @@ void UrlBlocker::apply( const QStringList& urls, Completion completion )
 		const bool applied = addresses && replaceNetworkFilters( *addresses, &browserUrls );
 		if( applied )
 		{
+			m_browserRulesConfigured = !browserUrls.isEmpty();
 			m_blockedDomains = domains;
 			if( m_blockedDomains.isEmpty() )
 			{
@@ -1177,11 +1178,19 @@ void UrlBlocker::closeNetworkEngine()
 
 bool UrlBlocker::isActive() const
 {
+	return !m_filterIds.isEmpty() || browserPoliciesActive();
+}
+
+
+bool UrlBlocker::browserEnforcementUnconfirmed() const
+{
+	return m_browserRulesConfigured || browserPoliciesActive();
+}
+
+
+bool UrlBlocker::browserPoliciesActive() const
+{
 #ifdef Q_OS_WIN
-	if( m_filterIds.isEmpty() == false )
-	{
-		return true;
-	}
 	// Monitoring samples features frequently, so limit registry checks to once per second.
 	if( m_browserStatusAge.isValid() == false || m_browserStatusAge.hasExpired( 1000 ) )
 	{

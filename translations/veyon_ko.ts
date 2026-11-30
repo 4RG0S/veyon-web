@@ -1174,6 +1174,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>차단</translation>
     </message>
     <message>
+        <source>Browser enforcement unconfirmed</source>
+        <translation>브라우저 차단 미확인</translation>
+    </message>
+    <message>
         <source>App termination unconfirmed</source>
         <translation>앱 종료 미확인</translation>
     </message>

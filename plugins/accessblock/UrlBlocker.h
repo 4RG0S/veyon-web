@@ -50,6 +50,7 @@ public:
 	void apply( const QStringList& urls, Completion completion = {} );
 
 	bool isActive() const;
+	bool browserEnforcementUnconfirmed() const;
 
 private:
 	using ResolvedAddresses = QVector<QPair<QString, QHostAddress>>;
@@ -63,6 +64,7 @@ private:
 	bool replaceNetworkFilters( const ResolvedAddresses& resolvedAddresses, const QStringList* browserUrls = nullptr );
 	void closeNetworkEngine();
 	bool applyBrowserPolicies( const QStringList& urls, const std::function<bool()>& commitNetwork );
+	bool browserPoliciesActive() const;
 
 	QStringList m_blockedDomains;
 	QVector<quint64> m_filterIds;
@@ -77,5 +79,6 @@ private:
 	void* m_filterEngine{};
 	mutable QElapsedTimer m_browserStatusAge;
 	mutable bool m_browserPoliciesActive{};
+	bool m_browserRulesConfigured{};
 
 };

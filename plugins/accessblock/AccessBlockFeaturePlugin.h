@@ -45,6 +45,7 @@ public:
 		PolicyRevision,
 		Active,
 		AppTerminationConfirmed,
+		BrowserEnforcementUnconfirmed,
 	};
 	Q_ENUM(Argument)
 

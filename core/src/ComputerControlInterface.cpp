@@ -350,9 +350,16 @@ QString ComputerControlInterface::accessBlockStatusGroup() const
 
 void ComputerControlInterface::setAccessBlockStatus( AccessBlockStatus status )
 {
-	if( !status.appTerminationConfirmed && status.revision == m_accessBlockStatus.revision )
+	if( status.revision == m_accessBlockStatus.revision )
 	{
-		status.appTerminationConfirmed = m_accessBlockStatus.appTerminationConfirmed;
+		if( !status.appTerminationConfirmed )
+		{
+			status.appTerminationConfirmed = m_accessBlockStatus.appTerminationConfirmed;
+		}
+		if( !status.browserEnforcementUnconfirmed )
+		{
+			status.browserEnforcementUnconfirmed = m_accessBlockStatus.browserEnforcementUnconfirmed;
+		}
 	}
 	if( state() == State::Connected && status.revision.isNull() == false && status != m_accessBlockStatus )
 	{
@@ -412,6 +419,10 @@ void ComputerControlInterface::updateAccessBlockResult( const QUuid& requestId, 
 			if( !status.appTerminationConfirmed && m_accessBlockRequest.apps.isEmpty() )
 			{
 				status.appTerminationConfirmed = true;
+			}
+			if( !status.browserEnforcementUnconfirmed && m_accessBlockRequest.urls.isEmpty() )
+			{
+				status.browserEnforcementUnconfirmed = false;
 			}
 			m_accessBlockStatus = status;
 		}
