@@ -29,7 +29,9 @@
 #include <QHostInfo>
 #include <QCryptographicHash>
 #include <QMap>
+#include <QRegularExpression>
 #include <QSet>
+#include <QUrl>
 
 #include <algorithm>
 #include <iterator>
@@ -739,10 +741,18 @@ bool writeOwnedPolicyValues( const wchar_t* policyKey,
 #endif
 
 
-bool isNetworkDomain( const QString& value )
+bool isNetworkAddress( const QString& value )
 {
-	return value.contains( QStringLiteral( "://" ) ) == false &&
-		value.contains( QLatin1Char( '/' ) ) == false;
+	if( !QHostAddress( value ).isNull() )
+	{
+		return true;
+	}
+	// A leading dot, wildcard, port or query belongs to the browser filter grammar.
+	static const QRegularExpression hostname{QStringLiteral(
+		R"(^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.?$)")};
+	const auto ascii = QUrl::toAce( value );
+	return ascii.size() <= (ascii.endsWith('.') ? 254 : 253) &&
+		   hostname.match( QString::fromLatin1( ascii ) ).hasMatch();
 }
 
 }
@@ -786,7 +796,7 @@ void UrlBlocker::apply( const QStringList& urls, Completion completion )
 			continue;
 		}
 
-		const bool networkDomain = isNetworkDomain( value );
+		const bool networkDomain = isNetworkAddress( value );
 		auto& destination = networkDomain ? domains : browserUrls;
 		if( destination.contains( value, networkDomain ? Qt::CaseInsensitive : Qt::CaseSensitive ) == false )
 		{

@@ -47,7 +47,7 @@ AccessBlockGroupsDialog::AccessBlockGroupsDialog( const QJsonObject& settings, c
 	auto* rulesBox = new QGroupBox( tr("Rules"), this );
 	auto* rulesLayout = new QFormLayout( rulesBox );
 	m_urls->setPlaceholderText( tr("One domain or URL pattern per line") );
-	m_urls->setToolTip( tr("A bare domain uses Windows network filtering. A URL with a scheme or path uses Chrome and Edge policies.") );
+	m_urls->setToolTip( tr("Plain domains and IP addresses use Windows network filtering. Browser URL patterns use Chrome and Edge policies.") );
 	m_apps->setPlaceholderText( tr("One executable name per line") );
 	rulesLayout->addRow( tr("Domains and URL patterns"), m_urls );
 	rulesLayout->addRow( tr("Applications"), m_apps );

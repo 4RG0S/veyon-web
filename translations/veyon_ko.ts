@@ -108,8 +108,8 @@
         <translation>한 줄에 도메인 또는 URL 패턴 하나씩 입력</translation>
     </message>
     <message>
-        <source>A bare domain uses Windows network filtering. A URL with a scheme or path uses Chrome and Edge policies.</source>
-        <translation>도메인만 입력하면 Windows 네트워크에서 차단합니다. 프로토콜이나 경로가 있는 URL은 Chrome과 Edge에서 차단합니다.</translation>
+        <source>Plain domains and IP addresses use Windows network filtering. Browser URL patterns use Chrome and Edge policies.</source>
+        <translation>도메인이나 IP 주소만 입력하면 Windows 네트워크에서 차단합니다. 브라우저 URL 패턴은 Chrome과 Edge 정책으로 설정합니다.</translation>
     </message>
     <message>
         <source>One executable name per line</source>

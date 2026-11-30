@@ -36,8 +36,8 @@
 #include <QVector>
 
 // OWNER: P1 (web/URL blocking).
-// Exact domains are blocked for all applications through Windows Filtering
-// Platform. URL patterns containing a scheme or path use browser policy.
+// Plain domains and IP addresses use Windows Filtering Platform. Browser URL
+// patterns use browser policy.
 class UrlBlocker : public QObject
 {
 public:
