@@ -103,6 +103,7 @@ public:
 	}
 
 	bool hasValidFramebuffer() const;
+	bool framebufferAvailable() const { return vncConnection() && vncConnection()->framebufferAvailable(); }
 
 	QSize screenSize() const;
 
@@ -299,6 +300,7 @@ Q_SIGNALS:
 	void accessControlDetailsChanged();
 	void framebufferSizeChanged();
 	void framebufferUpdated();
+	void framebufferAvailabilityChanged();
 	void userChanged();
 	void sessionInfoChanged();
 	void screensChanged();

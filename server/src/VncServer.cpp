@@ -44,7 +44,8 @@ VncServer::VncServer( QObject* parent ) :
 	VeyonCore::authenticationCredentials().setInternalVncServerPassword(
 				CryptoCore::generateChallenge().toBase64().left( MAXPWLEN ) );
 
-	VncServerPluginInterfaceList defaultVncServerPlugins;
+	QObject* selectedPlugin = nullptr;
+	QObject* defaultPlugin = nullptr;
 
 	for( auto pluginObject : std::as_const( VeyonCore::pluginManager().pluginObjects() ) )
 	{
@@ -63,26 +64,22 @@ VncServer::VncServer( QObject* parent ) :
 
 			if( pluginInterface->uid() == VeyonCore::config().vncServerPlugin() )
 			{
-				m_pluginInterface = vncServerPluginInterface;
+				selectedPlugin = pluginObject;
 			}
-			else if( pluginInterface->flags().testFlag( Plugin::ProvidesDefaultImplementation ) )
+			else if( !defaultPlugin && pluginInterface->flags().testFlag( Plugin::ProvidesDefaultImplementation ) )
 			{
-				defaultVncServerPlugins.append( vncServerPluginInterface ); // clazy:exclude=reserve-candidates
+				defaultPlugin = pluginObject;
 			}
 		}
 	}
 
-	if( m_pluginInterface == nullptr )
+	auto* vncPlugin = selectedPlugin ? selectedPlugin : defaultPlugin;
+	if( !vncPlugin )
 	{
-		if( defaultVncServerPlugins.isEmpty() )
-		{
-			vCritical() << "no VNC server plugins found!";
-		}
-		else
-		{
-			m_pluginInterface = defaultVncServerPlugins.first();
-		}
+		vCritical() << "no VNC server plugins found!";
 	}
+	m_pluginInterface = qobject_cast<VncServerPluginInterface*>( vncPlugin );
+	m_captureInterface = qobject_cast<VncServerCaptureInterface*>( vncPlugin );
 }
 
 
@@ -134,6 +131,12 @@ VncServer::Password VncServer::password() const
 	}
 
 	return VeyonCore::authenticationCredentials().internalVncServerPassword();
+}
+
+
+std::optional<bool> VncServer::framebufferAvailable() const
+{
+	return m_captureInterface ? std::optional{m_captureInterface->framebufferAvailable()} : std::nullopt;
 }
 
 

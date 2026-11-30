@@ -26,6 +26,7 @@
 
 #include "AccessControlProvider.h"
 #include "BuiltinFeatures.h"
+#include "MonitoringMode.h"
 #include "ComputerControlClient.h"
 #include "ComputerControlServer.h"
 #include "FeatureManager.h"
@@ -66,6 +67,13 @@ ComputerControlServer::ComputerControlServer( QObject* parent ) :
 	connect(&m_vncProxyServer, &VncProxyServer::connectionEstablished,
 			 this, &ComputerControlServer::sendAsyncFeatureMessages, Qt::DirectConnection);
 	connect( &m_vncProxyServer, &VncProxyServer::connectionClosed, this, &ComputerControlServer::updateTrayIconToolTip );
+	connect( &m_captureStatusTimer, &QTimer::timeout, this, [this] {
+		const auto clients = m_vncProxyServer.clients();
+		for( auto* client : clients )
+		{
+			updateFramebufferAvailability( client );
+		}
+	} );
 }
 
 
@@ -88,6 +96,10 @@ bool ComputerControlServer::start()
 
 	m_vncServer.prepare();
 	m_vncServer.start();
+	if( m_vncServer.framebufferAvailable().has_value() )
+	{
+		m_captureStatusTimer.start( 250 );
+	}
 
 	return true;
 }
@@ -151,6 +163,25 @@ bool ComputerControlServer::sendFeatureMessageReply( const MessageContext& conte
 	}
 
 	return false;
+}
+
+
+bool ComputerControlServer::updateFramebufferAvailability( VncProxyConnection* connection )
+{
+	const auto available = m_vncServer.framebufferAvailable();
+	if( available && connection->canSendAsyncMessage() )
+	{
+		auto* socket = connection->proxyClientSocket();
+		const auto property = "screenCaptureAvailable";
+		const auto previous = socket->property( property );
+		if( (!previous.isValid() || previous.toBool() != *available) &&
+			sendFeatureMessageReply( MessageContext{socket},
+				VeyonCore::builtinFeatures().monitoringMode().framebufferAvailabilityMessage( *available ) ) )
+		{
+			socket->setProperty( property, *available );
+		}
+	}
+	return available.value_or( true );
 }
 
 
@@ -305,6 +336,7 @@ QFutureWatcher<QMap<QString, QString>>* ComputerControlServer::resolveFQDNs( con
 
 void ComputerControlServer::sendAsyncFeatureMessages(VncProxyConnection* connection)
 {
+	updateFramebufferAvailability( connection );
 	VeyonCore::featureManager().sendAsyncFeatureMessages(*this, MessageContext{connection->proxyClientSocket()});
 }
 

@@ -25,7 +25,9 @@
 #include "rfb/rfbclient.h"
 
 #include "AuthenticationProxy.h"
+#include "BuiltinFeatures.h"
 #include "CryptoCore.h"
+#include "MonitoringMode.h"
 #include "PlatformUserFunctions.h"
 #include "SocketDevice.h"
 #include "VariantArrayMessage.h"
@@ -131,6 +133,15 @@ bool VeyonConnection::handleServerMessage( rfbClient* client, uint8_t msg )
 		vDebug() << qUtf8Printable(QStringLiteral("%1:%2").arg(QString::fromUtf8(client->serverHost)).arg(client->serverPort))
 				 << featureMessage;
 
+		const auto available = VeyonCore::builtinFeatures().monitoringMode().framebufferAvailability( featureMessage );
+		if( available )
+		{
+			auto* connection = static_cast<VncConnection*>( VncConnection::clientData( client, VncConnection::VncConnectionTag ) );
+			if( connection )
+			{
+				connection->setFramebufferAvailable( *available );
+			}
+		}
 		Q_EMIT featureMessageReceived( featureMessage );
 
 		return true;

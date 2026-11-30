@@ -43,6 +43,7 @@ VncViewWidget::VncViewWidget( const ComputerControlInterface::Pointer& computerC
 	connectUpdateFunctions( this );
 
 	connect( connection(), &VncConnection::stateChanged, this, &VncViewWidget::updateConnectionState );
+	connect( connection(), &VncConnection::framebufferAvailabilityChanged, this, QOverload<>::of( &QWidget::update ) );
 	connect( &m_busyIndicatorTimer, &QTimer::timeout, this, QOverload<>::of(&QWidget::repaint) );
 
 	// set up mouse border signal timer
@@ -248,10 +249,18 @@ void VncViewWidget::paintEvent( QPaintEvent* paintEvent )
 
 	const auto& image = connection()->image();
 
-	if( image.isNull() || image.format() == QImage::Format_Invalid )
+	if( !connection()->hasValidFramebuffer() || image.isNull() || image.format() == QImage::Format_Invalid )
 	{
 		p.fillRect( paintEvent->rect(), Qt::black );
-		drawBusyIndicator( &p );
+		if( connection()->isConnected() && !connection()->framebufferAvailable() )
+		{
+			p.setPen( Qt::white );
+			p.drawText( rect(), Qt::AlignCenter, tr("Screen capture unavailable") );
+		}
+		else
+		{
+			drawBusyIndicator( &p );
+		}
 		return;
 	}
 

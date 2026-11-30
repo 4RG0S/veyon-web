@@ -27,9 +27,12 @@
 
 #include <QThread>
 
+#include <optional>
+
 #include "CryptoCore.h"
 
 class VncServerPluginInterface;
+class VncServerCaptureInterface;
 
 class VncServer : public QThread
 {
@@ -46,10 +49,12 @@ public:
 	int serverPort() const;
 
 	Password password() const;
+	std::optional<bool> framebufferAvailable() const;
 
 private:
 	void run() override;
 
 	VncServerPluginInterface* m_pluginInterface;
+	VncServerCaptureInterface* m_captureInterface{nullptr};
 
 } ;

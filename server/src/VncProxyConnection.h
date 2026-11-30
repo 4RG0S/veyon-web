@@ -46,6 +46,11 @@ public:
 
 	void start();
 
+	bool canSendAsyncMessage() const
+	{
+		return m_connectionEstablishedEmitted && m_pendingClientData.isEmpty();
+	}
+
 	QTcpSocket* proxyClientSocket() const
 	{
 		return m_proxyClientSocket;

@@ -119,8 +119,11 @@ public:
 	/** \brief Returns whether framebuffer data is valid, i.e. at least one full FB update received */
 	bool hasValidFramebuffer() const
 	{
-		return m_framebufferState == FramebufferState::Valid;
+		return framebufferAvailable() && m_framebufferState == FramebufferState::Valid;
 	}
+
+	bool framebufferAvailable() const { return m_framebufferAvailable; }
+	void setFramebufferAvailable( bool available );
 
 	void setScaledSize( QSize s );
 
@@ -161,6 +164,7 @@ Q_SIGNALS:
 	void connectionPrepared( rfbClient* client );
 	void imageUpdated( int x, int y, int w, int h );
 	void framebufferUpdateComplete();
+	void framebufferAvailabilityChanged();
 	void framebufferSizeChanged( int w, int h );
 	void cursorPosChanged( int x, int y );
 	void cursorShapeUpdated( const QImage& cursorShape, int xh, int yh );
@@ -240,6 +244,8 @@ private:
 	// states and flags
 	std::atomic<State> m_state;
 	std::atomic<FramebufferState> m_framebufferState;
+	std::atomic_bool m_framebufferAvailable{true};
+	bool m_receivedPixels{false}; // Connection thread only
 	QAtomicInt m_controlFlags;
 
 	// connection parameters and data

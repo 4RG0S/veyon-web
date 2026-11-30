@@ -106,6 +106,29 @@ void MonitoringMode::ping(const ComputerControlInterfaceList& computerControlInt
 
 
 
+FeatureMessage MonitoringMode::framebufferAvailabilityMessage( bool available ) const
+{
+	FeatureMessage message{m_monitoringModeFeature.uid(), FeatureCommand::FramebufferAvailability};
+	message.addArgument( Argument::FramebufferAvailable, available );
+	return FeatureMessage{message};
+}
+
+
+std::optional<bool> MonitoringMode::framebufferAvailability( const FeatureMessage& message ) const
+{
+	if( message.featureUid() == m_monitoringModeFeature.uid() &&
+		message.command<FeatureCommand>() == FeatureCommand::FramebufferAvailability )
+	{
+		const auto available = message.argument( Argument::FramebufferAvailable );
+		if( available.userType() == QMetaType::Bool )
+		{
+			return available.toBool();
+		}
+	}
+	return std::nullopt;
+}
+
+
 bool MonitoringMode::isPing( const FeatureMessage& message ) const
 {
 	return message.featureUid() == m_monitoringModeFeature.uid() && message.command<FeatureCommand>() == FeatureCommand::Ping;

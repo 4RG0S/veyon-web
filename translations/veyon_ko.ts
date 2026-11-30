@@ -1166,6 +1166,10 @@ Make sure that the names of the keys belonging to each other are identical on al
 <context>
     <name>ComputerControlListModel</name>
     <message>
+        <source>Screen capture unavailable</source>
+        <translation>화면을 캡처할 수 없습니다.</translation>
+    </message>
+    <message>
         <source>Offline</source>
         <translation>오프라인</translation>
     </message>
@@ -5289,6 +5293,13 @@ Example: [^-]*-(PC[0-9]*)</source>
     <message>
         <source>Do not use X Damage extension</source>
         <translation>X 손상 확장 사용하지 않음</translation>
+    </message>
+</context>
+<context>
+    <name>VncViewWidget</name>
+    <message>
+        <source>Screen capture unavailable</source>
+        <translation>화면을 캡처할 수 없습니다.</translation>
     </message>
 </context>
 </TS>

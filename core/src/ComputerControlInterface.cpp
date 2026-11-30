@@ -91,6 +91,8 @@ void ComputerControlInterface::start( QSize scaledFramebufferSize, UpdateMode up
 		vncConnection->setScaledSize( m_scaledFramebufferSize );
 		connect( vncConnection, &VncConnection::framebufferUpdateComplete, this, &ComputerControlInterface::resetWatchdog );
 		connect( vncConnection, &VncConnection::framebufferUpdateComplete, this, &ComputerControlInterface::framebufferUpdated );
+		connect( vncConnection, &VncConnection::framebufferAvailabilityChanged,
+				 this, &ComputerControlInterface::framebufferAvailabilityChanged );
 
 		connect( vncConnection, &VncConnection::framebufferSizeChanged, this, &ComputerControlInterface::framebufferSizeChanged );
 
@@ -209,7 +211,7 @@ QImage ComputerControlInterface::scaledFramebuffer() const
 
 QImage ComputerControlInterface::framebuffer() const
 {
-	if( vncConnection() && vncConnection()->isConnected() )
+	if( vncConnection() && vncConnection()->isConnected() && vncConnection()->hasValidFramebuffer() )
 	{
 		return vncConnection()->image();
 	}

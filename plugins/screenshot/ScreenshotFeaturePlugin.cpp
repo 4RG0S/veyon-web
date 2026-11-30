@@ -77,8 +77,16 @@ qsizetype ScreenshotFeaturePlugin::takeScreenshots( const ComputerControlInterfa
 			static constexpr int FramebufferWaitTimeout = 10 * 1000;
 			QEventLoop eventLoop;
 			QTimer::singleShot( FramebufferWaitTimeout, &eventLoop, &QEventLoop::quit );
-			connect( controlInterface.data(), &ComputerControlInterface::framebufferUpdated, &eventLoop, &QEventLoop::quit );
-			eventLoop.exec();
+			connect( controlInterface.data(), &ComputerControlInterface::framebufferUpdated, &eventLoop, [&] {
+				if( controlInterface->hasValidFramebuffer() )
+				{
+					eventLoop.quit();
+				}
+			} );
+			if( !controlInterface->hasValidFramebuffer() )
+			{
+				eventLoop.exec();
+			}
 		}
 		if( Screenshot().take( controlInterface ) )
 		{

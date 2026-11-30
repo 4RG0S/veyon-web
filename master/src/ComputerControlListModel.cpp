@@ -371,6 +371,11 @@ void ComputerControlListModel::startComputerControlInterface( ComputerControlInt
 
 	connect(controlInterface, &ComputerControlInterface::framebufferUpdated,
 			this, [=, this] () { updateScreen(interfaceIndex(controlInterface)); });
+	connect(controlInterface, &ComputerControlInterface::framebufferAvailabilityChanged, this, [=, this] {
+		const auto index = interfaceIndex(controlInterface);
+		updateScreen(index);
+		Q_EMIT dataChanged(index, index, { Qt::ToolTipRole });
+	});
 
 	connect(controlInterface, &ComputerControlInterface::activeFeaturesChanged,
 			this, [=, this] () { updateActiveFeatures(interfaceIndex(controlInterface)); });
@@ -559,6 +564,10 @@ QString ComputerControlListModel::computerToolTipRole( const ComputerControlInte
 	if( controlInterface->state() == ComputerControlInterface::State::Connected )
 	{
 		tooltip += QStringLiteral("<br>%1<br>%2").arg( features, user );
+		if( !controlInterface->framebufferAvailable() )
+		{
+			tooltip += QStringLiteral("<br>%1").arg( tr("Screen capture unavailable").toHtmlEscaped() );
+		}
 		if( controlInterface->accessBlockStatus().revision.isNull() == false )
 		{
 			currentBlockStatus = accessBlockStatusText( *controlInterface );

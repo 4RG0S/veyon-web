@@ -111,7 +111,20 @@ bool HeadlessVncServer::runServer( int serverPort, const Password& password )
 		QThread::msleep( DefaultSleepTime );
 
 #ifdef Q_OS_WIN
-		handleScreenChanges( &screen );
+		const bool captured = handleScreenChanges( &screen );
+		const auto previousState = m_captureState.exchange( captured ? CaptureState::Available : CaptureState::Failed );
+		if( !captured )
+		{
+			screen.previousFrame = {};
+			if( previousState != CaptureState::Failed )
+			{
+				vWarning() << "Windows screen capture unavailable";
+			}
+		}
+		else if( previousState == CaptureState::Failed )
+		{
+			vInfo() << "Windows screen capture recovered";
+		}
 #endif
 
 		rfbProcessEvents( screen.rfbScreen, 0 );
@@ -221,7 +234,7 @@ bool HeadlessVncServer::handleScreenChanges( HeadlessVncScreen* screen )
 		previous = current.copy();
 	}
 
-	return anyChange;
+	return true;
 }
 
 

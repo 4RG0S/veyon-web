@@ -62,6 +62,7 @@ void VncConnection::hookUpdateFB( rfbClient* client, int x, int y, int w, int h 
 	auto connection = static_cast<VncConnection *>( clientData( client, VncConnectionTag ) );
 	if( connection )
 	{
+		connection->m_receivedPixels = connection->framebufferAvailable();
 		Q_EMIT connection->imageUpdated( x, y, w, h );
 	}
 }
@@ -378,6 +379,25 @@ void VncConnection::setServerReachable()
 }
 
 
+void VncConnection::setFramebufferAvailable( bool available )
+{
+	if( m_framebufferAvailable.exchange( available ) == available )
+	{
+		return;
+	}
+	if( !available )
+	{
+		m_receivedPixels = false;
+		m_framebufferState = FramebufferState::Initialized;
+	}
+	else
+	{
+		requestFrameufferUpdate( FramebufferUpdateType::Full );
+	}
+	Q_EMIT framebufferAvailabilityChanged();
+}
+
+
 
 void VncConnection::setScaledSize( QSize s )
 {
@@ -514,6 +534,7 @@ void VncConnection::establishConnection()
 		Q_EMIT connectionPrepared( m_client );
 
 		setControlFlag( ControlFlag::ServerReachable, false );
+		m_framebufferAvailable = true;
 
 		const auto clientInitialized = rfbInitClient( m_client, nullptr, nullptr );
 		if( clientInitialized == FALSE )
@@ -609,7 +630,8 @@ void VncConnection::handleConnection()
 								   :
 									 (m_framebufferUpdateInterval > 0 ? m_messageWaitTimeout * 100 : m_messageWaitTimeout);
 
-		const int i = WaitForMessage(m_client, waitTimeout);
+		// libvncclient can read message bytes ahead, including data following ServerInit.
+		const int i = m_client->buffered ? 1 : WaitForMessage(m_client, waitTimeout);
 
 		if( isControlFlagSet( ControlFlag::TerminateThread ) || i < 0 )
 		{
@@ -621,7 +643,9 @@ void VncConnection::handleConnection()
 			bool handledOkay = true;
 			do {
 				handledOkay &= HandleRFBServerMessage( m_client );
-			} while( handledOkay && WaitForMessage( m_client, 0 ) );
+			} while( handledOkay && !isControlFlagSet( ControlFlag::TerminateThread ) &&
+					 !isControlFlagSet( ControlFlag::RestartConnection ) &&
+					 ( m_client->buffered || WaitForMessage( m_client, 0 ) > 0 ) );
 
 			if( handledOkay == false )
 			{
@@ -771,6 +795,7 @@ bool VncConnection::initFrameBuffer()
 	updateEncodingSettingsFromQuality();
 
 	m_framebufferState = FramebufferState::Initialized;
+	m_receivedPixels = false;
 
 	Q_EMIT framebufferSizeChanged(m_client->width, m_client->height);
 
@@ -802,7 +827,13 @@ void VncConnection::finishFrameBufferUpdate()
 	m_incrementalFramebufferUpdateTimer.restart();
 	m_fullFramebufferUpdateTimer.restart();
 
-	m_framebufferState = FramebufferState::Valid;
+	if( m_receivedPixels && framebufferAvailable() )
+	{
+		if( m_framebufferState.exchange( FramebufferState::Valid ) != FramebufferState::Valid )
+		{
+			Q_EMIT framebufferAvailabilityChanged();
+		}
+	}
 	setControlFlag( ControlFlag::ScaledFramebufferNeedsUpdate, true );
 
 	Q_EMIT framebufferUpdateComplete();

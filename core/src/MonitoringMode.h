@@ -24,6 +24,8 @@
 
 #pragma once
 
+#include <optional>
+
 #include <QTimer>
 
 #include "FeatureProviderInterface.h"
@@ -49,6 +51,7 @@ public:
 		SessionMetaData,
 		UserIdentity,
 		UserIdentificationContextId,
+		FramebufferAvailable,
 		ActiveFeaturesList = 0 // for compatibility after migration from FeatureControl
 	};
 	Q_ENUM(Argument)
@@ -105,6 +108,8 @@ public:
 
 	void ping(const ComputerControlInterfaceList& computerControlInterfaces);
 	bool isPing( const FeatureMessage& message ) const;
+	FeatureMessage framebufferAvailabilityMessage( bool available ) const;
+	std::optional<bool> framebufferAvailability( const FeatureMessage& message ) const;
 
 	void setMinimumFramebufferUpdateInterval(const ComputerControlInterfaceList& computerControlInterfaces,
 											 int interval);
@@ -182,7 +187,8 @@ private:
 	enum class FeatureCommand
 	{
 		Ping,
-		SetMinimumFramebufferUpdateInterval
+		SetMinimumFramebufferUpdateInterval,
+		FramebufferAvailability
 	};
 
 	static constexpr int ActiveFeaturesUpdateInterval = 250;

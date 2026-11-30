@@ -63,3 +63,14 @@ using VncServerPluginInterfaceList = QList<VncServerPluginInterface *>;
 #define VncServerPluginInterface_iid "io.veyon.Veyon.Plugins.VncServerPluginInterface"
 
 Q_DECLARE_INTERFACE(VncServerPluginInterface, VncServerPluginInterface_iid)
+
+class VncServerCaptureInterface
+{
+public:
+	virtual ~VncServerCaptureInterface() = default;
+
+	// Queried by the proxy while the plugin is running on its capture thread.
+	virtual bool framebufferAvailable() const = 0;
+};
+
+Q_DECLARE_INTERFACE(VncServerCaptureInterface, "io.veyon.Veyon.Plugins.VncServerCaptureInterface")

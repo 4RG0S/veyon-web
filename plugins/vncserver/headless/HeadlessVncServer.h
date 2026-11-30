@@ -24,17 +24,19 @@
 
 #pragma once
 
+#include <atomic>
+
 #include "PluginInterface.h"
 #include "VncServerPluginInterface.h"
 #include "HeadlessVncConfiguration.h"
 
 struct HeadlessVncScreen;
 
-class HeadlessVncServer : public QObject, VncServerPluginInterface, PluginInterface
+class HeadlessVncServer : public QObject, VncServerPluginInterface, PluginInterface, VncServerCaptureInterface
 {
 	Q_OBJECT
 	Q_PLUGIN_METADATA(IID "io.veyon.Veyon.Plugins.HeadlessVncServer")
-	Q_INTERFACES(PluginInterface VncServerPluginInterface)
+	Q_INTERFACES(PluginInterface VncServerPluginInterface VncServerCaptureInterface)
 public:
 	explicit HeadlessVncServer( QObject* parent = nullptr );
 
@@ -90,6 +92,15 @@ public:
 
 	bool runServer( int serverPort, const Password& password ) override;
 
+	bool framebufferAvailable() const override
+	{
+#ifdef Q_OS_WIN
+		return m_captureState == CaptureState::Available;
+#else
+		return true;
+#endif
+	}
+
 	int configuredServerPort() override
 	{
 		return -1;
@@ -121,6 +132,8 @@ private:
 	QColor m_backgroundColor;
 #ifdef Q_OS_WIN
 	bool m_acceptsInput{};
+	enum class CaptureState { Starting, Available, Failed };
+	std::atomic<CaptureState> m_captureState{CaptureState::Starting};
 #endif
 
 };

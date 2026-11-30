@@ -71,12 +71,21 @@ bool ComputerControlClient::receiveClientMessage()
 		return m_server->handleFeatureMessage(this);
 	}
 
-	// filter framebuffer update requests when minimum framebuffer update interval is set
-	if (messageType == rfbFramebufferUpdateRequest && m_minimumFramebufferUpdateInterval > 0)
+	if (messageType == rfbFramebufferUpdateRequest)
 	{
 		if (socket->bytesAvailable() < sz_rfbFramebufferUpdateRequestMsg)
 		{
 			return false;
+		}
+
+		if( !m_server->updateFramebufferAvailability( this ) )
+		{
+			// Keep the control connection open without requesting a placeholder frame.
+			return socket->skip( sz_rfbFramebufferUpdateRequestMsg ) == sz_rfbFramebufferUpdateRequestMsg;
+		}
+		if( m_minimumFramebufferUpdateInterval <= 0 )
+		{
+			return VncProxyConnection::receiveClientMessage();
 		}
 
 		const auto messageData = socket->read(sz_rfbFramebufferUpdateRequestMsg);

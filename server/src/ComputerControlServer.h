@@ -24,6 +24,8 @@
 
 #pragma once
 
+#include <QTimer>
+
 #include <QMap>
 #include <QMutex>
 #include <QSet>
@@ -65,6 +67,7 @@ public:
 	}
 
 	bool handleFeatureMessage(ComputerControlClient* client);
+	bool updateFramebufferAvailability( VncProxyConnection* connection );
 
 	bool sendFeatureMessageReply( const MessageContext& context, const FeatureMessage& reply ) override;
 
@@ -106,5 +109,6 @@ private:
 
 	VncServer m_vncServer;
 	VncProxyServer m_vncProxyServer;
+	QTimer m_captureStatusTimer{this};
 
 } ;
