@@ -1396,6 +1396,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>개인 키 &quot;%1&quot;을 읽을 수 없습니다.</translation>
     </message>
     <message>
+        <source>The search range contains no host addresses.</source>
+        <translation>검색 범위에 사용할 수 있는 호스트 주소가 없습니다.</translation>
+    </message>
+    <message>
         <source>Ready to add</source>
         <translation>추가 가능</translation>
     </message>

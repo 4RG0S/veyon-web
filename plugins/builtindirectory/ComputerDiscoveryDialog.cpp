@@ -226,16 +226,37 @@ void ComputerDiscoveryDialog::loadRegisteredComputers(const QJsonArray& networkO
 void ComputerDiscoveryDialog::startScan()
 {
 	const auto subnet = QHostAddress::parseSubnet(m_subnet->currentText().trimmed());
+	const QPair<QHostAddress, int>* localNetwork = nullptr;
+	for (const auto& candidate : std::as_const(m_localNetworks))
+	{
+		if (subnet.second >= candidate.second && subnet.first.isInSubnet(candidate) &&
+			(!localNetwork || candidate.second > localNetwork->second))
+		{
+			localNetwork = &candidate;
+		}
+	}
 	if (subnet.first.protocol() != QAbstractSocket::IPv4Protocol || subnet.second < MinimumSearchPrefix ||
-		subnet.second > 32 ||
-		std::none_of(m_localNetworks.cbegin(), m_localNetworks.cend(), [&subnet](const auto& local) {
-			return subnet.second >= local.second && subnet.first.isInSubnet(local);
-		}))
+		subnet.second > 32 || !localNetwork)
 	{
 		QMessageBox::warning(this, windowTitle(),
 			tr("Enter an IPv4 subnet within a connected network, with a prefix from /16 to /32."));
 		return;
 	}
+
+	const auto first = quint64(subnet.first.toIPv4Address());
+	const auto last = first + (quint64(1) << (32 - subnet.second)) - 1;
+	const auto localFirst = quint64(localNetwork->first.toIPv4Address());
+	const auto localLast = localFirst + (quint64(1) << (32 - localNetwork->second)) - 1;
+	// Only the connected subnet has a network and broadcast address.
+	const auto reserved = quint64(localNetwork->second <= 30);
+	m_nextAddress = qMax(first, localFirst + reserved);
+	m_lastAddress = qMin(last, localLast - reserved);
+	if (m_nextAddress > m_lastAddress)
+	{
+		QMessageBox::warning(this, windowTitle(), tr("The search range contains no host addresses."));
+		return;
+	}
+
 	m_credentials = AuthenticationCredentials();
 	const auto key = m_key->currentText();
 	if (!m_credentials.loadPrivateKey(VeyonCore::filesystem().privateKeyPath(key)))
@@ -245,12 +266,6 @@ void ComputerDiscoveryDialog::startScan()
 	}
 	m_credentials.setAuthenticationKeyName(key);
 
-	const auto network = quint64(subnet.first.toIPv4Address());
-	const auto addressCount = quint64(1) << (32 - subnet.second);
-	// /31 and /32 networks can use all of their addresses.
-	const bool hasNetworkAndBroadcast = subnet.second <= 30;
-	m_nextAddress = network + hasNetworkAndBroadcast;
-	m_lastAddress = network + addressCount - 1 - hasNetworkAndBroadcast;
 	++m_generation;
 	m_rows.clear();
 	m_results->setRowCount(0);
