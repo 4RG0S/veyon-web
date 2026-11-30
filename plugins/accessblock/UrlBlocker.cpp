@@ -33,6 +33,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <memory>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -41,6 +42,7 @@
 #include <winsock2.h>
 #include <windows.h>
 #include <fwpmu.h>
+#include <ktmw32.h>
 
 #include <string>
 #endif
@@ -250,7 +252,7 @@ bool readRegistryValues( const wchar_t* path,
 }
 
 
-bool setRegistryStringValue( HKEY key, const QString& name, const QString& value )
+bool setRegistryStringValue( HKEY key, const QString& name, const QString& value, bool flush = true )
 {
 	const auto nameData = name.toStdWString();
 	const auto valueData = value.toStdWString();
@@ -275,7 +277,7 @@ bool setRegistryStringValue( HKEY key, const QString& name, const QString& value
 		return false;
 	}
 	return QString::fromWCharArray( readValue.data() ) == value &&
-			RegFlushKey( key ) == ERROR_SUCCESS;
+			( !flush || RegFlushKey( key ) == ERROR_SUCCESS );
 }
 
 
@@ -293,7 +295,7 @@ bool setRegistryString( const wchar_t* path, const QString& name, const QString&
 
 ConditionalWriteResult setRegistryStringIfMatches( const wchar_t* path,
 													const QString& name,
-													const QString* expectedValue,
+													const QString& expectedValue,
 													const QString& value )
 {
 	HKEY key = nullptr;
@@ -307,30 +309,51 @@ ConditionalWriteResult setRegistryStringIfMatches( const wchar_t* path,
 	DWORD valueSize = 0;
 	const auto sizeResult = RegQueryValueExW(
 			scopedKey.get(), nameData.c_str(), nullptr, &valueType, nullptr, &valueSize );
-	if( expectedValue == nullptr )
+	if( sizeResult != ERROR_SUCCESS || valueType != REG_SZ || valueSize < sizeof( wchar_t ) )
 	{
-		if( sizeResult != ERROR_FILE_NOT_FOUND )
-		{
-			return ConditionalWriteResult::PreconditionMismatch;
-		}
+		return ConditionalWriteResult::PreconditionMismatch;
 	}
-	else
+	std::vector<wchar_t> currentValue( valueSize / sizeof( wchar_t ) + 1 );
+	if( RegQueryValueExW( scopedKey.get(), nameData.c_str(), nullptr, &valueType,
+						 reinterpret_cast<BYTE*>( currentValue.data() ), &valueSize ) != ERROR_SUCCESS ||
+		QString::fromWCharArray( currentValue.data() ) != expectedValue )
 	{
-		if( sizeResult != ERROR_SUCCESS || valueType != REG_SZ || valueSize < sizeof( wchar_t ) )
-		{
-			return ConditionalWriteResult::PreconditionMismatch;
-		}
-		std::vector<wchar_t> currentValue( valueSize / sizeof( wchar_t ) + 1 );
-		if( RegQueryValueExW( scopedKey.get(), nameData.c_str(), nullptr, &valueType,
-							 reinterpret_cast<BYTE*>( currentValue.data() ), &valueSize ) != ERROR_SUCCESS ||
-			QString::fromWCharArray( currentValue.data() ) != *expectedValue )
-		{
-			return ConditionalWriteResult::PreconditionMismatch;
-		}
+		return ConditionalWriteResult::PreconditionMismatch;
 	}
 
 	return setRegistryStringValue( scopedKey.get(), name, value )
 			? ConditionalWriteResult::Written : ConditionalWriteResult::WriteFailure;
+}
+
+
+bool createOwnedPolicyValue( const wchar_t* policyKey, const wchar_t* ownershipKey,
+							 const QString& name, const QString& value, const QString& hash )
+{
+	// An external writer can use the same list slot, even for the same URL.
+	// Commit the value and its ownership together so a crash leaves neither
+	// an orphaned rule nor a marker that can claim an external rule.
+	const auto handle = CreateTransaction( nullptr, nullptr, 0, 0, 0, 5000, nullptr );
+	if( handle == INVALID_HANDLE_VALUE )
+	{
+		return false;
+	}
+	const std::unique_ptr<void, decltype(&CloseHandle)> transaction( handle, &CloseHandle );
+	const auto writeNewValue = [&]( const wchar_t* path, const QString& data ) {
+		HKEY key = nullptr;
+		if( RegCreateKeyTransactedW( HKEY_LOCAL_MACHINE, path, 0, nullptr, REG_OPTION_NON_VOLATILE,
+									 KEY_QUERY_VALUE | KEY_SET_VALUE | KEY_WOW64_64KEY, nullptr, &key,
+									 nullptr, transaction.get(), nullptr ) != ERROR_SUCCESS )
+		{
+			return false;
+		}
+		const ScopedRegistryKey scopedKey{key};
+		const auto valueName = name.toStdWString();
+		DWORD size = 0;
+		return RegQueryValueExW( key, valueName.c_str(), nullptr, nullptr, nullptr, &size ) == ERROR_FILE_NOT_FOUND &&
+			   setRegistryStringValue( key, name, data, false );
+	};
+	return writeNewValue( policyKey, value ) && writeNewValue( ownershipKey, hash ) &&
+		   CommitTransaction( transaction.get() ) != FALSE;
 }
 
 
@@ -649,24 +672,29 @@ bool writeOwnedPolicyValues( const wchar_t* policyKey,
 		{
 			continue;
 		}
-		const auto replacesOwnedValue = currentState.ownedValues.contains( name );
-		const auto oldHash = replacesOwnedValue
-				? QString::fromLatin1( policyValueHash( currentState.ownedValues.value( name ) ) )
-				: QStringLiteral("-");
 		const auto newHash = QString::fromLatin1( policyValueHash( newValue ) );
+		if( currentState.ownedValues.contains( name ) == false )
+		{
+			if( !createOwnedPolicyValue( policyKey, ownershipKey, name, newValue, newHash ) )
+			{
+				vWarning() << "UrlBlocker: could not commit new browser rule and ownership";
+				return false;
+			}
+			continue;
+		}
+
 		const auto oldValue = currentState.ownedValues.value( name );
-		const auto expectedValue = replacesOwnedValue ? &oldValue : nullptr;
-		if( replacesOwnedValue &&
-			setRegistryString( ownershipKey, name, pendingOwnershipRecord( oldHash, newHash ) ) == false )
+		const auto oldHash = QString::fromLatin1( policyValueHash( oldValue ) );
+		if( setRegistryString( ownershipKey, name, pendingOwnershipRecord( oldHash, newHash ) ) == false )
 		{
 			return false;
 		}
 
 		const auto writeResult = setRegistryStringIfMatches(
-				policyKey, name, expectedValue, newValue );
+				policyKey, name, oldValue, newValue );
 		if( writeResult != ConditionalWriteResult::Written )
 		{
-			if( replacesOwnedValue && writeResult == ConditionalWriteResult::PreconditionMismatch )
+			if( writeResult == ConditionalWriteResult::PreconditionMismatch )
 			{
 				if( deleteRegistryValue( ownershipKey, name ) == false )
 				{
@@ -677,16 +705,6 @@ bool writeOwnedPolicyValues( const wchar_t* policyKey,
 		}
 		if( setRegistryString( ownershipKey, name, newHash ) == false )
 		{
-			if( replacesOwnedValue == false )
-			{
-				const bool ownershipCleared = deleteRegistryValue( ownershipKey, name );
-				const bool policyRolledBack = ownershipCleared &&
-						deleteRegistryValueIfMatches( policyKey, name, newValue );
-				if( ownershipCleared == false || policyRolledBack == false )
-				{
-					vCritical() << "UrlBlocker: new browser policy ownership failed and rollback requires recovery";
-				}
-			}
 			return false;
 		}
 	}

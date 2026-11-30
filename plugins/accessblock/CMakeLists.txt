@@ -19,7 +19,7 @@ build_veyon_plugin(accessblock
 	ProcessBlocker.h)
 
 if(WIN32)
-	target_link_libraries(accessblock PRIVATE -ladvapi32 -lfwpuclnt -lrpcrt4)
+	target_link_libraries(accessblock PRIVATE -ladvapi32 -lfwpuclnt -lktmw32 -lrpcrt4)
 endif()
 
 if(WITH_TESTS)
