@@ -108,7 +108,7 @@ void AccessBlockGroupsDialog::selectGroup( QListWidgetItem* current, QListWidget
 void AccessBlockGroupsDialog::storeRules( const QString& groupId )
 {
 	const auto urls = AccessBlockGroupSettings::uniqueRules( m_urls->toPlainText().split( QLatin1Char('\n') ) );
-	const auto apps = AccessBlockGroupSettings::uniqueRules( m_apps->toPlainText().split( QLatin1Char('\n') ) );
+	const auto apps = AccessBlockGroupSettings::uniqueRules( m_apps->toPlainText().split( QLatin1Char('\n') ), Qt::CaseInsensitive );
 	if( groupId.isEmpty() )
 	{
 		if( urls != m_settings.commonUrls( m_legacyUrls ) || apps != m_settings.commonApps( m_legacyApps ) )

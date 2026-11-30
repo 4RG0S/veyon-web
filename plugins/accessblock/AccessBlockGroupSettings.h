@@ -51,13 +51,13 @@ struct AccessBlockGroupSettings
 		return rules;
 	}
 
-	static QStringList uniqueRules( const QStringList& rules )
+	static QStringList uniqueRules( const QStringList& rules, Qt::CaseSensitivity sensitivity = Qt::CaseSensitive )
 	{
 		QStringList unique;
 		for( const auto& entry : rules )
 		{
 			const auto rule = entry.trimmed();
-			if( rule.isEmpty() == false && unique.contains( rule, Qt::CaseInsensitive ) == false )
+			if( rule.isEmpty() == false && unique.contains( rule, sensitivity ) == false )
 			{
 				unique.append( rule );
 			}

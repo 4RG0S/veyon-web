@@ -221,7 +221,8 @@ bool AccessBlockFeaturePlugin::controlFeature( Feature::Uid featureUid, Operatio
 		}
 
 		const auto urls = AccessBlockGroupSettings::uniqueRules( arguments.value( urlsKey, defaultUrls ).toStringList() );
-		const auto apps = AccessBlockGroupSettings::uniqueRules( arguments.value( appsKey, defaultApps ).toStringList() );
+		const auto apps = AccessBlockGroupSettings::uniqueRules( arguments.value( appsKey, defaultApps ).toStringList(),
+															   Qt::CaseInsensitive );
 		if( urls.isEmpty() && apps.isEmpty() )
 		{
 			vWarning() << "AccessBlock: start requires at least one URL or application rule";

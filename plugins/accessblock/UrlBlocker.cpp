@@ -786,8 +786,9 @@ void UrlBlocker::apply( const QStringList& urls, Completion completion )
 			continue;
 		}
 
-		auto& destination = isNetworkDomain( value ) ? domains : browserUrls;
-		if( destination.contains( value, Qt::CaseInsensitive ) == false )
+		const bool networkDomain = isNetworkDomain( value );
+		auto& destination = networkDomain ? domains : browserUrls;
+		if( destination.contains( value, networkDomain ? Qt::CaseInsensitive : Qt::CaseSensitive ) == false )
 		{
 			destination.append( value );
 		}

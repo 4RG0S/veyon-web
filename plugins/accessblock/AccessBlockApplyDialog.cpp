@@ -133,5 +133,6 @@ QStringList AccessBlockApplyDialog::urls() const
 QStringList AccessBlockApplyDialog::apps() const
 {
 	const auto group = m_settings.groups.value( groupId() ).toObject();
-	return AccessBlockGroupSettings::uniqueRules( m_commonApps + AccessBlockGroupSettings::rules( group.value( QStringLiteral("apps") ) ) );
+	return AccessBlockGroupSettings::uniqueRules( m_commonApps + AccessBlockGroupSettings::rules( group.value( QStringLiteral("apps") ) ),
+												  Qt::CaseInsensitive );
 }
