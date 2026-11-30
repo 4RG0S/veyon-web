@@ -252,6 +252,10 @@ QImage VncConnection::image()
 
 void VncConnection::restart()
 {
+	if( isControlFlagSet( ControlFlag::DeleteAfterFinished ) )
+	{
+		return;
+	}
 	if (isRunning())
 	{
 		setControlFlag(ControlFlag::RestartConnection, true);
@@ -267,12 +271,7 @@ void VncConnection::restart()
 
 void VncConnection::stop()
 {
-	setClientData( VncConnectionTag, nullptr );
-
-	m_scaledFramebuffer = {};
-
 	setControlFlag( ControlFlag::TerminateThread, true );
-
 	m_updateIntervalSleeper.wakeAll();
 }
 
@@ -280,14 +279,19 @@ void VncConnection::stop()
 
 void VncConnection::stopAndDeleteLater()
 {
+	if( isControlFlagSet( ControlFlag::DeleteAfterFinished ) )
+	{
+		return;
+	}
+	setControlFlag( ControlFlag::DeleteAfterFinished, true );
+	connect( this, &QThread::finished, this, &QObject::deleteLater, Qt::QueuedConnection );
 	if( isRunning() )
 	{
-		setControlFlag( ControlFlag::DeleteAfterFinished, true );
 		stop();
 	}
 	else
 	{
-		deleteLaterInMainThread();
+		deleteLater();
 	}
 }
 
@@ -348,12 +352,10 @@ void VncConnection::setPort( int port )
 
 void VncConnection::setQuality(VncConnectionConfiguration::Quality quality)
 {
-	m_quality = quality;
-
-	if (m_client)
+	if( m_quality.exchange( quality ) != quality )
 	{
-		updateEncodingSettingsFromQuality();
-		enqueueEvent(new VncUpdateFormatAndEncodingsEvent);
+		setControlFlag( ControlFlag::UpdateEncodings, true );
+		m_updateIntervalSleeper.wakeAll();
 	}
 }
 
@@ -361,13 +363,10 @@ void VncConnection::setQuality(VncConnectionConfiguration::Quality quality)
 
 void VncConnection::setUseRemoteCursor( bool enabled )
 {
-	m_useRemoteCursor = enabled;
-
-	if( m_client )
+	if( m_useRemoteCursor.exchange( enabled ) != enabled )
 	{
-		m_client->appData.useRemoteCursor = enabled ? TRUE : FALSE;
-
-		enqueueEvent(new VncUpdateFormatAndEncodingsEvent);
+		setControlFlag( ControlFlag::UpdateEncodings, true );
+		m_updateIntervalSleeper.wakeAll();
 	}
 }
 
@@ -457,18 +456,6 @@ void* VncConnection::clientData( rfbClient* client, int tag )
 
 
 
-void VncConnection::setClientData( int tag, void* data )
-{
-	QMutexLocker globalLock( &m_globalMutex );
-
-	if( m_client )
-	{
-		rfbClientSetClientData( m_client, reinterpret_cast<void *>( tag ), data );
-	}
-}
-
-
-
 void VncConnection::run()
 {
 	while( isControlFlagSet( ControlFlag::TerminateThread ) == false )
@@ -483,12 +470,10 @@ void VncConnection::run()
 		const auto minimumConnectionTime = m_framebufferUpdateInterval > 0 ?
 											   int(m_framebufferUpdateInterval) :
 											   m_connectionRetryInterval;
-		QThread::msleep(std::max<int>(0, minimumConnectionTime - connectionTimer.elapsed()));
-	}
-
-	if( isControlFlagSet( ControlFlag::DeleteAfterFinished ) )
-	{
-		deleteLaterInMainThread();
+		if( !isControlFlagSet( ControlFlag::TerminateThread ) )
+		{
+			QThread::msleep(std::max<int>(0, minimumConnectionTime - connectionTimer.elapsed()));
+		}
 	}
 }
 
@@ -506,7 +491,6 @@ void VncConnection::establishConnection()
 	while( isControlFlagSet( ControlFlag::TerminateThread ) == false &&
 		   state() != State::Connected ) // try to connect as long as the server allows
 	{
-		m_globalMutex.lock();
 		m_client = rfbGetClient( RfbBitsPerSample, RfbSamplesPerPixel, RfbBytesPerPixel );
 		m_client->MallocFrameBuffer = hookInitFrameBuffer;
 		m_client->canHandleNewFBSize = true;
@@ -517,27 +501,17 @@ void VncConnection::establishConnection()
 		m_client->GotXCutText = hookCutText;
 		m_client->connectTimeout = m_connectTimeout / 1000;
 		m_client->readTimeout = m_readTimeout / 1000;
-		m_globalMutex.unlock();
-
-		setClientData( VncConnectionTag, this );
-
-		Q_EMIT connectionPrepared();
-
-		m_globalMutex.lock();
-
-		if( m_port < 0 ) // use default port?
+		QString host;
 		{
-			m_client->serverPort = m_defaultPort;
-		}
-		else
-		{
-			m_client->serverPort = m_port;
+			QMutexLocker locker( &m_globalMutex );
+			host = m_host;
+			m_client->serverPort = m_port < 0 ? m_defaultPort : m_port;
 		}
 
 		free( m_client->serverHost );
-		m_client->serverHost = strdup( m_host.toUtf8().constData() );
-
-		m_globalMutex.unlock();
+		m_client->serverHost = strdup( host.toUtf8().constData() );
+		rfbClientSetClientData( m_client, reinterpret_cast<void *>( VncConnectionTag ), this );
+		Q_EMIT connectionPrepared( m_client );
 
 		setControlFlag( ControlFlag::ServerReachable, false );
 
@@ -576,7 +550,7 @@ void VncConnection::establishConnection()
 				}
 				else
 				{
-					const auto pingResult = VeyonCore::platform().networkFunctions().ping(m_host);
+					const auto pingResult = VeyonCore::platform().networkFunctions().ping(host);
 					switch (pingResult)
 					{
 					case PlatformNetworkFunctions::PingResult::ReplyReceived:
@@ -683,6 +657,16 @@ void VncConnection::handleConnection()
 			sleeperMutex.unlock();
 		}
 
+		if( isControlFlagSet( ControlFlag::TerminateThread ) )
+		{
+			break;
+		}
+		if( isControlFlagSet( ControlFlag::UpdateEncodings ) )
+		{
+			setControlFlag( ControlFlag::UpdateEncodings, false );
+			updateEncodingSettingsFromQuality();
+			SetFormatAndEncodings( m_client );
+		}
 		sendEvents();
 	}
 }
@@ -697,6 +681,7 @@ void VncConnection::closeConnection()
 		m_client = nullptr;
 	}
 
+	m_framebufferState = FramebufferState::Invalid;
 	setState( State::Disconnected );
 
 	QList<VncEvent*> abandoned;
@@ -781,7 +766,6 @@ bool VncConnection::initFrameBuffer()
 	m_client->format.greenMax = 0xff;
 	m_client->format.blueMax = 0xff;
 
-	m_client->appData.useRemoteCursor = m_useRemoteCursor ? TRUE : FALSE;
 	m_client->appData.useBGR233 = false;
 
 	updateEncodingSettingsFromQuality();
@@ -848,15 +832,17 @@ int VncConnection::incrementalFramebufferUpdateTimeout() const
 
 void VncConnection::updateEncodingSettingsFromQuality()
 {
-	m_client->appData.encodingsString = m_quality == VncConnectionConfiguration::Quality::Highest ?
+	const auto quality = m_quality.load();
+	m_client->appData.useRemoteCursor = m_useRemoteCursor.load() ? TRUE : FALSE;
+	m_client->appData.encodingsString = quality == VncConnectionConfiguration::Quality::Highest ?
 											"zrle ultra copyrect hextile zlib corre rre raw" :
 											"tight zywrle zrle ultra";
 
 	m_client->appData.compressLevel =
-		m_quality == VncConnectionConfiguration::Quality::Highest ? 1 : 9;
+		quality == VncConnectionConfiguration::Quality::Highest ? 1 : 9;
 
-	m_client->appData.qualityLevel = [this] {
-		switch(m_quality)
+	m_client->appData.qualityLevel = [quality] {
+		switch(quality)
 		{
 		case VncConnectionConfiguration::Quality::Highest: return 9;
 		case VncConnectionConfiguration::Quality::High: return 7;
@@ -867,7 +853,7 @@ void VncConnection::updateEncodingSettingsFromQuality()
 		return 5;
 	}();
 
-	m_client->appData.enableJPEG = m_quality != VncConnectionConfiguration::Quality::Highest;
+	m_client->appData.enableJPEG = quality != VncConnectionConfiguration::Quality::Highest;
 }
 
 
@@ -895,13 +881,6 @@ void VncConnection::sendEvents()
 	}
 
 	m_eventQueueMutex.unlock();
-}
-
-
-
-void VncConnection::deleteLaterInMainThread()
-{
-	QTimer::singleShot( 0, VeyonCore::instance(), [this]() { delete this; } );
 }
 
 

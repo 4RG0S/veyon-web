@@ -148,7 +148,6 @@ public:
 	static constexpr int VncConnectionTag = 0x590123;
 
 	static void* clientData( rfbClient* client, int tag );
-	void setClientData( int tag, void* data );
 
 	static qint64 libvncClientDispatcher( char * buffer, const qint64 bytes,
 										  SocketDevice::SocketOperation operation, void * user );
@@ -158,7 +157,8 @@ public:
 	void clientCut( const QString& text );
 
 Q_SIGNALS:
-	void connectionPrepared();
+	// Only connect directly. The client belongs to the connection thread.
+	void connectionPrepared( rfbClient* client );
 	void imageUpdated( int x, int y, int w, int h );
 	void framebufferUpdateComplete();
 	void framebufferSizeChanged( int w, int h );
@@ -187,7 +187,8 @@ private:
 		SkipHostPing = 0x20,
 		RequiresManualUpdateRateControl = 0x40,
 		TriggerFramebufferUpdate = 0x80,
-		SkipFramebufferUpdates = 0x100
+		SkipFramebufferUpdates = 0x100,
+		UpdateEncodings = 0x200
 	};
 
 	~VncConnection() override;
@@ -211,8 +212,6 @@ private:
 	void updateEncodingSettingsFromQuality();
 
 	void sendEvents();
-
-	void deleteLaterInMainThread();
 
 	// hooks for LibVNCClient
 	static int8_t hookInitFrameBuffer( rfbClient* client );
@@ -245,11 +244,11 @@ private:
 
 	// connection parameters and data
 	rfbClient* m_client;
-	VncConnectionConfiguration::Quality m_quality = VncConnectionConfiguration::Quality::Highest;
+	std::atomic<VncConnectionConfiguration::Quality> m_quality{VncConnectionConfiguration::Quality::Highest};
 	QString m_host;
 	int m_port;
 	int m_defaultPort{-1};
-	bool m_useRemoteCursor{false};
+	std::atomic_bool m_useRemoteCursor{false};
 
 	// thread and timing control
 	QMutex m_globalMutex;

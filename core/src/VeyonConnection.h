@@ -88,9 +88,6 @@ Q_SIGNALS:
 private:
 	~VeyonConnection() override;
 
-	void registerConnection();
-	void unregisterConnection();
-
 	// authentication
 	static int8_t handleSecTypeVeyon( rfbClient* client, uint32_t authScheme );
 	static void hookPrepareAuthentication( rfbClient* client );

@@ -71,10 +71,10 @@ VeyonConnection::VeyonConnection() :
 		m_veyonAuthType = RfbVeyonAuth::KeyFile;
 	}
 
-	connect( m_vncConnection, &VncConnection::connectionPrepared, this, &VeyonConnection::registerConnection, Qt::DirectConnection );
-	connect( m_vncConnection, &VncConnection::destroyed, VeyonCore::instance(), [this]() {
-		delete this;
-	} );
+	connect( m_vncConnection, &VncConnection::connectionPrepared, this, [this]( rfbClient* client ) {
+		rfbClientSetClientData( client, reinterpret_cast<void *>( VeyonConnectionTag ), this );
+	}, Qt::DirectConnection );
+	connect( m_vncConnection, &VncConnection::destroyed, this, &QObject::deleteLater );
 }
 
 
@@ -88,8 +88,6 @@ VeyonConnection::~VeyonConnection()
 
 void VeyonConnection::stopAndDeleteLater()
 {
-	unregisterConnection();
-
 	if( m_vncConnection )
 	{
 		m_vncConnection->stopAndDeleteLater();
@@ -144,26 +142,6 @@ bool VeyonConnection::handleServerMessage( rfbClient* client, uint8_t msg )
 	}
 
 	return false;
-}
-
-
-
-void VeyonConnection::registerConnection()
-{
-	if( m_vncConnection )
-	{
-		m_vncConnection->setClientData( VeyonConnectionTag, this );
-	}
-}
-
-
-
-void VeyonConnection::unregisterConnection()
-{
-	if( m_vncConnection )
-	{
-		m_vncConnection->setClientData( VeyonConnectionTag, nullptr );
-	}
 }
 
 
