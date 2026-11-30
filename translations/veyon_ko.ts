@@ -53,8 +53,8 @@
         <translation>차단 그룹</translation>
     </message>
     <message>
-        <source>Edit the rules in each block group.</source>
-        <translation>그룹별 차단 목록을 편집합니다.</translation>
+        <source>Edit common rules and block groups.</source>
+        <translation>공통 차단 목록과 그룹별 차단 목록을 편집합니다.</translation>
     </message>
     <message>
         <source>Choose a block group for the selected computers.</source>
@@ -100,6 +100,10 @@
         <translation>한 줄에 도메인 또는 URL 패턴 하나씩 입력</translation>
     </message>
     <message>
+        <source>A bare domain uses Windows network filtering. A URL with a scheme or path uses Chrome and Edge policies.</source>
+        <translation>도메인만 입력하면 Windows 네트워크 필터를 사용합니다. 스킴이나 경로가 있는 URL에는 Chrome 및 Edge 정책을 사용합니다.</translation>
+    </message>
+    <message>
         <source>One executable name per line</source>
         <translation>한 줄에 실행 파일 이름 하나씩 입력</translation>
     </message>
@@ -112,8 +116,8 @@
         <translation>앱</translation>
     </message>
     <message>
-        <source>Common rules are included whenever you apply a block. Edit them on the Access Block page of Veyon Configurator.</source>
-        <translation>공통 목록은 차단을 적용할 때 항상 포함됩니다. Veyon Configurator의 차단 설정에서 편집할 수 있습니다.</translation>
+        <source>Common rules are included whenever you apply a block.</source>
+        <translation>공통 목록은 차단을 적용할 때 항상 포함됩니다.</translation>
     </message>
     <message>
         <source>Common rules</source>
@@ -1778,6 +1782,10 @@ Make sure that the names of the keys belonging to each other are identical on al
 </context>
 <context>
     <name>FeatureCommands</name>
+    <message>
+        <source>Feature request rejected. Check its arguments and configured defaults.</source>
+        <translation>기능 요청이 거부되었습니다. 인자와 저장된 기본 설정을 확인하세요.</translation>
+    </message>
     <message>
         <source>List names of all available features</source>
         <translation type="unfinished"/>

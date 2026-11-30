@@ -26,6 +26,12 @@
 #include "Configuration/LocalStore.h"
 #include "Configuration/JsonStore.h"
 
+#include <QDir>
+#include <QFileInfo>
+
+#include "Filesystem.h"
+#include "VeyonConfiguration.h"
+
 
 namespace Configuration
 {
@@ -118,6 +124,18 @@ Object& Object::operator+=( const Object& ref )
 	m_data = m_data + ref.data();
 
 	return *this;
+}
+
+
+void Object::mergeUserTemplate( const QString& storeName )
+{
+	const auto directory = VeyonCore::filesystem().expandPath( VeyonCore::config().configurationTemplatesDirectory() );
+	const auto templatePath = directory + QDir::separator() + storeName + QStringLiteral(".json");
+	if( QFileInfo( templatePath ).isReadable() )
+	{
+		JsonStore store( Store::Scope::System, templatePath );
+		*this += Object( &store );
+	}
 }
 
 

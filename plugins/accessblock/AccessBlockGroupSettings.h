@@ -8,13 +8,33 @@ struct AccessBlockGroupSettings
 {
 	explicit AccessBlockGroupSettings( const QJsonObject& settings ) :
 		groups( settings.value( QStringLiteral("groups") ).toObject() ),
-		assignments( settings.value( QStringLiteral("assignments") ).toObject() )
+		assignments( settings.value( QStringLiteral("assignments") ).toObject() ),
+		m_common( settings.value( QStringLiteral("common") ).toObject() )
 	{
 	}
 
 	QJsonObject toJson() const
 	{
-		return { { QStringLiteral("groups"), groups }, { QStringLiteral("assignments"), assignments } };
+		return { { QStringLiteral("groups"), groups }, { QStringLiteral("assignments"), assignments },
+				 { QStringLiteral("common"), m_common } };
+	}
+
+	QStringList commonUrls( const QStringList& legacyUrls ) const
+	{
+		const auto value = m_common.value( QStringLiteral("urls") );
+		return value.isArray() ? rules( value ) : legacyUrls;
+	}
+
+	QStringList commonApps( const QStringList& legacyApps ) const
+	{
+		const auto value = m_common.value( QStringLiteral("apps") );
+		return value.isArray() ? rules( value ) : legacyApps;
+	}
+
+	void setCommonRules( const QStringList& urls, const QStringList& apps )
+	{
+		m_common = { { QStringLiteral("urls"), QJsonArray::fromStringList( urls ) },
+					 { QStringLiteral("apps"), QJsonArray::fromStringList( apps ) } };
 	}
 
 	static QStringList rules( const QJsonValue& value )
@@ -47,4 +67,7 @@ struct AccessBlockGroupSettings
 
 	QJsonObject groups;
 	QJsonObject assignments;
+
+private:
+	QJsonObject m_common;
 };

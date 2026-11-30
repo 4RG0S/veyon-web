@@ -29,6 +29,7 @@
 #include "VeyonConfiguration.h"
 #include "Configuration/Proxy.h"
 
+// Legacy defaults for profiles without common rules.
 #define FOREACH_ACCESS_BLOCK_CONFIG_PROPERTY(OP) \
 	OP( AccessBlockConfiguration, m_configuration, QStringList, blockedUrls, setBlockedUrls, "BlockedUrls", "AccessBlock", QStringList(), Configuration::Property::Flag::Standard )	\
 	OP( AccessBlockConfiguration, m_configuration, QStringList, blockedApps, setBlockedApps, "BlockedApps", "AccessBlock", QStringList(), Configuration::Property::Flag::Standard )	\

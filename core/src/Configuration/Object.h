@@ -46,6 +46,7 @@ public:
 
 	Object& operator=( const Object& ref );
 	Object& operator+=( const Object& ref );
+	void mergeUserTemplate( const QString& storeName );
 
 	bool hasValue( const QString& key, const QString& parentKey ) const;
 

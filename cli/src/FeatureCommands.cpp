@@ -291,9 +291,12 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer( FeatureP
 		return Failed;
 	}
 
-	featureManager.controlFeature( featureUid, operation,
-								   featureArgsJson.toVariant().toMap(),
-								   { computerControlInterface } );
+	if( featureManager.controlFeature( featureUid, operation, featureArgsJson.toVariant().toMap(),
+									  { computerControlInterface } ) == false )
+	{
+		error( tr("Feature request rejected. Check its arguments and configured defaults.") );
+		return InvalidArguments;
+	}
 
 	static constexpr auto MessageQueueWaitTimeout = 10 * 1000;
 	static constexpr auto MessageQueuePollInterval = 10;

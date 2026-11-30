@@ -46,6 +46,8 @@ public:
 		Meta = 0x0008,
 		Option = 0x0010,
 		Checked = 0x0020,
+		KeepActiveOnModeChange = 0x0040,
+		ReportControlFailure = 0x0080,
 		Master = 0x0100,
 		Service = 0x0200,
 		Worker = 0x0400,

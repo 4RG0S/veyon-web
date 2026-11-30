@@ -26,16 +26,15 @@
 
 #include "AccessBlockConfiguration.h"
 #include "AccessBlockProtocol.h"
-#include "ConfigurationPagePluginInterface.h"
 #include "FeatureProviderInterface.h"
 #include "ProcessBlocker.h"
 #include "UrlBlocker.h"
 
-class AccessBlockFeaturePlugin : public QObject, PluginInterface, FeatureProviderInterface, ConfigurationPagePluginInterface
+class AccessBlockFeaturePlugin : public QObject, PluginInterface, FeatureProviderInterface
 {
 	Q_OBJECT
 	Q_PLUGIN_METADATA(IID "io.veyon.Veyon.Plugins.AccessBlock")
-	Q_INTERFACES(PluginInterface FeatureProviderInterface ConfigurationPagePluginInterface)
+	Q_INTERFACES(PluginInterface FeatureProviderInterface)
 public:
 	enum class Argument
 	{
@@ -96,8 +95,6 @@ public:
 							   const FeatureMessage& message ) override;
 
 	bool handleFeatureMessage( VeyonWorkerInterface& worker, const FeatureMessage& message ) override;
-
-	ConfigurationPage* createConfigurationPage() override;
 
 private:
 	enum class LegacyCommand { Result = 1 };

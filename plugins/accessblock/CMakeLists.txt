@@ -8,8 +8,6 @@ build_veyon_plugin(accessblock
 	AccessBlockProtocol.cpp
 	AccessBlockProtocol.h
 	AccessBlockConfiguration.h
-	AccessBlockConfigurationPage.cpp
-	AccessBlockConfigurationPage.h
 	AccessBlockApplyDialog.cpp
 	AccessBlockApplyDialog.h
 	AccessBlockGroupSettings.h

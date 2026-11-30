@@ -26,7 +26,6 @@
 
 #include "AccessBlockFeaturePlugin.h"
 #include "AccessBlockApplyDialog.h"
-#include "AccessBlockConfigurationPage.h"
 #include "AccessBlockGroupSettings.h"
 #include "AccessBlockGroupsDialog.h"
 #include "ComputerControlInterface.h"
@@ -38,14 +37,15 @@ AccessBlockFeaturePlugin::AccessBlockFeaturePlugin( QObject* parent ) :
 	QObject( parent ),
 	m_configuration( &VeyonCore::config() ),
 	m_accessBlockFeature( QStringLiteral( "AccessBlock" ),
-						  Feature::Flag::Action | Feature::Flag::AllComponents,
+						  Feature::Flag::Action | Feature::Flag::AllComponents |
+						  Feature::Flag::KeepActiveOnModeChange | Feature::Flag::ReportControlFailure,
 						  AccessBlockProtocol::legacyFeatureUid(),
 						  Feature::Uid(),
 						  tr( "Block access" ), {},
 						  tr( "Choose a block group for the selected computers." ) ),
 	m_accessBlockGroupsFeature( QStringLiteral("AccessBlockGroups"), Feature::Flag::Action | Feature::Flag::Master,
 								Feature::Uid{ QStringLiteral("1ee8cff3-96c6-42a6-a634-3fe686a31e97") }, Feature::Uid(),
-								tr("Block groups"), {}, tr("Edit the rules in each block group."),
+								tr("Block groups"), {}, tr("Edit common rules and block groups."),
 								QStringLiteral(":/core/document-edit.png") ),
 	m_accessBlockV2Feature( QStringLiteral( "AccessBlockPolicyV2" ),
 							Feature::Flag::Meta | Feature::Flag::AllComponents,
@@ -94,7 +94,8 @@ void AccessBlockFeaturePlugin::showBlockDialog( VeyonMasterInterface& master )
 
 	AccessBlockUserConfiguration userConfig( master.userConfigurationObject() );
 	AccessBlockGroupSettings settings( userConfig.groupSettings() );
-	AccessBlockApplyDialog dialog( settings, m_configuration.blockedUrls(), m_configuration.blockedApps(),
+	AccessBlockApplyDialog dialog( settings, settings.commonUrls( m_configuration.blockedUrls() ),
+								   settings.commonApps( m_configuration.blockedApps() ),
 								   selectedComputers, master.mainWindow() );
 	const auto result = dialog.exec();
 	if( result == QDialog::Rejected )
@@ -150,14 +151,30 @@ bool AccessBlockFeaturePlugin::controlFeature( Feature::Uid featureUid, Operatio
 
 	if( operation == Operation::Start )
 	{
-		// prefer explicit arguments (e.g. from veyon-cli or a dialog), otherwise
-		// fall back to the configured block lists (managed by the config page)
-		const auto urls = arguments.contains( argToString(Argument::BlockedUrls) )
-				? arguments.value( argToString(Argument::BlockedUrls) ).toStringList()
-				: m_configuration.blockedUrls();
-		const auto apps = arguments.contains( argToString(Argument::BlockedApps) )
-				? arguments.value( argToString(Argument::BlockedApps) ).toStringList()
-				: m_configuration.blockedApps();
+		const auto urlsKey = argToString( Argument::BlockedUrls );
+		const auto appsKey = argToString( Argument::BlockedApps );
+		QStringList defaultUrls;
+		QStringList defaultApps;
+		// Only the CLI has the same user profile as Master. Service-side callers supply rules explicitly.
+		if( VeyonCore::component() == VeyonCore::Component::CLI &&
+			( arguments.contains( urlsKey ) == false || arguments.contains( appsKey ) == false ) )
+		{
+			const auto profileName = QStringLiteral("VeyonMaster");
+			Configuration::Object profile( Configuration::Store::Backend::JsonFile, Configuration::Store::Scope::User, profileName );
+			profile.mergeUserTemplate( profileName );
+			AccessBlockUserConfiguration userConfig( &profile );
+			const AccessBlockGroupSettings settings( userConfig.groupSettings() );
+			defaultUrls = settings.commonUrls( m_configuration.blockedUrls() );
+			defaultApps = settings.commonApps( m_configuration.blockedApps() );
+		}
+
+		const auto urls = AccessBlockGroupSettings::uniqueRules( arguments.value( urlsKey, defaultUrls ).toStringList() );
+		const auto apps = AccessBlockGroupSettings::uniqueRules( arguments.value( appsKey, defaultApps ).toStringList() );
+		if( urls.isEmpty() && apps.isEmpty() )
+		{
+			vWarning() << "AccessBlock: start requires at least one URL or application rule";
+			return false;
+		}
 
 		sendBlockRequest( urls, apps, computerControlInterfaces );
 		return true;
@@ -388,13 +405,6 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage( VeyonWorkerInterface& worke
 	Q_UNUSED(message)
 
 	return false;
-}
-
-
-
-ConfigurationPage* AccessBlockFeaturePlugin::createConfigurationPage()
-{
-	return new AccessBlockConfigurationPage( m_configuration );
 }
 
 

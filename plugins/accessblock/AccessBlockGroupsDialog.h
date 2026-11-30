@@ -13,8 +13,8 @@ class AccessBlockGroupsDialog : public QDialog
 {
 	Q_OBJECT
 public:
-	AccessBlockGroupsDialog( const QJsonObject& settings, const QStringList& commonUrls,
-							 const QStringList& commonApps, QWidget* parent );
+	AccessBlockGroupsDialog( const QJsonObject& settings, const QStringList& legacyUrls,
+							 const QStringList& legacyApps, QWidget* parent );
 
 	QJsonObject settings() const;
 
@@ -28,8 +28,8 @@ private:
 	QString selectedGroupId() const;
 
 	AccessBlockGroupSettings m_settings;
-	const QStringList m_commonUrls;
-	const QStringList m_commonApps;
+	const QStringList m_legacyUrls;
+	const QStringList m_legacyApps;
 	QListWidget* const m_groups;
 	QPlainTextEdit* const m_urls;
 	QPlainTextEdit* const m_apps;

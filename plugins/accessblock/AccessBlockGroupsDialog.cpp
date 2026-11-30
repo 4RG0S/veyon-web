@@ -16,12 +16,12 @@
 #include <QVBoxLayout>
 
 
-AccessBlockGroupsDialog::AccessBlockGroupsDialog( const QJsonObject& settings, const QStringList& commonUrls,
-												 const QStringList& commonApps, QWidget* parent ) :
+AccessBlockGroupsDialog::AccessBlockGroupsDialog( const QJsonObject& settings, const QStringList& legacyUrls,
+												 const QStringList& legacyApps, QWidget* parent ) :
 	QDialog( parent ),
 	m_settings( settings ),
-	m_commonUrls( commonUrls ),
-	m_commonApps( commonApps ),
+	m_legacyUrls( legacyUrls ),
+	m_legacyApps( legacyApps ),
 	m_groups( new QListWidget( this ) ),
 	m_urls( new QPlainTextEdit( this ) ),
 	m_apps( new QPlainTextEdit( this ) ),
@@ -47,12 +47,13 @@ AccessBlockGroupsDialog::AccessBlockGroupsDialog( const QJsonObject& settings, c
 	auto* rulesBox = new QGroupBox( tr("Rules"), this );
 	auto* rulesLayout = new QFormLayout( rulesBox );
 	m_urls->setPlaceholderText( tr("One domain or URL pattern per line") );
+	m_urls->setToolTip( tr("A bare domain uses Windows network filtering. A URL with a scheme or path uses Chrome and Edge policies.") );
 	m_apps->setPlaceholderText( tr("One executable name per line") );
 	rulesLayout->addRow( tr("Domains and URL patterns"), m_urls );
 	rulesLayout->addRow( tr("Applications"), m_apps );
 	columns->addWidget( rulesBox, 2 );
 
-	auto* commonHelp = new QLabel( tr("Common rules are included whenever you apply a block. Edit them on the Access Block page of Veyon Configurator."), this );
+	auto* commonHelp = new QLabel( tr("Common rules are included whenever you apply a block."), this );
 	commonHelp->setWordWrap( true );
 	layout->addWidget( commonHelp );
 	auto* buttons = new QDialogButtonBox( QDialogButtonBox::Save | QDialogButtonBox::Cancel, this );
@@ -97,10 +98,8 @@ void AccessBlockGroupsDialog::selectGroup( QListWidgetItem* current, QListWidget
 	const auto groupId = current ? current->data( Qt::UserRole ).toString() : QString();
 	const bool common = groupId.isEmpty();
 	const auto group = m_settings.groups.value( groupId ).toObject();
-	m_urls->setReadOnly( common );
-	m_apps->setReadOnly( common );
-	m_urls->setPlainText( ( common ? m_commonUrls : AccessBlockGroupSettings::rules( group.value( QStringLiteral("urls") ) ) ).join( QLatin1Char('\n') ) );
-	m_apps->setPlainText( ( common ? m_commonApps : AccessBlockGroupSettings::rules( group.value( QStringLiteral("apps") ) ) ).join( QLatin1Char('\n') ) );
+	m_urls->setPlainText( ( common ? m_settings.commonUrls( m_legacyUrls ) : AccessBlockGroupSettings::rules( group.value( QStringLiteral("urls") ) ) ).join( QLatin1Char('\n') ) );
+	m_apps->setPlainText( ( common ? m_settings.commonApps( m_legacyApps ) : AccessBlockGroupSettings::rules( group.value( QStringLiteral("apps") ) ) ).join( QLatin1Char('\n') ) );
 	m_rename->setEnabled( common == false );
 	m_remove->setEnabled( common == false );
 }
@@ -108,13 +107,23 @@ void AccessBlockGroupsDialog::selectGroup( QListWidgetItem* current, QListWidget
 
 void AccessBlockGroupsDialog::storeRules( const QString& groupId )
 {
+	const auto urls = AccessBlockGroupSettings::uniqueRules( m_urls->toPlainText().split( QLatin1Char('\n') ) );
+	const auto apps = AccessBlockGroupSettings::uniqueRules( m_apps->toPlainText().split( QLatin1Char('\n') ) );
+	if( groupId.isEmpty() )
+	{
+		if( urls != m_settings.commonUrls( m_legacyUrls ) || apps != m_settings.commonApps( m_legacyApps ) )
+		{
+			m_settings.setCommonRules( urls, apps );
+		}
+		return;
+	}
 	if( m_settings.groups.contains( groupId ) == false )
 	{
 		return;
 	}
 	auto group = m_settings.groups.value( groupId ).toObject();
-	group.insert( QStringLiteral("urls"), QJsonArray::fromStringList( AccessBlockGroupSettings::uniqueRules( m_urls->toPlainText().split( QLatin1Char('\n') ) ) ) );
-	group.insert( QStringLiteral("apps"), QJsonArray::fromStringList( AccessBlockGroupSettings::uniqueRules( m_apps->toPlainText().split( QLatin1Char('\n') ) ) ) );
+	group.insert( QStringLiteral("urls"), QJsonArray::fromStringList( urls ) );
+	group.insert( QStringLiteral("apps"), QJsonArray::fromStringList( apps ) );
 	m_settings.groups.insert( groupId, group );
 }
 

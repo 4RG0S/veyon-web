@@ -393,9 +393,13 @@ WebApiController::Response WebApiController::setFeatureStatus( const Request& re
 																	 : FeatureProviderInterface::Operation::Stop;
 	const auto arguments = request.data[k2s(Key::Arguments)].toMap();
 
-	runInWorkerThread([&] {
-		VeyonCore::featureManager().controlFeature(Feature::Uid{feature}, operation, arguments, {connection->controlInterface()});
+	const auto handled = runInWorkerThread<bool>([&] {
+		return VeyonCore::featureManager().controlFeature(Feature::Uid{feature}, operation, arguments, {connection->controlInterface()});
 	});
+	if( handled == false )
+	{
+		return { Error::InvalidData, QStringLiteral("Feature request rejected. Check its arguments and configured defaults.") };
+	}
 
 	return {};
 }

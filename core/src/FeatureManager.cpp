@@ -151,15 +151,18 @@ Plugin::Uid FeatureManager::pluginUid( Feature::Uid featureUid ) const
 
 
 
-void FeatureManager::controlFeature( Feature::Uid featureUid,
+bool FeatureManager::controlFeature( Feature::Uid featureUid,
 									FeatureProviderInterface::Operation operation,
 									const QVariantMap& arguments,
 									const ComputerControlInterfaceList& computerControlInterfaces ) const
 {
+	bool handled = false;
 	for( auto featureInterface : std::as_const( m_featurePluginInterfaces ) )
 	{
-		featureInterface->controlFeature( featureUid, operation, arguments, computerControlInterfaces );
+		handled |= featureInterface->controlFeature( featureUid, operation, arguments, computerControlInterfaces );
 	}
+	// Preserve the existing handling of unimplemented operations for legacy features.
+	return handled || feature( featureUid ).testFlag( Feature::Flag::ReportControlFailure ) == false;
 }
 
 
