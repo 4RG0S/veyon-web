@@ -341,6 +341,7 @@ void VncViewWidget::updateConnectionState()
 {
 	if( connection()->state() != VncConnection::State::Connected )
 	{
+		resetHeldInput();
 		m_busyIndicatorTimer.start( BusyIndicatorUpdateInterval );
 	}
 	else

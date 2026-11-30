@@ -28,7 +28,11 @@ extern "C"
 #include "d3des.h"
 }
 
+#include <algorithm>
+#include <array>
+
 #include <QBuffer>
+#include <QMutex>
 #include <QRegion>
 #include <QRegularExpression>
 #include <QTcpSocket>
@@ -46,6 +50,7 @@ vncEncryptBytes(unsigned char *bytes, const char *passwd, size_t passwd_length)
 	constexpr int KeyLength = 8;
 	unsigned char key[KeyLength];  // Flawfinder: ignore
 	unsigned int i;
+	static QMutex desKeySchedule;
 
 	/* key is simply password padded with nulls */
 
@@ -57,6 +62,7 @@ vncEncryptBytes(unsigned char *bytes, const char *passwd, size_t passwd_length)
 		}
 	}
 
+	QMutexLocker locker( &desKeySchedule );
 	rfbDesKey(key, EN0);
 
 	for (i = 0; i < CHALLENGESIZE; i += KeyLength) {
@@ -75,6 +81,27 @@ VncClientProtocol::VncClientProtocol( QIODevice* socket, const Password& vncPass
 	m_framebufferWidth( 0 ),
 	m_framebufferHeight( 0 )
 {
+}
+
+
+
+bool VncClientProtocol::verifyChallengeResponse( const unsigned char* challenge, const char* response, int length,
+												 const Password& password )
+{
+	if( length != CHALLENGESIZE || password.isEmpty() )
+	{
+		return false;
+	}
+	std::array<unsigned char, CHALLENGESIZE> expected;
+	std::copy_n( challenge, expected.size(), expected.begin() );
+	vncEncryptBytes( expected.data(), password.constData(), static_cast<size_t>( password.size() ) );
+
+	unsigned char difference = 0;
+	for( size_t i = 0; i < expected.size(); ++i )
+	{
+		difference |= expected[i] ^ static_cast<unsigned char>( response[i] );
+	}
+	return difference == 0;
 }
 
 

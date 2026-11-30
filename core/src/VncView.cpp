@@ -26,6 +26,7 @@
 #include <rfb/rfbproto.h>
 
 #include <array>
+#include <utility>
 
 #include <QCursor>
 #include <QHoverEvent>
@@ -66,7 +67,7 @@ VncView::VncView( const ComputerControlInterface::Pointer& computerControlInterf
 
 VncView::~VncView()
 {
-	unpressAllModifiers();
+	releaseHeldInput();
 
 	m_computerControlInterface->setUpdateMode( m_previousUpdateMode );
 
@@ -120,6 +121,10 @@ void VncView::setViewOnly( bool viewOnly )
 		return;
 	}
 
+	if( viewOnly )
+	{
+		releaseHeldInput();
+	}
 	m_viewOnly = viewOnly;
 
 	if( m_connection )
@@ -299,7 +304,7 @@ void VncView::pressModifiers(const QList<KeyCode>& modifierKeyCodes)
 	for(auto keyCode : modifierKeyCodes)
 	{
 		m_modifierKeys[keyCode] = true;
-		m_connection->keyEvent(keyCode, true);
+		pressKey(keyCode);
 	}
 }
 
@@ -310,7 +315,7 @@ void VncView::unpressModifiers(const QList<KeyCode>& modifierKeyCodes)
 	for(auto keyCode : modifierKeyCodes)
 	{
 		m_modifierKeys.remove(keyCode);
-		m_connection->keyEvent(keyCode, false);
+		unpressKey(keyCode);
 	}
 }
 
@@ -321,7 +326,7 @@ void VncView::unpressAllModifiers()
 	const auto keys = m_modifierKeys.keys();
 	for( auto key : keys )
 	{
-		m_connection->keyEvent( key, false );
+		unpressKey( key );
 	}
 	m_modifierKeys.clear();
 }
@@ -330,6 +335,10 @@ void VncView::unpressAllModifiers()
 
 void VncView::handleShortcut( KeyboardShortcutTrapper::Shortcut shortcut )
 {
+	if( m_viewOnly )
+	{
+		return;
+	}
 	KeyCode key = 0;
 
 	switch( shortcut )
@@ -379,7 +388,7 @@ bool VncView::handleEvent( QEvent* event )
 		wheelEventHandler( dynamic_cast<QWheelEvent*>( event ) );
 		return true;
 	case QEvent::FocusOut:
-		unpressAllModifiers();
+		releaseHeldInput();
 		break;
 	default:
 		break;
@@ -399,6 +408,7 @@ void VncView::hoverEventHandler( QHoverEvent* event )
 #else
 		const auto pos = mapToFramebuffer(event->pos());
 #endif
+		m_lastPointerPosition = pos;
 		m_connection->mouseEvent( pos.x(), pos.y(), m_buttonMask );
 	}
 }
@@ -407,7 +417,7 @@ void VncView::hoverEventHandler( QHoverEvent* event )
 
 void VncView::keyEventHandler( QKeyEvent* event )
 {
-	if( event == nullptr )
+	if( event == nullptr || m_viewOnly )
 	{
 		return;
 	}
@@ -537,15 +547,17 @@ void VncView::keyEventHandler( QKeyEvent* event )
 		}
 		else
 		{
-			const auto ch = text.isEmpty() ? QChar(0) : text.at(0);
+			const auto first = text.isEmpty() ? QChar(0) : text.at(0);
+			const auto character = text.size() > 1 && first.isHighSurrogate() && text.at(1).isLowSurrogate()
+					? QChar::surrogateToUcs4( first, text.at(1) ) : uint( first.unicode() );
 
-			if (ch.unicode() > 0 && ch.unicode() <= 0x00FF)
+			if (character > 0 && character <= 0x00FF)
 			{
-				key = ch.unicode();
+				key = character;
 			}
-			else if (ch.unicode() >= 0x0100)
+			else if (character >= 0x0100)
 			{
-				key = 0x01000000 | ch.unicode();
+				key = 0x01000000 | character;
 			}
 		}
 
@@ -559,6 +571,16 @@ void VncView::keyEventHandler( QKeyEvent* event )
 		}
 	}
 #endif
+
+	const auto scanCode = event->nativeScanCode();
+	if( scanCode != 0 )
+	{
+		key = m_scanCodeToKey.value( scanCode, key );
+		if( !pressed && !event->isAutoRepeat() )
+		{
+			m_scanCodeToKey.remove( scanCode );
+		}
+	}
 
 	// handle Ctrl+Alt+Del replacement (Meta/Super key+Del)
 	if ((m_modifierKeys.contains(XK_Super_L) ||
@@ -619,7 +641,18 @@ void VncView::keyEventHandler( QKeyEvent* event )
 
 	if (key)
 	{
-		m_connection->keyEvent(key, pressed);
+		if( pressed )
+		{
+			if( scanCode != 0 )
+			{
+				m_scanCodeToKey.insert( scanCode, key );
+			}
+			pressKey( key );
+		}
+		else if( !event->isAutoRepeat() )
+		{
+			unpressKey( key );
+		}
 	}
 
 	event->accept();
@@ -666,6 +699,7 @@ void VncView::mouseEventHandler( QMouseEvent* event )
 	}
 
 	const auto pos = mapToFramebuffer( event->pos() );
+	m_lastPointerPosition = pos;
 	m_connection->mouseEvent( pos.x(), pos.y(), m_buttonMask );
 }
 
@@ -673,12 +707,13 @@ void VncView::mouseEventHandler( QMouseEvent* event )
 
 void VncView::wheelEventHandler( QWheelEvent* event )
 {
-	if( event == nullptr )
+	if( event == nullptr || m_viewOnly )
 	{
 		return;
 	}
 
 	const auto p = mapToFramebuffer( event->position().toPoint() );
+	m_lastPointerPosition = p;
 	const uint scrollButtonMask = ( event->angleDelta().y() < 0 ) ? rfbButton5Mask : rfbButton4Mask;
 	m_connection->mouseEvent( p.x(), p.y(), m_buttonMask | scrollButtonMask );
 	m_connection->mouseEvent( p.x(), p.y(), m_buttonMask );
@@ -702,6 +737,7 @@ void VncView::updateLocalCursor()
 
 void VncView::pressKey(KeyCode key)
 {
+	m_pressedKeys.insert( key );
 	m_connection->keyEvent( key, true );
 }
 
@@ -709,5 +745,31 @@ void VncView::pressKey(KeyCode key)
 
 void VncView::unpressKey(KeyCode key)
 {
+	m_pressedKeys.remove( key );
 	m_connection->keyEvent( key, false );
+}
+
+
+
+void VncView::releaseHeldInput()
+{
+	for( const auto key : std::as_const( m_pressedKeys ) )
+	{
+		m_connection->keyEvent( key, false );
+	}
+	if( m_buttonMask != 0 )
+	{
+		m_connection->mouseEvent( m_lastPointerPosition.x(), m_lastPointerPosition.y(), 0 );
+	}
+	resetHeldInput();
+}
+
+
+
+void VncView::resetHeldInput()
+{
+	m_pressedKeys.clear();
+	m_modifierKeys.clear();
+	m_scanCodeToKey.clear();
+	m_buttonMask = 0;
 }

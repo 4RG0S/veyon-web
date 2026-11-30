@@ -117,5 +117,9 @@ private:
 	static void rfbLogNone(const char* format, ...);
 
 	HeadlessVncConfiguration m_configuration;
+	QColor m_backgroundColor;
+#ifdef Q_OS_WIN
+	bool m_acceptsInput{};
+#endif
 
 };

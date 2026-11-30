@@ -48,6 +48,7 @@ public:
 	VncKeyEvent(KeyCode key, bool pressed);
 
 	void fire( rfbClient* client ) override;
+	bool discardOnDisconnect() const override { return true; }
 
 private:
 	KeyCode m_key;
@@ -61,6 +62,7 @@ public:
 	VncPointerEvent( int x, int y, int buttonMask );
 
 	void fire( rfbClient* client ) override;
+	bool discardOnDisconnect() const override { return true; }
 
 private:
 	int m_x;

@@ -26,33 +26,35 @@ extern "C" {
 #include "rfb/rfb.h"
 }
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 
 #include <QImage>
+#include <QThread>
 
 #include "HeadlessVncServer.h"
 #include "VeyonConfiguration.h"
+#include "VncClientProtocol.h"
 
 #ifdef Q_OS_WIN
 #include <cstring>
+#include "FeatureManager.h"
 #include "ScreenCapture.h"
+#include "WindowsVncInput.h"
 #endif
 
 
 struct HeadlessVncScreen
 {
-	~HeadlessVncScreen()
-	{
-		delete[] passwords[0];
-	}
-
 	rfbScreenInfoPtr rfbScreen{nullptr};
-	std::array<char *, 2> passwords{};
+	VncServerPluginInterface::Password password;
 	QImage framebuffer;
 #ifdef Q_OS_WIN
 	QImage previousFrame;   // last frame sent, for damage tracking
 	ScreenCapture capture;
+	WindowsVncInput input;
+	bool acceptsInput{};
 #endif
 
 };
@@ -68,6 +70,16 @@ HeadlessVncServer::HeadlessVncServer( QObject* parent ) :
 
 void HeadlessVncServer::prepareServer()
 {
+	m_backgroundColor = m_configuration.backgroundColor();
+#ifdef Q_OS_WIN
+	const auto disabled = VeyonCore::config().disabledFeatures();
+	const auto& features = VeyonCore::featureManager().features();
+	const auto remoteControl = std::find_if( features.cbegin(), features.cend(), []( const Feature& feature ) {
+		return feature.name() == QStringLiteral("RemoteControl");
+	} );
+	m_acceptsInput = remoteControl != features.cend() &&
+		std::none_of( disabled.cbegin(), disabled.cend(), [&]( const QString& uid ) { return QUuid{uid} == remoteControl->uid(); } );
+#endif
 }
 
 
@@ -93,7 +105,7 @@ bool HeadlessVncServer::runServer( int serverPort, const Password& password )
 		return false;
 	}
 
-	while( true )
+	while( QThread::currentThread()->isInterruptionRequested() == false && rfbIsActive( screen.rfbScreen ) )
 	{
 		QThread::msleep( DefaultSleepTime );
 
@@ -125,7 +137,7 @@ bool HeadlessVncServer::initScreen( HeadlessVncScreen* screen )
 #endif
 
 	screen->framebuffer = QImage( width, height, QImage::Format_RGB32 );
-	screen->framebuffer.fill( m_configuration.backgroundColor() );
+	screen->framebuffer.fill( m_backgroundColor );
 
 	return true;
 }
@@ -197,6 +209,12 @@ bool HeadlessVncServer::handleScreenChanges( HeadlessVncScreen* screen )
 bool HeadlessVncServer::initVncServer( int serverPort, const VncServerPluginInterface::Password& password,
 									  HeadlessVncScreen* screen )
 {
+	if( serverPort <= 0 || serverPort > 65535 || password.isEmpty() )
+	{
+		vCritical() << "Headless VNC requires a valid local port and a session password";
+		return false;
+	}
+
 	auto rfbScreen = rfbGetScreen( nullptr, nullptr,
 								   screen->framebuffer.width(), screen->framebuffer.height(),
 								   8, 3, 4 );
@@ -206,19 +224,19 @@ bool HeadlessVncServer::initVncServer( int serverPort, const VncServerPluginInte
 		return false;
 	}
 
-	Q_UNUSED(password)
-
+	screen->password = password;
 	rfbScreen->desktopName = "VeyonVNC";
 	rfbScreen->frameBuffer = reinterpret_cast<char *>( screen->framebuffer.bits() );
 	rfbScreen->port = serverPort;
-	rfbScreen->ipv6port = serverPort;
-
-	// only the local VncProxyConnection ever connects to this internal server, so
-	// bind to loopback and offer the "None" security type. The bundled
-	// libvncserver's VNC-auth (DES) is incompatible with veyon-core's client-side
-	// implementation in this build, which made the proxy fail "password check".
-	// The real authentication gate is the Veyon key/logon auth on the proxy port.
+	// The proxy and demo server connect using IPv4 loopback.
+	rfbScreen->ipv6port = 0;
 	rfbScreen->listenInterface = htonl( INADDR_LOOPBACK );
+	rfbScreen->authPasswdData = &screen->password;
+	// Use the same RFB challenge implementation as the local proxy, independent of the OpenSSL legacy provider.
+	rfbScreen->passwordCheck = []( rfbClientPtr client, const char* response, int length ) -> rfbBool {
+		const auto& sessionPassword = *static_cast<const VncServerPluginInterface::Password*>( client->screen->authPasswdData );
+		return VncClientProtocol::verifyChallengeResponse( client->authChallenge, response, length, sessionPassword ) ? TRUE : FALSE;
+	};
 
 	rfbScreen->serverFormat.redShift = 16;
 	rfbScreen->serverFormat.greenShift = 8;
@@ -240,6 +258,37 @@ bool HeadlessVncServer::initVncServer( int serverPort, const VncServerPluginInte
 	rfbScreen->cursor = nullptr;
 
 	rfbInitServer( rfbScreen );
+	if( rfbScreen->listenSock == RFB_INVALID_SOCKET )
+	{
+		vCritical() << "Headless VNC could not listen on loopback";
+		rfbShutdownServer( rfbScreen, true );
+		rfbScreenCleanup( rfbScreen );
+		return false;
+	}
+
+#ifdef Q_OS_WIN
+	screen->acceptsInput = m_acceptsInput;
+
+	rfbScreen->kbdAddEvent = []( rfbBool down, rfbKeySym key, rfbClientPtr client ) {
+		static_cast<HeadlessVncScreen*>( client->screen->screenData )->input.keyEvent( client, down, key );
+	};
+	rfbScreen->ptrAddEvent = []( int buttons, int x, int y, rfbClientPtr client ) {
+		auto* screen = static_cast<HeadlessVncScreen*>( client->screen->screenData );
+		screen->input.pointerEvent( client, buttons, x, y, screen->capture.screenSize() );
+		rfbDefaultPtrAddEvent( buttons, x, y, client );
+	};
+	rfbScreen->kbdReleaseAllKeys = []( rfbClientPtr client ) {
+		static_cast<HeadlessVncScreen*>( client->screen->screenData )->input.releaseKeys( client );
+	};
+	rfbScreen->newClientHook = []( rfbClientPtr client ) {
+		const auto* screen = static_cast<HeadlessVncScreen*>( client->screen->screenData );
+		client->viewOnly = screen->acceptsInput ? FALSE : TRUE;
+		client->clientGoneHook = []( rfbClientPtr disconnected ) {
+			static_cast<HeadlessVncScreen*>( disconnected->screen->screenData )->input.releaseClient( disconnected );
+		};
+		return RFB_CLIENT_ACCEPT;
+	};
+#endif
 
 	rfbMarkRectAsModified( rfbScreen, 0, 0, rfbScreen->width, rfbScreen->height );
 

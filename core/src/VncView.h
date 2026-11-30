@@ -25,7 +25,10 @@
 #pragma once
 
 #include <QEvent>
+#include <QHash>
 #include <QPixmap>
+#include <QPoint>
+#include <QSet>
 
 #include "KeyboardShortcutTrapper.h"
 #include "ComputerControlInterface.h"
@@ -113,6 +116,7 @@ protected:
 	void pressModifiers(const QList<KeyCode>& modifierKeyCodes);
 	void unpressModifiers(const QList<KeyCode>& modifierKeyCodes);
 	void unpressAllModifiers();
+	void resetHeldInput();
 
 	void handleShortcut( KeyboardShortcutTrapper::Shortcut shortcut );
 	bool handleEvent( QEvent* handleEvent );
@@ -138,6 +142,7 @@ protected:
 private:
 	void pressKey(KeyCode key);
 	void unpressKey(KeyCode key);
+	void releaseHeldInput();
 
 	ComputerControlInterface::Pointer m_computerControlInterface;
 	ComputerControlInterface::UpdateMode m_previousUpdateMode;
@@ -151,7 +156,10 @@ private:
 	QRect m_viewport{};
 
 	uint m_buttonMask{0};
+	QPoint m_lastPointerPosition;
 	QMap<KeyCode, bool> m_modifierKeys;
+	QSet<KeyCode> m_pressedKeys;
+	QHash<quint32, KeyCode> m_scanCodeToKey;
 
 	KeyboardShortcutTrapper* m_keyboardShortcutTrapper{nullptr};
 

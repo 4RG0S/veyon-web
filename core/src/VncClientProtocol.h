@@ -50,6 +50,8 @@ public:
 	} ;
 
 	VncClientProtocol( QIODevice* socket, const Password& vncPassword );
+	static bool verifyChallengeResponse( const unsigned char* challenge, const char* response, int length,
+										 const Password& password );
 
 	State state() const
 	{

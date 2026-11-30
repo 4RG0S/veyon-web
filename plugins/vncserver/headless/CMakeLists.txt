@@ -9,7 +9,7 @@ build_veyon_plugin(headless-vnc-server
 )
 
 if(VEYON_BUILD_WINDOWS)
-	target_sources(headless-vnc-server PRIVATE ScreenCapture.cpp ScreenCapture.h)
+	target_sources(headless-vnc-server PRIVATE ScreenCapture.cpp ScreenCapture.h WindowsVncInput.cpp WindowsVncInput.h)
 	target_link_libraries(headless-vnc-server PRIVATE gdi32 user32)
 endif()
 
