@@ -481,16 +481,27 @@ QString ComputerControlListModel::accessBlockRequestText( const ComputerControlI
 		return {};
 	}
 
+	using Delivery = ComputerControlInterface::AccessBlockRequest::Delivery;
+	const bool clearing = request.group.isEmpty();
 	QString status;
-	if( request.delivery == ComputerControlInterface::AccessBlockRequest::Delivery::Failed )
+	switch( request.delivery )
 	{
+	case Delivery::Failed:
 		status = tr("Send failed");
+		break;
+	case Delivery::Confirmed:
+		status = clearing ? tr("Unblocked") : tr("Blocked");
+		break;
+	case Delivery::Rejected:
+		status = clearing ? tr("Unblock failed") : tr("Apply failed");
+		break;
+	case Delivery::Queued:
+	case Delivery::Sent:
+	case Delivery::Unverified:
+		status = clearing ? tr("Unblock unconfirmed") : tr("Apply unconfirmed");
+		break;
 	}
-	else
-	{
-		status = request.group.isEmpty() ? tr("Unblock requested") : tr("Block requested");
-	}
-	return request.group.isEmpty() ? status : QStringLiteral("%1 · %2").arg( request.group, status );
+	return clearing ? status : QStringLiteral("%1 · %2").arg( request.group, status );
 }
 
 

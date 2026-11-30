@@ -171,7 +171,7 @@ public:
 
 	struct AccessBlockRequest
 	{
-		enum class Delivery { Queued, Sent, Failed };
+		enum class Delivery { Queued, Sent, Failed, Confirmed, Rejected, Unverified };
 
 		QString group;
 		QStringList urls;
@@ -181,8 +181,9 @@ public:
 	};
 
 	const AccessBlockRequest& accessBlockRequest() const { return m_accessBlockRequest; }
-	void sendAccessBlockRequest( const FeatureMessage& message, const QString& group,
+	void sendAccessBlockRequest( const FeatureMessage& message, const QUuid& requestId, const QString& group,
 								 const QStringList& urls, const QStringList& apps );
+	void updateAccessBlockResult( const QUuid& requestId, bool applied );
 
 	bool isMessageQueueEmpty();
 
@@ -225,6 +226,7 @@ private:
 
 	void handleFeatureMessage( const FeatureMessage& message );
 	void updateAccessBlockDelivery( const QUuid& requestId, bool sent );
+	void invalidateAccessBlockResult();
 
 	static constexpr int ConnectionWatchdogPingDelay = 10000;
 	static constexpr int ConnectionWatchdogTimeout = ConnectionWatchdogPingDelay*2;
@@ -246,6 +248,7 @@ private:
 	Feature::Uid m_designatedModeFeature;
 	AccessBlockRequest m_accessBlockRequest;
 	QUuid m_accessBlockRequestId;
+	bool m_accessBlockReplyPending{};
 
 	QSize m_scaledFramebufferSize{};
 	int m_timestamp{0};

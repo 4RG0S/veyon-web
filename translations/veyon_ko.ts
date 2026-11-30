@@ -1154,12 +1154,28 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>오프라인</translation>
     </message>
     <message>
-        <source>Block requested</source>
-        <translation>차단 요청</translation>
+        <source>Blocked</source>
+        <translation>차단</translation>
     </message>
     <message>
-        <source>Unblock requested</source>
-        <translation>해제 요청</translation>
+        <source>Unblocked</source>
+        <translation>차단 해제</translation>
+    </message>
+    <message>
+        <source>Apply unconfirmed</source>
+        <translation>적용 미확인</translation>
+    </message>
+    <message>
+        <source>Unblock unconfirmed</source>
+        <translation>해제 미확인</translation>
+    </message>
+    <message>
+        <source>Apply failed</source>
+        <translation>적용 실패</translation>
+    </message>
+    <message>
+        <source>Unblock failed</source>
+        <translation>해제 실패</translation>
     </message>
     <message>
         <source>Send failed</source>

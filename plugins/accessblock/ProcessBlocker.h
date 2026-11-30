@@ -38,13 +38,13 @@ public:
 
 	// Start blocking the given programs, replacing any previously blocked set.
 	// An empty list is equivalent to clear().
-	void apply( const QStringList& apps );
+	bool apply( const QStringList& apps );
 
 	// Stop all process blocking started by this class.
 	void clear();
 
 private:
-	void pollProcesses();
+	bool pollProcesses();
 
 	QStringList m_blockedApps;
 	QTimer m_pollTimer{this};

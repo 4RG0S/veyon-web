@@ -180,14 +180,19 @@ void AccessBlockFeaturePlugin::sendBlockRequest( const QStringList& urls, const 
 	FeatureMessage request{m_accessBlockFeature.uid(), FeatureMessage::Command::Default};
 	request.addArgument( Argument::BlockedUrls, urls );
 	request.addArgument( Argument::BlockedApps, apps );
+	FeatureMessage requestWithResult( request );
+	const auto requestId = QUuid::createUuid();
+	requestWithResult.addArgument( Argument::RequestId, requestId );
+	const bool clearing = urls.isEmpty() && apps.isEmpty();
 	const auto query = AccessBlockProtocol::makeMessage( AccessBlockProtocol::Command::QueryCapabilities );
 	AccessBlockProtocol::Envelope queryEnvelope;
 	AccessBlockProtocol::decode( query, &queryEnvelope, nullptr );
 	for( const auto& computer : computers )
 	{
-		if( trackedGroup )
+		if( trackedGroup || ( clearing && computer->accessBlockRequest().time.isValid() &&
+							  computer->state() == ComputerControlInterface::State::Connected ) )
 		{
-			computer->sendAccessBlockRequest( request, *trackedGroup, urls, apps );
+			computer->sendAccessBlockRequest( requestWithResult, requestId, trackedGroup ? *trackedGroup : QString(), urls, apps );
 		}
 		else
 		{
@@ -282,6 +287,17 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage( VeyonServerInterface& serve
 	const auto blockedUrls = message.argument( Argument::BlockedUrls ).toStringList();
 	const auto blockedApps = message.argument( Argument::BlockedApps ).toStringList();
 	const bool active = blockedUrls.isEmpty() == false || blockedApps.isEmpty() == false;
+	const auto requestIdArgument = message.argument( Argument::RequestId );
+	const auto requestId = requestIdArgument.userType() == QMetaType::QUuid ? requestIdArgument.toUuid() : QUuid();
+	const auto replyWithResult = [this, &server, messageContext, requestId]( bool applied ) {
+		if( requestId.isNull() == false && messageContext.connection() && messageContext.ioDevice() )
+		{
+			FeatureMessage reply{m_accessBlockFeature.uid(), LegacyCommand::Result};
+			reply.addArgument( Argument::RequestId, requestId );
+			reply.addArgument( Argument::Applied, applied );
+			server.sendFeatureMessageReply( messageContext, reply );
+		}
+	};
 
 	// default log level is Warning, so use vCritical() to make this visible
 	vCritical() << "SERVER: AccessBlock" << ( active ? "active" : "inactive" )
@@ -290,13 +306,15 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage( VeyonServerInterface& serve
 
 	if( active )
 	{
-		m_urlBlocker.apply( blockedUrls );
-		m_processBlocker.apply( blockedApps );
+		const bool appsApplied = m_processBlocker.apply( blockedApps );
+		m_urlBlocker.apply( blockedUrls, [replyWithResult, appsApplied]( bool urlsApplied ) {
+			replyWithResult( appsApplied && urlsApplied );
+		} );
 	}
 	else
 	{
-		m_urlBlocker.clear();
 		m_processBlocker.clear();
+		replyWithResult( m_urlBlocker.clear() );
 	}
 
 	return true;
@@ -308,6 +326,18 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage(
 		ComputerControlInterface::Pointer computerControlInterface,
 		const FeatureMessage& message )
 {
+	if( computerControlInterface && message.featureUid() == m_accessBlockFeature.uid() &&
+		message.command<LegacyCommand>() == LegacyCommand::Result )
+	{
+		const auto requestId = message.argument( Argument::RequestId );
+		const auto applied = message.argument( Argument::Applied );
+		if( requestId.userType() == QMetaType::QUuid && requestId.toUuid().isNull() == false &&
+			applied.userType() == QMetaType::Bool )
+		{
+			computerControlInterface->updateAccessBlockResult( requestId.toUuid(), applied.toBool() );
+		}
+		return true;
+	}
 	if( message.featureUid() != m_accessBlockV2Feature.uid() || computerControlInterface.isNull() )
 	{
 		return false;

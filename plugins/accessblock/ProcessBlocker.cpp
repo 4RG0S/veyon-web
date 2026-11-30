@@ -190,15 +190,18 @@ ProcessBlocker::ProcessBlocker( QObject* parent ) :
 
 
 
-void ProcessBlocker::apply( const QStringList& apps )
+bool ProcessBlocker::apply( const QStringList& apps )
 {
 	QStringList normalizedApps;
+	bool allRulesAccepted = true;
 	for( const auto& app : apps )
 	{
 		const auto executableName = normalizedExecutableName( app );
-		if( executableName.isEmpty() == false &&
-			isProtectedExecutableName( executableName ) == false &&
-			normalizedApps.contains( executableName ) == false )
+		if( executableName.isEmpty() || isProtectedExecutableName( executableName ) )
+		{
+			allRulesAccepted = false;
+		}
+		else if( normalizedApps.contains( executableName ) == false )
 		{
 			normalizedApps.append( executableName );
 		}
@@ -207,13 +210,14 @@ void ProcessBlocker::apply( const QStringList& apps )
 	if( normalizedApps.isEmpty() )
 	{
 		clear();
-		return;
+		return allRulesAccepted;
 	}
 
 	m_blockedApps = normalizedApps;
 	m_pollTimer.start();
-	pollProcesses();
+	const auto polled = pollProcesses();
 	vCritical() << "ProcessBlocker: monitoring" << m_blockedApps.size() << "application rules";
+	return allRulesAccepted && polled;
 }
 
 
@@ -227,7 +231,7 @@ void ProcessBlocker::clear()
 
 
 
-void ProcessBlocker::pollProcesses()
+bool ProcessBlocker::pollProcesses()
 {
 #ifdef Q_OS_WIN
 	QElapsedTimer workTimer;
@@ -236,11 +240,12 @@ void ProcessBlocker::pollProcesses()
 	if( !snapshot )
 	{
 		vCritical() << "ProcessBlocker: failed to enumerate processes:" << GetLastError();
-		return;
+		return false;
 	}
 
 	PROCESSENTRY32W processEntry{};
 	processEntry.dwSize = sizeof( processEntry );
+	bool allMatchesHandled = true;
 	if( Process32FirstW( snapshot.get(), &processEntry ) )
 	{
 		do
@@ -248,7 +253,7 @@ void ProcessBlocker::pollProcesses()
 			if( workTimer.elapsed() >= PollWorkBudget )
 			{
 				vWarning() << "ProcessBlocker: poll work budget exhausted; remaining processes deferred";
-				break;
+				return false;
 			}
 			const auto executableName = normalizedExecutableName( QString::fromWCharArray( processEntry.szExeFile ) );
 			if( m_blockedApps.contains( executableName ) &&
@@ -267,6 +272,7 @@ void ProcessBlocker::pollProcesses()
 					{
 						vWarning() << "ProcessBlocker: identity changed or could not be verified for PID"
 								   << processEntry.th32ProcessID;
+						allMatchesHandled = false;
 						continue;
 					}
 
@@ -274,6 +280,7 @@ void ProcessBlocker::pollProcesses()
 					{
 						vWarning() << "ProcessBlocker: refusing to terminate protected process PID"
 								   << identity.processId;
+						allMatchesHandled = false;
 						continue;
 					}
 
@@ -290,23 +297,29 @@ void ProcessBlocker::pollProcesses()
 							vCritical() << "ProcessBlocker: termination was not confirmed for PID"
 										<< identity.processId << "wait result" << waitResult
 										<< "error" << ( waitResult == WAIT_FAILED ? GetLastError() : ERROR_TIMEOUT );
+							allMatchesHandled = false;
 						}
 					}
 					else
 					{
 						vCritical() << "ProcessBlocker: failed to terminate" << executableName
 									<< "PID" << processEntry.th32ProcessID << "error" << GetLastError();
+						allMatchesHandled = false;
 					}
 				}
 				else
 				{
 					vCritical() << "ProcessBlocker: cannot open" << executableName
 								<< "PID" << processEntry.th32ProcessID << "error" << GetLastError();
+					allMatchesHandled = false;
 				}
 			}
 		}
 		while( Process32NextW( snapshot.get(), &processEntry ) );
 	}
+	return allMatchesHandled && GetLastError() == ERROR_NO_MORE_FILES;
+#else
+	return false;
 #endif
 
 }

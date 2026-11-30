@@ -24,6 +24,8 @@
 
 #pragma once
 
+#include <functional>
+
 #include <QHostAddress>
 #include <QObject>
 #include <QSet>
@@ -37,25 +39,27 @@
 class UrlBlocker : public QObject
 {
 public:
+	using Completion = std::function<void(bool)>;
 	explicit UrlBlocker( QObject* parent = nullptr );
 	~UrlBlocker() override;
 
 	// Apply URL blocking for the given list, replacing any previously applied
 	// set. An empty list is equivalent to clear().
-	void apply( const QStringList& urls );
+	void apply( const QStringList& urls, Completion completion = {} );
 
 	// Remove all URL blocking applied by this class.
-	void clear();
+	bool clear();
 
 private:
-	void applyNetworkFilters();
+	void applyNetworkFilters( Completion completion = {} );
+	void completeNetworkRequest( bool success );
 	void cancelNetworkResolution();
 	void finishNetworkResolution( quint64 generation );
-	void replaceNetworkFilters( const QVector<QPair<QString, QHostAddress>>& resolvedAddresses );
+	bool replaceNetworkFilters( const QVector<QPair<QString, QHostAddress>>& resolvedAddresses );
 	bool clearNetworkFilters();
 	void closeNetworkEngine();
-	void applyBrowserPolicies( const QStringList& urls );
-	void clearBrowserPolicies();
+	bool applyBrowserPolicies( const QStringList& urls );
+	bool clearBrowserPolicies();
 
 	QStringList m_blockedDomains;
 	QStringList m_blockedBrowserUrls;
@@ -67,6 +71,7 @@ private:
 	QVector<QPair<QString, QHostAddress>> m_resolvedAddresses;
 	quint64 m_resolutionGeneration{};
 	bool m_resolutionFailed{};
+	Completion m_networkCompletion;
 	void* m_filterEngine{};
 
 };

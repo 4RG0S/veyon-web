@@ -41,6 +41,8 @@ public:
 	{
 		BlockedUrls,
 		BlockedApps,
+		RequestId,
+		Applied,
 	};
 	Q_ENUM(Argument)
 
@@ -98,6 +100,8 @@ public:
 	ConfigurationPage* createConfigurationPage() override;
 
 private:
+	enum class LegacyCommand { Result = 1 };
+
 	void showBlockDialog( VeyonMasterInterface& master );
 	void sendBlockRequest( const QStringList& urls, const QStringList& apps,
 						   const ComputerControlInterfaceList& computers, const QString* trackedGroup = nullptr );
