@@ -21,13 +21,31 @@
      <property name="title">
       <string>Builtin directory</string>
      </property>
-     <layout class="QGridLayout" name="gridLayout_2" rowstretch="0,1,0,0" columnstretch="0,1">
+     <layout class="QGridLayout" name="gridLayout_2" rowstretch="0,0,1,0" columnstretch="0,1">
       <item row="0" column="1">
-       <widget class="QLabel" name="label_2">
-        <property name="text">
-         <string>Computers</string>
-        </property>
-       </widget>
+       <layout class="QHBoxLayout" name="computerHeaderLayout">
+        <item>
+         <widget class="QLabel" name="label_2">
+          <property name="text">
+           <string>Computers</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="computerHeaderSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QPushButton" name="searchComputersButton">
+          <property name="text">
+           <string>Find computers…</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
       </item>
       <item row="0" column="0">
        <widget class="QLabel" name="label">
@@ -36,7 +54,7 @@
         </property>
        </widget>
       </item>
-      <item row="2" column="1">
+      <item row="1" column="1">
        <layout class="QHBoxLayout" name="horizontalLayout">
         <item>
          <widget class="QPushButton" name="addComputerButton">
@@ -109,7 +127,7 @@
         </item>
        </layout>
       </item>
-      <item row="1" column="1">
+      <item row="2" column="1">
        <widget class="QTableWidget" name="computerTableWidget">
         <property name="selectionBehavior">
          <enum>QAbstractItemView::SelectRows</enum>
@@ -140,7 +158,7 @@
         </column>
        </widget>
       </item>
-      <item row="2" column="0">
+      <item row="1" column="0">
        <layout class="QHBoxLayout" name="horizontalLayout_2">
         <item>
          <widget class="QPushButton" name="addLocationButton">
@@ -213,7 +231,7 @@
         </item>
        </layout>
       </item>
-      <item row="1" column="0">
+      <item row="2" column="0">
        <widget class="QTableWidget" name="locationTableWidget">
         <attribute name="horizontalHeaderVisible">
          <bool>false</bool>

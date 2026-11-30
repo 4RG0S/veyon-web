@@ -823,11 +823,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>BuiltinDirectoryConfigurationPage</name>
     <message>
         <source>Locations &amp; computers</source>
-        <translation>위치 및 컴퓨터들</translation>
+        <translation>위치 및 컴퓨터</translation>
     </message>
     <message>
         <source>Builtin directory</source>
-        <translation>게시물 폴더</translation>
+        <translation>내장 PC 목록</translation>
     </message>
     <message>
         <source>Computers</source>
@@ -859,7 +859,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Host address/IP</source>
-        <translation>호스트주소/IP</translation>
+        <translation>호스트 주소/IP</translation>
     </message>
     <message>
         <source>MAC address</source>
@@ -892,6 +892,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>New computer</source>
         <translation>새 컴퓨터</translation>
+    </message>
+    <message>
+        <source>Find computers…</source>
+        <translation>PC 검색…</translation>
     </message>
 </context>
 <context>
@@ -1319,6 +1323,85 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Active connections:</source>
         <translation>활성 연결:</translation>
+    </message>
+</context>
+<context>
+    <name>ComputerDiscoveryDialog</name>
+    <message>
+        <source>Search</source>
+        <translation>검색</translation>
+    </message>
+    <message>
+        <source>Add selected computers</source>
+        <translation>선택한 PC 추가</translation>
+    </message>
+    <message>
+        <source>Find computers</source>
+        <translation>PC 검색</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>추가할 위치</translation>
+    </message>
+    <message>
+        <source>IPv4 subnet</source>
+        <translation>IPv4 검색 범위</translation>
+    </message>
+    <message>
+        <source>Authentication key</source>
+        <translation>인증 키</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>PC 이름</translation>
+    </message>
+    <message>
+        <source>IP address</source>
+        <translation>IP 주소</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>등록 상태</translation>
+    </message>
+    <message>
+        <source>Search stopped. %1</source>
+        <translation>검색 중지. %1</translation>
+    </message>
+    <message>
+        <source>No readable private key was found. Check the authentication keys and their permissions.</source>
+        <translation>읽을 수 있는 개인 키가 없습니다. 인증 키와 읽기 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>No active IPv4 network was found.</source>
+        <translation>연결된 IPv4 네트워크가 없습니다.</translation>
+    </message>
+    <message>
+        <source>Unknown location</source>
+        <translation>알 수 없는 위치</translation>
+    </message>
+    <message>
+        <source>Enter an IPv4 subnet within a connected network, with a prefix from /16 to /32.</source>
+        <translation>연결된 네트워크 안에서 /16~/32 범위의 IPv4 주소 대역을 지정하십시오.</translation>
+    </message>
+    <message>
+        <source>Cannot read the private key &quot;%1&quot;.</source>
+        <translation>개인 키 &quot;%1&quot;을 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Ready to add</source>
+        <translation>추가 가능</translation>
+    </message>
+    <message>
+        <source>Registered (%1)</source>
+        <translation>등록됨 (%1)</translation>
+    </message>
+    <message>
+        <source>Stop search</source>
+        <translation>검색 중지</translation>
+    </message>
+    <message>
+        <source>Accessible: %1 · Authentication failed: %2 · Access unconfirmed: %3</source>
+        <translation>접속 가능 %1대 · 키 인증 실패 %2대 · 접근 허용 미확인 %3대</translation>
     </message>
 </context>
 <context>

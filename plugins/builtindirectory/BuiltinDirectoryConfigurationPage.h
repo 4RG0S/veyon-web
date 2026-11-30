@@ -51,6 +51,7 @@ private Q_SLOTS:
 	void moveLocationUp();
 	void moveLocationDown();
 	void addComputer();
+	void searchComputers();
 	void updateComputer();
 	void removeComputer();
 	void moveComputerUp();

@@ -23,9 +23,11 @@
  */
 
 #include <QJsonObject>
+#include <QSignalBlocker>
 
 #include "BuiltinDirectoryConfiguration.h"
 #include "BuiltinDirectoryConfigurationPage.h"
+#include "ComputerDiscoveryDialog.h"
 #include "Configuration/UiMapping.h"
 #include "NetworkObjectModel.h"
 #include "ObjectManager.h"
@@ -43,6 +45,7 @@ BuiltinDirectoryConfigurationPage::BuiltinDirectoryConfigurationPage( BuiltinDir
 
 	connect( ui->locationTableWidget, &QTableWidget::currentItemChanged,
 			 this, &BuiltinDirectoryConfigurationPage::populateComputers );
+	connect(ui->searchComputersButton, &QPushButton::clicked, this, &BuiltinDirectoryConfigurationPage::searchComputers);
 }
 
 
@@ -210,6 +213,35 @@ void BuiltinDirectoryConfigurationPage::updateComputer()
 }
 
 
+void BuiltinDirectoryConfigurationPage::searchComputers()
+{
+	const auto location = currentLocationObject();
+	if (location.uid().isNull())
+	{
+		return;
+	}
+	ComputerDiscoveryDialog dialog(location, m_configuration.networkObjects(), this);
+	if (dialog.exec() != QDialog::Accepted)
+	{
+		return;
+	}
+	const auto discovered = dialog.selectedComputers();
+	if (discovered.isEmpty())
+	{
+		return;
+	}
+
+	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	for (const auto& computer : discovered)
+	{
+		objectManager.add(computer);
+	}
+	m_configuration.setNetworkObjects(objectManager.objects());
+	populateComputers();
+	ui->computerTableWidget->setCurrentCell(ui->computerTableWidget->rowCount() - 1, 0);
+}
+
+
 
 void BuiltinDirectoryConfigurationPage::removeComputer()
 {
@@ -262,11 +294,10 @@ void BuiltinDirectoryConfigurationPage::moveComputerDown()
 
 void BuiltinDirectoryConfigurationPage::populateLocations()
 {
+	const QSignalBlocker blocker(ui->locationTableWidget);
 	ui->locationTableWidget->setUpdatesEnabled( false );
 	ui->locationTableWidget->clear();
 	ui->locationTableWidget->setRowCount( 0 );
-
-	ui->addComputerButton->setEnabled( false );
 
 	int rowCount = 0;
 
@@ -285,14 +316,14 @@ void BuiltinDirectoryConfigurationPage::populateLocations()
 
 	ui->locationTableWidget->setUpdatesEnabled( true );
 
-	if( rowCount > 0 )
-		ui->addComputerButton->setEnabled( true );
+	populateComputers();
 }
 
 
 
 void BuiltinDirectoryConfigurationPage::populateComputers()
 {
+	const QSignalBlocker blocker(ui->computerTableWidget);
 	auto parentUid = currentLocationObject().uid();
 
 	ui->computerTableWidget->setUpdatesEnabled( false );
@@ -322,7 +353,8 @@ void BuiltinDirectoryConfigurationPage::populateComputers()
 
 	ui->computerTableWidget->setUpdatesEnabled( true );
 
-	ui->addComputerButton->setEnabled( currentLocationObject().uid().isNull() == false );
+	ui->addComputerButton->setEnabled(!parentUid.isNull());
+	ui->searchComputersButton->setEnabled(!parentUid.isNull());
 }
 
 

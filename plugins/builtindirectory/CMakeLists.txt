@@ -7,9 +7,13 @@ build_veyon_plugin(builtindirectory
 	BuiltinDirectoryConfigurationPage.cpp
 	BuiltinDirectoryConfigurationPage.ui
 	BuiltinDirectory.cpp
+	ComputerDiscoveryDialog.cpp
+	ComputerDiscoveryProbe.cpp
 	BuiltinDirectoryPlugin.h
 	BuiltinDirectoryConfiguration.h
 	BuiltinDirectoryConfigurationPage.h
 	BuiltinDirectory.h
+	ComputerDiscoveryDialog.h
+	ComputerDiscoveryProbe.h
 	builtindirectory.qrc
 	)
