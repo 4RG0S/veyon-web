@@ -231,6 +231,17 @@ void ProcessBlocker::clear()
 
 
 
+bool ProcessBlocker::isActive() const
+{
+#ifdef Q_OS_WIN
+	return m_pollTimer.isActive() && m_blockedApps.isEmpty() == false;
+#else
+	return false;
+#endif
+}
+
+
+
 bool ProcessBlocker::pollProcesses()
 {
 #ifdef Q_OS_WIN

@@ -26,6 +26,7 @@
 
 #include <functional>
 
+#include <QElapsedTimer>
 #include <QHostAddress>
 #include <QObject>
 #include <QSet>
@@ -49,6 +50,7 @@ public:
 
 	// Remove all URL blocking applied by this class.
 	bool clear();
+	bool isActive() const;
 
 private:
 	void applyNetworkFilters( Completion completion = {} );
@@ -73,5 +75,7 @@ private:
 	bool m_resolutionFailed{};
 	Completion m_networkCompletion;
 	void* m_filterEngine{};
+	mutable QElapsedTimer m_browserStatusAge;
+	mutable bool m_browserPoliciesActive{};
 
 };

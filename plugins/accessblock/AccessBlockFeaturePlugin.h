@@ -95,6 +95,7 @@ public:
 							   const FeatureMessage& message ) override;
 
 	bool handleFeatureMessage( VeyonWorkerInterface& worker, const FeatureMessage& message ) override;
+	bool isFeatureActive( VeyonServerInterface& server, Feature::Uid featureUid ) const override;
 
 private:
 	enum class LegacyCommand { Result = 1 };

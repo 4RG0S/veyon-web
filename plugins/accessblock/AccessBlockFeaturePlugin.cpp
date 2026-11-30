@@ -33,6 +33,31 @@
 #include "VeyonServerInterface.h"
 
 
+namespace
+{
+bool hasValidRuleList( const QVariantMap& arguments, const QString& key )
+{
+	const auto it = arguments.constFind( key );
+	if( it == arguments.constEnd() || it->userType() == QMetaType::QStringList )
+	{
+		return true;
+	}
+	if( it->userType() != QMetaType::QVariantList )
+	{
+		return false;
+	}
+	for( const auto& rule : it->toList() )
+	{
+		if( rule.userType() != QMetaType::QString )
+		{
+			return false;
+		}
+	}
+	return true;
+}
+}
+
+
 AccessBlockFeaturePlugin::AccessBlockFeaturePlugin( QObject* parent ) :
 	QObject( parent ),
 	m_configuration( &VeyonCore::config() ),
@@ -153,6 +178,11 @@ bool AccessBlockFeaturePlugin::controlFeature( Feature::Uid featureUid, Operatio
 	{
 		const auto urlsKey = argToString( Argument::BlockedUrls );
 		const auto appsKey = argToString( Argument::BlockedApps );
+		if( hasValidRuleList( arguments, urlsKey ) == false || hasValidRuleList( arguments, appsKey ) == false )
+		{
+			vWarning() << "AccessBlock: blockedUrls and blockedApps must be arrays of strings";
+			return false;
+		}
 		QStringList defaultUrls;
 		QStringList defaultApps;
 		// Only the CLI has the same user profile as Master. Service-side callers supply rules explicitly.
@@ -405,6 +435,12 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage( VeyonWorkerInterface& worke
 	Q_UNUSED(message)
 
 	return false;
+}
+
+
+bool AccessBlockFeaturePlugin::isFeatureActive( VeyonServerInterface&, Feature::Uid featureUid ) const
+{
+	return featureUid == m_accessBlockFeature.uid() && ( m_processBlocker.isActive() || m_urlBlocker.isActive() );
 }
 
 

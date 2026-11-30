@@ -256,6 +256,11 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer( FeatureP
 		error( tr("Error parsing the JSON-encoded arguments: %1").arg( parseError.errorString() ) );
 		return InvalidArguments;
 	}
+	if( featureArguments.isEmpty() == false && featureArgsJson.isObject() == false )
+	{
+		error( tr("Feature arguments must be a JSON object.") );
+		return InvalidArguments;
+	}
 
 	if( VeyonCore::instance()->initAuthentication() == false  )
 	{

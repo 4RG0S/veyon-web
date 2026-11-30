@@ -377,9 +377,16 @@ WebApiController::Response WebApiController::setFeatureStatus( const Request& re
 		return checkResponse;
 	}
 
-	if( request.data.contains( k2s(Key::Active) ) == false )
+	const auto active = request.data.value( k2s(Key::Active) );
+	if( active.userType() != QMetaType::Bool )
 	{
-		return Error::InvalidData;
+		return { Error::InvalidData, QStringLiteral("active must be a boolean") };
+	}
+	const auto argumentsKey = k2s(Key::Arguments);
+	const auto argumentsValue = request.data.value( argumentsKey );
+	if( request.data.contains( argumentsKey ) && argumentsValue.userType() != QMetaType::QVariantMap )
+	{
+		return { Error::InvalidData, QStringLiteral("arguments must be an object") };
 	}
 
 	const auto connection = lookupConnection( request );
@@ -389,9 +396,9 @@ WebApiController::Response WebApiController::setFeatureStatus( const Request& re
 		return Error::InvalidConnection;
 	}
 
-	const auto operation = request.data[k2s(Key::Active)].toBool() ? FeatureProviderInterface::Operation::Start
+	const auto operation = active.toBool() ? FeatureProviderInterface::Operation::Start
 																	 : FeatureProviderInterface::Operation::Stop;
-	const auto arguments = request.data[k2s(Key::Arguments)].toMap();
+	const auto arguments = argumentsValue.toMap();
 
 	const auto handled = runInWorkerThread<bool>([&] {
 		return VeyonCore::featureManager().controlFeature(Feature::Uid{feature}, operation, arguments, {connection->controlInterface()});

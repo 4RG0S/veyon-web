@@ -1783,6 +1783,10 @@ Make sure that the names of the keys belonging to each other are identical on al
 <context>
     <name>FeatureCommands</name>
     <message>
+        <source>Feature arguments must be a JSON object.</source>
+        <translation>기능 인자는 JSON 객체여야 합니다.</translation>
+    </message>
+    <message>
         <source>Feature request rejected. Check its arguments and configured defaults.</source>
         <translation>기능 요청이 거부되었습니다. 인자와 저장된 기본 설정을 확인하세요.</translation>
     </message>

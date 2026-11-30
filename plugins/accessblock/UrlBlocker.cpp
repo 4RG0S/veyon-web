@@ -33,6 +33,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -401,6 +402,50 @@ QString pendingOwnershipRecord( const QString& oldHash, const QString& newHash )
 }
 
 
+std::optional<bool> hasOwnedBrowserRule( const wchar_t* policyKey, const wchar_t* ownershipKey )
+{
+	RegistryValues ownership;
+	if( readRegistryValues( ownershipKey, &ownership ) == false )
+	{
+		return std::nullopt;
+	}
+	if( ownership.isEmpty() )
+	{
+		return false;
+	}
+
+	RegistryValues policies;
+	if( readRegistryValues( policyKey, &policies ) == false )
+	{
+		return std::nullopt;
+	}
+	for( auto it = ownership.constBegin(); it != ownership.constEnd(); ++it )
+	{
+		const auto policy = policies.constFind( it.key() );
+		if( policy == policies.constEnd() )
+		{
+			continue;
+		}
+		const auto hash = QString::fromLatin1( policyValueHash( policy.value() ) );
+		if( it.value() == hash )
+		{
+			return true;
+		}
+		if( it.value().startsWith( QStringLiteral("P:") ) )
+		{
+			const auto parts = it.value().split( QLatin1Char(':') );
+			// Interrupted first writes cannot establish that AccessBlock owned the value.
+			if( parts.size() == 3 && parts.at( 1 ) != QLatin1String("-") &&
+				( parts.at( 1 ) == hash || parts.at( 2 ) == hash ) )
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
 bool recoverPendingOwnership( const wchar_t* policyKey,
 								  const wchar_t* ownershipKey,
 								  const RegistryValues& currentValues,
@@ -718,6 +763,7 @@ UrlBlocker::~UrlBlocker()
 
 void UrlBlocker::apply( const QStringList& urls, Completion completion )
 {
+	m_browserStatusAge.invalidate();
 	QStringList domains;
 	QStringList browserUrls;
 	for( const auto& url : urls )
@@ -1184,6 +1230,7 @@ void UrlBlocker::closeNetworkEngine()
 
 bool UrlBlocker::clear()
 {
+	m_browserStatusAge.invalidate();
 	m_refreshTimer.stop();
 	cancelNetworkResolution();
 	completeNetworkRequest( false );
@@ -1197,4 +1244,33 @@ bool UrlBlocker::clear()
 	m_blockedDomains.clear();
 	m_blockedBrowserUrls.clear();
 	return networkCleared && browserCleared;
+}
+
+
+bool UrlBlocker::isActive() const
+{
+#ifdef Q_OS_WIN
+	if( m_filterIds.isEmpty() == false )
+	{
+		return true;
+	}
+	// Monitoring samples features frequently, so limit registry checks to once per second.
+	if( m_browserStatusAge.isValid() == false || m_browserStatusAge.hasExpired( 1000 ) )
+	{
+		const auto chrome = hasOwnedBrowserRule( ChromePolicyKey, ChromeOwnershipKey );
+		const auto edge = hasOwnedBrowserRule( EdgePolicyKey, EdgeOwnershipKey );
+		if( chrome.value_or( false ) || edge.value_or( false ) )
+		{
+			m_browserPoliciesActive = true;
+		}
+		else if( chrome.has_value() && edge.has_value() )
+		{
+			m_browserPoliciesActive = false;
+		}
+		m_browserStatusAge.start();
+	}
+	return m_browserPoliciesActive;
+#else
+	return false;
+#endif
 }

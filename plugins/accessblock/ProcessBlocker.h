@@ -42,6 +42,7 @@ public:
 
 	// Stop all process blocking started by this class.
 	void clear();
+	bool isActive() const;
 
 private:
 	bool pollProcesses();
