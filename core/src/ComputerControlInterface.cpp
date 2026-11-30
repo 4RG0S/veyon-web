@@ -348,12 +348,15 @@ QString ComputerControlInterface::accessBlockStatusGroup() const
 
 
 
-void ComputerControlInterface::setAccessBlockStatus( const QUuid& revision, bool active )
+void ComputerControlInterface::setAccessBlockStatus( AccessBlockStatus status )
 {
-	if( state() == State::Connected && revision.isNull() == false &&
-		( revision != m_accessBlockStatus.revision || active != m_accessBlockStatus.active ) )
+	if( !status.appTerminationConfirmed && status.revision == m_accessBlockStatus.revision )
 	{
-		m_accessBlockStatus = { revision, active };
+		status.appTerminationConfirmed = m_accessBlockStatus.appTerminationConfirmed;
+	}
+	if( state() == State::Connected && status.revision.isNull() == false && status != m_accessBlockStatus )
+	{
+		m_accessBlockStatus = status;
 		Q_EMIT accessBlockRequestChanged();
 	}
 }
@@ -396,17 +399,21 @@ void ComputerControlInterface::updateAccessBlockDelivery( const QUuid& requestId
 
 
 
-void ComputerControlInterface::updateAccessBlockResult( const QUuid& requestId, bool applied, const QUuid& revision, bool active )
+void ComputerControlInterface::updateAccessBlockResult( const QUuid& requestId, bool applied, AccessBlockStatus status )
 {
 	if( m_accessBlockReplyPending && requestId == m_accessBlockRequestId && state() == State::Connected )
 	{
 		m_accessBlockReplyPending = false;
 		m_accessBlockRequest.delivery = applied ? AccessBlockRequest::Delivery::Confirmed : AccessBlockRequest::Delivery::Rejected;
-		if( applied && revision.isNull() == false )
+		if( applied && status.revision.isNull() == false )
 		{
-			m_confirmedAccessBlockRevision = revision;
+			m_confirmedAccessBlockRevision = status.revision;
 			m_confirmedAccessBlockGroup = m_accessBlockRequest.group;
-			m_accessBlockStatus = { revision, active };
+			if( !status.appTerminationConfirmed && m_accessBlockRequest.apps.isEmpty() )
+			{
+				status.appTerminationConfirmed = true;
+			}
+			m_accessBlockStatus = status;
 		}
 		else if( applied == false )
 		{

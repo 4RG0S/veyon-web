@@ -494,7 +494,8 @@ QString ComputerControlListModel::accessBlockRequestText( const ComputerControlI
 		status = tr("Send failed");
 		break;
 	case Delivery::Confirmed:
-		status = clearing ? tr("Unblocked") : tr("Blocked");
+		status = clearing ? tr("Unblocked") :
+				 ( request.apps.isEmpty() ? tr("Blocked") : tr("Block rules installed") );
 		break;
 	case Delivery::Rejected:
 		status = clearing ? tr("Unblock failed") : tr("Apply failed");
@@ -512,12 +513,15 @@ QString ComputerControlListModel::accessBlockRequestText( const ComputerControlI
 
 QString ComputerControlListModel::accessBlockStatusText( const ComputerControlInterface& control )
 {
-	if( control.accessBlockStatus().active == false )
+	const auto& status = control.accessBlockStatus();
+	if( status.active == false )
 	{
 		return tr("Unblocked");
 	}
+	const auto label = status.appTerminationConfirmed == true ? tr("Blocked") :
+			( status.appTerminationConfirmed.has_value() ? tr("App termination unconfirmed") : tr("Block status unconfirmed") );
 	const auto group = control.accessBlockStatusGroup();
-	return group.isEmpty() ? tr("Blocked") : QStringLiteral("%1 · %2").arg( group, tr("Blocked") );
+	return group.isEmpty() ? label : QStringLiteral("%1 · %2").arg( group, label );
 }
 
 

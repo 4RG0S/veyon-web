@@ -24,6 +24,8 @@
 
 #pragma once
 
+#include <optional>
+
 #include <QDateTime>
 
 #include "Computer.h"
@@ -189,16 +191,19 @@ public:
 	{
 		QUuid revision;
 		bool active{};
+		std::optional<bool> appTerminationConfirmed;
+
+		bool operator==( const AccessBlockStatus& ) const = default;
 	};
 
 	const AccessBlockRequest& accessBlockRequest() const { return m_accessBlockRequest; }
 	const AccessBlockStatus& accessBlockStatus() const { return m_accessBlockStatus; }
 	bool showAccessBlockStatus() const;
 	QString accessBlockStatusGroup() const;
-	void setAccessBlockStatus( const QUuid& revision, bool active );
+	void setAccessBlockStatus( AccessBlockStatus status );
 	bool sendAccessBlockRequest( const FeatureMessage& message, const QUuid& requestId, const QString& group,
 								 const QStringList& urls, const QStringList& apps );
-	void updateAccessBlockResult( const QUuid& requestId, bool applied, const QUuid& revision, bool active );
+	void updateAccessBlockResult( const QUuid& requestId, bool applied, AccessBlockStatus status );
 
 	bool isMessageQueueEmpty();
 

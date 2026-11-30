@@ -185,7 +185,7 @@ ProcessBlocker::ProcessBlocker( QObject* parent ) :
 	QObject( parent )
 {
 	m_pollTimer.setInterval( PollInterval );
-	connect( &m_pollTimer, &QTimer::timeout, this, &ProcessBlocker::pollProcesses );
+	connect( &m_pollTimer, &QTimer::timeout, this, [this] { m_appTerminationConfirmed = pollProcesses(); } );
 }
 
 
@@ -226,7 +226,8 @@ bool ProcessBlocker::apply( const QStringList& apps )
 	m_blockedApps.removeDuplicates();
 	m_pollTimer.start();
 	vCritical() << "ProcessBlocker: monitoring" << m_blockedApps.size() << "application rules";
-	if( pollProcesses() == false )
+	m_appTerminationConfirmed = pollProcesses();
+	if( m_appTerminationConfirmed == false )
 	{
 		vWarning() << "ProcessBlocker: initial reconciliation incomplete; monitoring will retry";
 	}
@@ -239,6 +240,7 @@ void ProcessBlocker::clear()
 {
 	m_pollTimer.stop();
 	m_blockedApps.clear();
+	m_appTerminationConfirmed = true;
 	vCritical() << "ProcessBlocker: monitoring stopped";
 }
 

@@ -64,8 +64,9 @@ void ComputerItemDelegate::drawAccessBlockBadge( QPainter* painter, const QStyle
 	using Delivery = ComputerControlInterface::AccessBlockRequest::Delivery;
 	const bool connected = controlInterface.state() == ComputerControlInterface::State::Connected;
 	const bool showingStatus = controlInterface.showAccessBlockStatus();
-	const bool blocked = showingStatus ? controlInterface.accessBlockStatus().active :
-			( request.delivery == Delivery::Confirmed && request.group.isEmpty() == false );
+	const auto& status = controlInterface.accessBlockStatus();
+	const bool blocked = showingStatus ? ( status.active && status.appTerminationConfirmed == true ) :
+			( request.delivery == Delivery::Confirmed && request.group.isEmpty() == false && request.apps.isEmpty() );
 	const bool dark = option.palette.color( QPalette::Base ).lightness() < 128;
 	QColor ink = dark ? QColor( "#e1e4e9" ) : QColor( "#414950" );
 	QColor fill = dark ? QColor( "#35393e" ) : QColor( "#e9edf0" );

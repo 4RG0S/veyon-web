@@ -378,6 +378,7 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage( VeyonServerInterface& serve
 			{
 				reply.addArgument( Argument::PolicyRevision, revision );
 				reply.addArgument( Argument::Active, isFeatureActive( server, m_accessBlockFeature.uid() ) );
+				reply.addArgument( Argument::AppTerminationConfirmed, m_processBlocker.appTerminationConfirmed() );
 			}
 			server.sendFeatureMessageReply( messageContext, reply );
 		}
@@ -433,11 +434,16 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage(
 	{
 		const auto revisionArgument = message.argument( Argument::PolicyRevision );
 		const auto activeArgument = message.argument( Argument::Active );
+		const auto terminationArgument = message.argument( Argument::AppTerminationConfirmed );
 		const auto revision = revisionArgument.userType() == QMetaType::QUuid && activeArgument.userType() == QMetaType::Bool
 				? revisionArgument.toUuid() : QUuid();
+		const ComputerControlInterface::AccessBlockStatus status{
+			revision, activeArgument.toBool(),
+			terminationArgument.userType() == QMetaType::Bool ? std::optional{terminationArgument.toBool()} : std::nullopt
+		};
 		if( message.command<LegacyCommand>() == LegacyCommand::Status )
 		{
-			computerControlInterface->setAccessBlockStatus( revision, activeArgument.toBool() );
+			computerControlInterface->setAccessBlockStatus( status );
 			return true;
 		}
 		if( message.command<LegacyCommand>() == LegacyCommand::Result )
@@ -447,7 +453,7 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage(
 			if( requestId.userType() == QMetaType::QUuid && requestId.toUuid().isNull() == false &&
 				applied.userType() == QMetaType::Bool )
 			{
-				computerControlInterface->updateAccessBlockResult( requestId.toUuid(), applied.toBool(), revision, activeArgument.toBool() );
+				computerControlInterface->updateAccessBlockResult( requestId.toUuid(), applied.toBool(), status );
 			}
 			return true;
 		}
@@ -520,16 +526,20 @@ void AccessBlockFeaturePlugin::sendAsyncFeatureMessages( VeyonServerInterface& s
 		return;
 	}
 	const auto active = isFeatureActive( server, m_accessBlockFeature.uid() );
+	const auto appTerminationConfirmed = m_processBlocker.appTerminationConfirmed();
 	if( socket->property( "accessBlockReportedRevision" ).toUuid() == m_policyRevision &&
-		socket->property( "accessBlockReportedActive" ).toBool() == active )
+		socket->property( "accessBlockReportedActive" ).toBool() == active &&
+		socket->property( "accessBlockReportedAppTerminationConfirmed" ).toBool() == appTerminationConfirmed )
 	{
 		return;
 	}
 	if( server.sendFeatureMessageReply( messageContext, FeatureMessage{m_accessBlockFeature.uid(), LegacyCommand::Status}
-			.addArgument( Argument::PolicyRevision, m_policyRevision ).addArgument( Argument::Active, active ) ) )
+			.addArgument( Argument::PolicyRevision, m_policyRevision ).addArgument( Argument::Active, active )
+			.addArgument( Argument::AppTerminationConfirmed, appTerminationConfirmed ) ) )
 	{
 		socket->setProperty( "accessBlockReportedRevision", m_policyRevision );
 		socket->setProperty( "accessBlockReportedActive", active );
+		socket->setProperty( "accessBlockReportedAppTerminationConfirmed", appTerminationConfirmed );
 	}
 }
 

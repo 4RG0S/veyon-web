@@ -1166,6 +1166,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>차단</translation>
     </message>
     <message>
+        <source>App termination unconfirmed</source>
+        <translation>앱 종료 미확인</translation>
+    </message>
+    <message>
+        <source>Block status unconfirmed</source>
+        <translation>차단 상태 미확인</translation>
+    </message>
+    <message>
+        <source>Block rules installed</source>
+        <translation>차단 규칙 등록됨</translation>
+    </message>
+    <message>
         <source>Unblocked</source>
         <translation>차단 해제</translation>
     </message>

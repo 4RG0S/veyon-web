@@ -45,11 +45,13 @@ public:
 	// Stop all process blocking started by this class.
 	void clear();
 	bool isActive() const;
+	bool appTerminationConfirmed() const { return m_appTerminationConfirmed; }
 
 private:
 	bool pollProcesses();
 
 	QStringList m_blockedApps;
+	bool m_appTerminationConfirmed{true};
 	QTimer m_pollTimer{this};
 
 };

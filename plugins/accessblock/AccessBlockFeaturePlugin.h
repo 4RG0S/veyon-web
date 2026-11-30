@@ -44,6 +44,7 @@ public:
 		Applied,
 		PolicyRevision,
 		Active,
+		AppTerminationConfirmed,
 	};
 	Q_ENUM(Argument)
 
