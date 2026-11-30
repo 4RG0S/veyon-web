@@ -32,6 +32,7 @@ private:
 	void startPendingProbes();
 	void probeFinished(quint32 address, ComputerDiscoveryProbe::Result result);
 	void addResult(quint32 address);
+	void finishHostLookup(quint32 address, int generation, const QString& hostname = {});
 	void markRegistered(quint32 address, const QString& location);
 	void updateActions();
 	void updateSummary();

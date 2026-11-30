@@ -30,7 +30,9 @@ namespace
 {
 constexpr int MinimumSearchPrefix = 16;
 constexpr int MaximumConcurrentProbes = 24;
+constexpr int HostLookupTimeout = 3000;
 constexpr int AddressRole = Qt::UserRole;
+constexpr int EndpointRole = Qt::UserRole + 1;
 }
 
 ComputerDiscoveryDialog::ComputerDiscoveryDialog(const NetworkObject& location, const QJsonArray& networkObjects,
@@ -350,22 +352,72 @@ void ComputerDiscoveryDialog::addResult(quint32 address)
 	const auto ip = QHostAddress(address).toString();
 	auto* name = new QTableWidgetItem(ip);
 	name->setData(AddressRole, address);
-	name->setCheckState(Qt::Unchecked);
+	name->setFlags(name->flags() & ~Qt::ItemIsUserCheckable);
 	m_results->setItem(row, 0, name);
 	m_results->setItem(row, 1, new QTableWidgetItem(ip));
-	m_results->setItem(row, 2, new QTableWidgetItem(tr("Ready to add")));
+	m_results->setItem(row, 2, new QTableWidgetItem(tr("Checking host name")));
 	if (m_registeredAddresses.contains(address))
 	{
 		markRegistered(address, m_registeredAddresses.value(address));
+		return;
 	}
 
 	const auto generation = m_generation;
-	QHostInfo::lookupHost(ip, this, [this, generation, row](const QHostInfo& info) {
-		if (generation == m_generation && info.error() == QHostInfo::NoError && !info.hostName().isEmpty())
-		{
-			m_results->item(row, 0)->setText(info.hostName());
-		}
+	QTimer::singleShot(HostLookupTimeout, this, [this, address, generation] {
+		finishHostLookup(address, generation);
 	});
+	QHostInfo::lookupHost(ip, this, [this, generation, address](const QHostInfo& reverse) {
+		if (generation != m_generation)
+		{
+			return;
+		}
+		const auto hostname = HostAddress::parseHost(reverse.hostName());
+		if (reverse.error() != QHostInfo::NoError || hostname.isEmpty() || !QHostAddress(hostname).isNull())
+		{
+			finishHostLookup(address, generation);
+			return;
+		}
+		QHostInfo::lookupHost(hostname, this, [this, generation, address, hostname](const QHostInfo& forward) {
+			const auto addresses = forward.addresses();
+			// A round-robin name could connect Master to an endpoint the scan did not check.
+			const bool confirmed = forward.error() == QHostInfo::NoError && !addresses.isEmpty() &&
+				std::all_of(addresses.cbegin(), addresses.cend(), [address](const QHostAddress& resolved) {
+					bool isIpv4 = false;
+					return resolved.toIPv4Address(&isIpv4) == address && isIpv4;
+				});
+			finishHostLookup(address, generation, confirmed ? hostname : QString());
+		});
+	});
+}
+
+void ComputerDiscoveryDialog::finishHostLookup(quint32 address, int generation, const QString& hostname)
+{
+	if (generation != m_generation || m_registeredAddresses.contains(address))
+	{
+		return;
+	}
+	const auto row = m_rows.value(address, -1);
+	if (row < 0)
+	{
+		return;
+	}
+	auto* item = m_results->item(row, 0);
+	if (!item->data(EndpointRole).toString().isEmpty())
+	{
+		return;
+	}
+
+	const auto endpoint = hostname.isEmpty() ? QHostAddress(address).toString() : hostname;
+	item->setText(endpoint);
+	item->setData(EndpointRole, endpoint);
+	item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+	item->setCheckState(Qt::Unchecked);
+	auto* status = m_results->item(row, 2);
+	status->setText(hostname.isEmpty() ? tr("Ready to add by IP") : tr("Ready to add"));
+	if (hostname.isEmpty())
+	{
+		status->setToolTip(tr("Use a fixed address or update this entry when the address changes."));
+	}
 }
 
 void ComputerDiscoveryDialog::markRegistered(quint32 address, const QString& location)
@@ -417,7 +469,7 @@ QList<NetworkObject> ComputerDiscoveryDialog::selectedComputers() const
 		const auto* item = m_results->item(row, 0);
 		if (item && item->checkState() == Qt::Checked && !m_registeredAddresses.contains(item->data(AddressRole).toUInt()))
 		{
-			computers.append(NetworkObject(NetworkObject::Type::Host, item->text(), m_results->item(row, 1)->text(),
+			computers.append(NetworkObject(NetworkObject::Type::Host, item->text(), item->data(EndpointRole).toString(),
 										   {}, {}, QUuid::createUuid(), m_locationUid));
 		}
 	}

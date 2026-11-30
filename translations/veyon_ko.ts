@@ -1404,6 +1404,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>추가 가능</translation>
     </message>
     <message>
+        <source>Checking host name</source>
+        <translation>호스트 이름 확인 중</translation>
+    </message>
+    <message>
+        <source>Ready to add by IP</source>
+        <translation>IP 주소로 추가 가능</translation>
+    </message>
+    <message>
+        <source>Use a fixed address or update this entry when the address changes.</source>
+        <translation>고정 IP를 사용하거나 주소가 바뀌면 이 항목을 수정하십시오.</translation>
+    </message>
+    <message>
         <source>Registered (%1)</source>
         <translation>등록됨 (%1)</translation>
     </message>
