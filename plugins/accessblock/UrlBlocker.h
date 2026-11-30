@@ -25,6 +25,7 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 
 #include <QElapsedTimer>
 #include <QHostAddress>
@@ -45,35 +46,34 @@ public:
 	~UrlBlocker() override;
 
 	// Apply URL blocking for the given list, replacing any previously applied
-	// set. An empty list is equivalent to clear().
+	// set. An empty list clears the policy.
 	void apply( const QStringList& urls, Completion completion = {} );
 
-	// Remove all URL blocking applied by this class.
-	bool clear();
 	bool isActive() const;
 
 private:
-	void applyNetworkFilters( Completion completion = {} );
-	void completeNetworkRequest( bool success );
+	using ResolvedAddresses = QVector<QPair<QString, QHostAddress>>;
+	using ResolutionCompletion = std::function<void(std::optional<ResolvedAddresses>)>;
+
+	void refreshNetworkFilters();
+	void resolveDomains( const QStringList& domains, ResolutionCompletion completion );
+	void completeNetworkResolution( std::optional<ResolvedAddresses> addresses );
 	void cancelNetworkResolution();
 	void finishNetworkResolution( quint64 generation );
-	bool replaceNetworkFilters( const QVector<QPair<QString, QHostAddress>>& resolvedAddresses );
-	bool clearNetworkFilters();
+	bool replaceNetworkFilters( const ResolvedAddresses& resolvedAddresses, const QStringList* browserUrls = nullptr );
 	void closeNetworkEngine();
-	bool applyBrowserPolicies( const QStringList& urls );
-	bool clearBrowserPolicies();
+	bool applyBrowserPolicies( const QStringList& urls, const std::function<bool()>& commitNetwork );
 
 	QStringList m_blockedDomains;
-	QStringList m_blockedBrowserUrls;
 	QVector<quint64> m_filterIds;
 	QTimer m_refreshTimer;
 	QTimer m_resolutionTimer;
 	QVector<int> m_lookupIds;
 	QSet<QString> m_pendingDomains;
-	QVector<QPair<QString, QHostAddress>> m_resolvedAddresses;
+	ResolvedAddresses m_resolvedAddresses;
 	quint64 m_resolutionGeneration{};
 	bool m_resolutionFailed{};
-	Completion m_networkCompletion;
+	ResolutionCompletion m_resolutionCompletion;
 	void* m_filterEngine{};
 	mutable QElapsedTimer m_browserStatusAge;
 	mutable bool m_browserPoliciesActive{};

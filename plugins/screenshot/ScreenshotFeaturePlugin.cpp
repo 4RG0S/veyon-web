@@ -22,7 +22,9 @@
  *
  */
 
+#include <QEventLoop>
 #include <QMessageBox>
+#include <QTimer>
 
 #include "ScreenshotFeaturePlugin.h"
 #include "ComputerControlInterface.h"
@@ -33,7 +35,7 @@
 ScreenshotFeaturePlugin::ScreenshotFeaturePlugin( QObject* parent ) :
 	QObject( parent ),
 	m_screenshotFeature( Feature( QStringLiteral( "Screenshot" ),
-								  Feature::Flag::Action | Feature::Flag::Master,
+								  Feature::Flag::Action | Feature::Flag::Master | Feature::Flag::ReportControlFailure,
 								  Feature::Uid( "d5ee3aac-2a87-4d05-b827-0c20344490bd" ),
 								  Feature::Uid(),
 								  tr( "Screenshot" ), {},
@@ -58,37 +60,32 @@ bool ScreenshotFeaturePlugin::controlFeature( Feature::Uid featureUid,
 {
 	Q_UNUSED(arguments)
 
-	if( hasFeature( featureUid ) && operation == Operation::Start )
+	return hasFeature( featureUid ) && operation == Operation::Start && computerControlInterfaces.isEmpty() == false &&
+			takeScreenshots( computerControlInterfaces ) == computerControlInterfaces.size();
+}
+
+
+
+qsizetype ScreenshotFeaturePlugin::takeScreenshots( const ComputerControlInterfaceList& computers )
+{
+	qsizetype saved = 0;
+	for( const auto& controlInterface : computers )
 	{
-		for( const auto& controlInterface : computerControlInterfaces )
+		if( VeyonCore::component() == VeyonCore::Component::CLI && controlInterface->hasValidFramebuffer() == false )
 		{
-			if (VeyonCore::component() == VeyonCore::Component::CLI &&
-				controlInterface->framebuffer().isNull())
-			{
-				// maximum time to wait for the first framebuffer update when the feature is
-				// invoked right after connecting (e.g. via CLI or WebAPI)
-				static constexpr int FramebufferWaitTimeout = 10 * 1000;
-
-				QEventLoop eventLoop;
-				QTimer::singleShot(FramebufferWaitTimeout, &eventLoop, &QEventLoop::quit);
-				connect(controlInterface.data(), &ComputerControlInterface::framebufferUpdated,
-						&eventLoop, &QEventLoop::quit);
-				eventLoop.exec();
-
-				if (controlInterface->framebuffer().isNull())
-				{
-					vWarning() << "no framebuffer data received for host"
-							   << controlInterface->computer().hostAddress();
-				}
-			}
-
-			Screenshot().take( controlInterface );
+			// The CLI can request a screenshot before the first framebuffer arrives.
+			static constexpr int FramebufferWaitTimeout = 10 * 1000;
+			QEventLoop eventLoop;
+			QTimer::singleShot( FramebufferWaitTimeout, &eventLoop, &QEventLoop::quit );
+			connect( controlInterface.data(), &ComputerControlInterface::framebufferUpdated, &eventLoop, &QEventLoop::quit );
+			eventLoop.exec();
 		}
-
-		return true;
+		if( Screenshot().take( controlInterface ) )
+		{
+			++saved;
+		}
 	}
-
-	return false;
+	return saved;
 }
 
 
@@ -96,15 +93,19 @@ bool ScreenshotFeaturePlugin::controlFeature( Feature::Uid featureUid,
 bool ScreenshotFeaturePlugin::startFeature( VeyonMasterInterface& master, const Feature& feature,
 											const ComputerControlInterfaceList& computerControlInterfaces )
 {
-	if( controlFeature( feature.uid(), Operation::Start, {}, computerControlInterfaces ) )
+	if( feature != m_screenshotFeature || computerControlInterfaces.isEmpty() )
 	{
-		QMessageBox::information( master.mainWindow(),
-								  tr( "Screenshots taken" ),
-								  tr( "Screenshot of %1 computer have been taken successfully." ).
-								  arg( computerControlInterfaces.count() ) );
-
-		return true;
+		return false;
 	}
-
-	return false;
+	const auto saved = takeScreenshots( computerControlInterfaces );
+	const auto message = tr( "Saved %1 of %2 screenshots." ).arg( saved ).arg( computerControlInterfaces.size() );
+	if( saved == computerControlInterfaces.size() )
+	{
+		QMessageBox::information( master.mainWindow(), feature.displayName(), message );
+	}
+	else
+	{
+		QMessageBox::warning( master.mainWindow(), feature.displayName(), message );
+	}
+	return true;
 }

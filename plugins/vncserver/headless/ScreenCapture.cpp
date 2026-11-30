@@ -27,13 +27,6 @@
 #include "ScreenCapture.h"
 
 
-ScreenCapture::ScreenCapture()
-{
-	m_screenDc = GetDC( nullptr );
-}
-
-
-
 ScreenCapture::~ScreenCapture()
 {
 	releaseResources();
@@ -62,6 +55,16 @@ bool ScreenCapture::ensureResources( int width, int height )
 	}
 
 	releaseResources();
+
+	if( m_screenDc )
+	{
+		ReleaseDC( nullptr, static_cast<HDC>( m_screenDc ) );
+	}
+	m_screenDc = GetDC( nullptr );
+	if( m_screenDc == nullptr )
+	{
+		return false;
+	}
 
 	auto screenDc = static_cast<HDC>( m_screenDc );
 	m_memDc = CreateCompatibleDC( screenDc );
@@ -99,7 +102,7 @@ void ScreenCapture::releaseResources()
 
 bool ScreenCapture::grab( unsigned char* dst, int width, int height )
 {
-	if( m_screenDc == nullptr || dst == nullptr || width <= 0 || height <= 0 )
+	if( dst == nullptr || width <= 0 || height <= 0 )
 	{
 		return false;
 	}
@@ -127,6 +130,7 @@ bool ScreenCapture::grab( unsigned char* dst, int width, int height )
 	}
 	if( copied == FALSE )
 	{
+		releaseResources();
 		return false;
 	}
 
@@ -140,5 +144,10 @@ bool ScreenCapture::grab( unsigned char* dst, int width, int height )
 	bmi.bmiHeader.biBitCount = 32;
 	bmi.bmiHeader.biCompression = BI_RGB;
 
-	return GetDIBits( memDc, bitmap, 0, static_cast<UINT>( height ), dst, &bmi, DIB_RGB_COLORS ) == height;
+	if( GetDIBits( memDc, bitmap, 0, static_cast<UINT>( height ), dst, &bmi, DIB_RGB_COLORS ) != height )
+	{
+		releaseResources();
+		return false;
+	}
+	return true;
 }

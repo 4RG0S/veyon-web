@@ -37,6 +37,7 @@ class VEYON_CORE_EXPORT VncClientProtocol
 {
 public:
 	using Password = CryptoCore::SecureArray;
+	static constexpr auto MaximumFramebufferDimension = 16384;
 
 	enum State {
 		Disconnected,
@@ -109,7 +110,6 @@ protected:
 
 private:
 	static constexpr auto MaxMessageSize = 64*1024*1024;
-	static constexpr auto MaximumFramebufferDimension = 16384;
 	static constexpr auto MaximumRectanglesPerUpdate = 16384;
 
 	bool readProtocol();
@@ -123,6 +123,7 @@ private:
 	bool receiveBellMessage();
 	bool receiveCutTextMessage();
 	bool receiveResizeFramebufferMessage();
+	void updateFramebufferSize( int width, int height );
 	bool receiveXvpMessage();
 
 	bool readMessage( int size );

@@ -225,9 +225,12 @@ bool ProcessBlocker::apply( const QStringList& apps )
 	}
 	m_blockedApps.removeDuplicates();
 	m_pollTimer.start();
-	const auto polled = pollProcesses();
 	vCritical() << "ProcessBlocker: monitoring" << m_blockedApps.size() << "application rules";
-	return polled;
+	if( pollProcesses() == false )
+	{
+		vWarning() << "ProcessBlocker: initial reconciliation incomplete; monitoring will retry";
+	}
+	return true;
 }
 
 

@@ -39,6 +39,7 @@ public:
 
 	// Start blocking the given programs, replacing any previously blocked set.
 	// An empty list is equivalent to clear().
+	// The result reports whether the rules were installed. Active processes are reconciled by polling.
 	bool apply( const QStringList& apps );
 
 	// Stop all process blocking started by this class.

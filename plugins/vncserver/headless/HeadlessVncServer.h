@@ -111,6 +111,7 @@ private:
 
 #ifdef Q_OS_WIN
 	bool handleScreenChanges( HeadlessVncScreen* screen );
+	static void replaceFramebuffer( HeadlessVncScreen* screen, QImage framebuffer );
 #endif
 
 	static void rfbLogDebug(const char* format, ...);

@@ -36,7 +36,7 @@
 class ScreenCapture
 {
 public:
-	ScreenCapture();
+	ScreenCapture() = default;
 	~ScreenCapture();
 
 	ScreenCapture( const ScreenCapture& ) = delete;

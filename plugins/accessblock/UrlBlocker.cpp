@@ -718,10 +718,6 @@ bool writeOwnedPolicyValues( const wchar_t* policyKey,
 }
 
 
-bool clearOwnedPolicyValues( const wchar_t* policyKey, const wchar_t* ownershipKey )
-{
-	return writeOwnedPolicyValues( policyKey, ownershipKey, {} );
-}
 #endif
 
 
@@ -738,7 +734,7 @@ UrlBlocker::UrlBlocker( QObject* parent ) :
 	QObject( parent )
 {
 	m_refreshTimer.setInterval( 60000 );
-	connect( &m_refreshTimer, &QTimer::timeout, this, [this] { applyNetworkFilters(); } );
+	connect( &m_refreshTimer, &QTimer::timeout, this, &UrlBlocker::refreshNetworkFilters );
 	m_resolutionTimer.setSingleShot( true );
 	m_resolutionTimer.setInterval( ResolutionTimeout );
 	connect( &m_resolutionTimer, &QTimer::timeout, this, [this]() {
@@ -746,7 +742,7 @@ UrlBlocker::UrlBlocker( QObject* parent ) :
 		{
 			cancelNetworkResolution();
 			vCritical() << "UrlBlocker: DNS resolution timed out; previous WFP generation remains active";
-			completeNetworkRequest( false );
+			completeNetworkResolution( std::nullopt );
 		}
 	} );
 }
@@ -756,14 +752,12 @@ UrlBlocker::~UrlBlocker()
 {
 	m_refreshTimer.stop();
 	cancelNetworkResolution();
-	clearNetworkFilters();
 	closeNetworkEngine();
 }
 
 
 void UrlBlocker::apply( const QStringList& urls, Completion completion )
 {
-	m_browserStatusAge.invalidate();
 	QStringList domains;
 	QStringList browserUrls;
 	for( const auto& url : urls )
@@ -781,44 +775,33 @@ void UrlBlocker::apply( const QStringList& urls, Completion completion )
 		}
 	}
 
-	if( domains.isEmpty() && browserUrls.isEmpty() )
-	{
-		const auto cleared = clear();
-		if( completion )
+	cancelNetworkResolution();
+	completeNetworkResolution( std::nullopt );
+	resolveDomains( domains, [this, domains, browserUrls, completion = std::move( completion )]( auto addresses ) {
+		const bool applied = addresses && replaceNetworkFilters( *addresses, &browserUrls );
+		if( applied )
 		{
-			completion( cleared );
+			m_blockedDomains = domains;
+			if( m_blockedDomains.isEmpty() )
+			{
+				m_refreshTimer.stop();
+			}
+			else
+			{
+				m_refreshTimer.start();
+			}
 		}
-		return;
-	}
-
-	m_blockedDomains = domains;
-	m_blockedBrowserUrls = browserUrls;
-	const auto browserApplied = applyBrowserPolicies( browserUrls );
-	applyNetworkFilters( [browserApplied, completion = std::move( completion )]( bool networkApplied ) {
 		if( completion )
 		{
-			completion( browserApplied && networkApplied );
+			completion( applied );
 		}
 	} );
-
-	if( domains.isEmpty() )
-	{
-		m_refreshTimer.stop();
-	}
-	else
-	{
-		m_refreshTimer.start();
-	}
 }
 
 
-bool UrlBlocker::applyBrowserPolicies( const QStringList& urls )
+bool UrlBlocker::applyBrowserPolicies( const QStringList& urls, const std::function<bool()>& commitNetwork )
 {
 #ifdef Q_OS_WIN
-	if( urls.isEmpty() )
-	{
-		return clearBrowserPolicies();
-	}
 	const ScopedNamedMutex policyMutex{L"Global\\VeyonAccessBlockBrowserPolicy"};
 	if( !policyMutex )
 	{
@@ -834,6 +817,7 @@ bool UrlBlocker::applyBrowserPolicies( const QStringList& urls )
 		return false;
 	}
 
+	m_browserStatusAge.invalidate();
 	const bool chromeSuccess = writeOwnedPolicyValues( ChromePolicyKey, ChromeOwnershipKey, urls );
 	const bool edgeSuccess = chromeSuccess &&
 			writeOwnedPolicyValues( EdgePolicyKey, EdgeOwnershipKey, urls );
@@ -842,94 +826,54 @@ bool UrlBlocker::applyBrowserPolicies( const QStringList& urls )
 	const bool verified = chromeSuccess && edgeSuccess &&
 			readOwnedPolicyState( ChromePolicyKey, ChromeOwnershipKey, &currentChromeState ) && currentChromeState.ownedUrls == urls &&
 			readOwnedPolicyState( EdgePolicyKey, EdgeOwnershipKey, &currentEdgeState ) && currentEdgeState.ownedUrls == urls;
-	if( verified )
+	if( verified && commitNetwork() )
 	{
 		vCritical() << "UrlBlocker: applied" << urls.size() << "browser URL policies";
+		return true;
 	}
-	else
-	{
-		const bool edgeRollback = writeOwnedPolicyValues(
-				EdgePolicyKey, EdgeOwnershipKey, previousEdgeState.ownedUrls );
-		const bool chromeRollback = writeOwnedPolicyValues(
-				ChromePolicyKey, ChromeOwnershipKey, previousChromeState.ownedUrls );
-		vCritical() << "UrlBlocker: browser policy apply failed; rollback"
-					<< ( chromeRollback && edgeRollback ? "completed" : "requires recovery" );
-	}
-	return verified;
+
+	const bool edgeRollback = writeOwnedPolicyValues( EdgePolicyKey, EdgeOwnershipKey, previousEdgeState.ownedUrls ) &&
+			readOwnedPolicyState( EdgePolicyKey, EdgeOwnershipKey, &currentEdgeState ) &&
+			currentEdgeState.ownedUrls == previousEdgeState.ownedUrls;
+	const bool chromeRollback = writeOwnedPolicyValues( ChromePolicyKey, ChromeOwnershipKey, previousChromeState.ownedUrls ) &&
+			readOwnedPolicyState( ChromePolicyKey, ChromeOwnershipKey, &currentChromeState ) &&
+			currentChromeState.ownedUrls == previousChromeState.ownedUrls;
+	vCritical() << "UrlBlocker: policy commit failed; browser rollback"
+				<< ( chromeRollback && edgeRollback ? "completed" : "requires recovery" );
+	return false;
 #else
-	return urls.isEmpty();
+	return urls.isEmpty() && commitNetwork();
 #endif
 }
 
 
-bool UrlBlocker::clearBrowserPolicies()
+void UrlBlocker::refreshNetworkFilters()
 {
-#ifdef Q_OS_WIN
-	const ScopedNamedMutex policyMutex{L"Global\\VeyonAccessBlockBrowserPolicy"};
-	if( !policyMutex )
+	if( m_blockedDomains.isEmpty() == false && !m_resolutionCompletion )
 	{
-		vCritical() << "UrlBlocker: could not acquire browser policy writer mutex";
-		return false;
+		resolveDomains( m_blockedDomains, [this]( auto addresses ) {
+			if( addresses )
+			{
+				replaceNetworkFilters( *addresses );
+			}
+		} );
 	}
-	OwnedPolicyState previousChromeState;
-	OwnedPolicyState previousEdgeState;
-	if( readOwnedPolicyState( ChromePolicyKey, ChromeOwnershipKey, &previousChromeState ) == false ||
-		readOwnedPolicyState( EdgePolicyKey, EdgeOwnershipKey, &previousEdgeState ) == false )
-	{
-		vCritical() << "UrlBlocker: browser policy clear preflight failed; unmanaged values were preserved";
-		return false;
-	}
-
-	const bool chromeSuccess = clearOwnedPolicyValues( ChromePolicyKey, ChromeOwnershipKey );
-	const bool edgeSuccess = chromeSuccess &&
-			clearOwnedPolicyValues( EdgePolicyKey, EdgeOwnershipKey );
-	OwnedPolicyState currentChromeState;
-	OwnedPolicyState currentEdgeState;
-	const bool verified = chromeSuccess && edgeSuccess &&
-			readOwnedPolicyState( ChromePolicyKey, ChromeOwnershipKey, &currentChromeState ) && currentChromeState.ownedUrls.isEmpty() &&
-			readOwnedPolicyState( EdgePolicyKey, EdgeOwnershipKey, &currentEdgeState ) && currentEdgeState.ownedUrls.isEmpty();
-	if( verified )
-	{
-		vCritical() << "UrlBlocker: cleared browser policies";
-	}
-	else
-	{
-		const bool edgeRollback = writeOwnedPolicyValues(
-				EdgePolicyKey, EdgeOwnershipKey, previousEdgeState.ownedUrls );
-		const bool chromeRollback = writeOwnedPolicyValues(
-				ChromePolicyKey, ChromeOwnershipKey, previousChromeState.ownedUrls );
-		vCritical() << "UrlBlocker: browser policy clear failed; rollback"
-					<< ( chromeRollback && edgeRollback ? "completed" : "requires recovery" );
-	}
-	return verified;
-#else
-	return true;
-#endif
 }
 
 
-void UrlBlocker::applyNetworkFilters( Completion completion )
+void UrlBlocker::resolveDomains( const QStringList& domains, ResolutionCompletion completion )
 {
-	cancelNetworkResolution();
-	completeNetworkRequest( false );
-	m_networkCompletion = std::move( completion );
-#ifdef Q_OS_WIN
-	const auto generation = m_resolutionGeneration;
-	if( m_blockedDomains.isEmpty() )
+	m_resolutionCompletion = std::move( completion );
+	if( domains.isEmpty() )
 	{
-		const auto cleared = clearNetworkFilters();
-		if( cleared == false )
-		{
-			vWarning() << "UrlBlocker: closing WFP session after transactional clear failure";
-			closeNetworkEngine();
-		}
-		completeNetworkRequest( cleared );
+		completeNetworkResolution( ResolvedAddresses{} );
 		return;
 	}
-
+#ifdef Q_OS_WIN
+	const auto generation = m_resolutionGeneration;
 	m_resolutionFailed = false;
 	m_resolvedAddresses.clear();
-	for( const auto& domain : std::as_const( m_blockedDomains ) )
+	for( const auto& domain : domains )
 	{
 		m_pendingDomains.insert( domain );
 		const auto lookupId = QHostInfo::lookupHost(
@@ -986,17 +930,17 @@ void UrlBlocker::applyNetworkFilters( Completion completion )
 		m_resolutionTimer.start();
 	}
 #else
-	completeNetworkRequest( m_blockedDomains.isEmpty() );
+	completeNetworkResolution( std::nullopt );
 #endif
 }
 
 
-void UrlBlocker::completeNetworkRequest( bool success )
+void UrlBlocker::completeNetworkResolution( std::optional<ResolvedAddresses> addresses )
 {
-	if( m_networkCompletion )
+	if( m_resolutionCompletion )
 	{
-		auto completion = std::exchange( m_networkCompletion, {} );
-		completion( success );
+		auto completion = std::exchange( m_resolutionCompletion, {} );
+		completion( std::move( addresses ) );
 	}
 }
 
@@ -1028,22 +972,23 @@ void UrlBlocker::finishNetworkResolution( quint64 generation )
 	{
 		m_resolvedAddresses.clear();
 		vCritical() << "UrlBlocker: keeping existing WFP generation because resolution was incomplete";
-		completeNetworkRequest( false );
+		completeNetworkResolution( std::nullopt );
 		return;
 	}
 
-	const auto resolvedAddresses = m_resolvedAddresses;
-	m_resolvedAddresses.clear();
-	completeNetworkRequest( replaceNetworkFilters( resolvedAddresses ) );
+	completeNetworkResolution( std::exchange( m_resolvedAddresses, {} ) );
 #else
 	Q_UNUSED( generation )
 #endif
 }
 
 
-bool UrlBlocker::replaceNetworkFilters(
-		const QVector<QPair<QString, QHostAddress>>& resolvedAddresses )
+bool UrlBlocker::replaceNetworkFilters( const ResolvedAddresses& resolvedAddresses, const QStringList* browserUrls )
 {
+	if( resolvedAddresses.isEmpty() && m_filterIds.isEmpty() )
+	{
+		return browserUrls == nullptr || applyBrowserPolicies( *browserUrls, [] { return true; } );
+	}
 #ifdef Q_OS_WIN
 
 	auto engine = static_cast<HANDLE>( m_filterEngine );
@@ -1158,57 +1103,30 @@ bool UrlBlocker::replaceNetworkFilters(
 		return false;
 	}
 
-	const auto commitResult = FwpmTransactionCommit0( engine );
-	if( commitResult != ERROR_SUCCESS )
+	const auto commitNetwork = [engine] {
+		const auto result = FwpmTransactionCommit0( engine );
+		if( result != ERROR_SUCCESS )
+		{
+			vCritical() << "UrlBlocker: failed to commit WFP replacement:" << result;
+		}
+		return result == ERROR_SUCCESS;
+	};
+
+	// Keep the previous filters in place until browser writes have been verified.
+	// A failed WFP commit also restores the previous browser rules.
+	const bool committed = browserUrls ? applyBrowserPolicies( *browserUrls, commitNetwork ) : commitNetwork();
+	if( committed == false )
 	{
 		FwpmTransactionAbort0( engine );
-		vCritical() << "UrlBlocker: failed to commit WFP replacement:" << commitResult;
 		return false;
 	}
 
-	m_filterIds = newFilterIds;
-	vCritical() << "UrlBlocker: applied" << m_filterIds.size()
-			<< "WFP address filters for" << m_blockedDomains.size() << "domains";
+	m_filterIds = std::move( newFilterIds );
+	vCritical() << "UrlBlocker: applied" << m_filterIds.size() << "WFP address filters";
 	return true;
 #else
-	Q_UNUSED( resolvedAddresses )
 	return false;
 #endif
-}
-
-
-bool UrlBlocker::clearNetworkFilters()
-{
-#ifdef Q_OS_WIN
-	const auto engine = static_cast<HANDLE>( m_filterEngine );
-	if( engine != nullptr && m_filterIds.isEmpty() == false )
-	{
-		if( FwpmTransactionBegin0( engine, 0 ) != ERROR_SUCCESS )
-		{
-			vCritical() << "UrlBlocker: failed to begin WFP clear transaction";
-			return false;
-		}
-		bool success = true;
-		for( const auto filterId : std::as_const( m_filterIds ) )
-		{
-			const auto deleteResult = FwpmFilterDeleteById0( engine, filterId );
-			if( deleteResult != ERROR_SUCCESS &&
-				deleteResult != static_cast<DWORD>( FWP_E_FILTER_NOT_FOUND ) )
-			{
-				success = false;
-				break;
-			}
-		}
-		if( success == false || FwpmTransactionCommit0( engine ) != ERROR_SUCCESS )
-		{
-			FwpmTransactionAbort0( engine );
-			vCritical() << "UrlBlocker: WFP clear aborted; existing generation remains active";
-			return false;
-		}
-	}
-	m_filterIds.clear();
-#endif
-	return true;
 }
 
 
@@ -1225,25 +1143,6 @@ void UrlBlocker::closeNetworkEngine()
 #endif
 	m_filterIds.clear();
 	m_filterEngine = nullptr;
-}
-
-
-bool UrlBlocker::clear()
-{
-	m_browserStatusAge.invalidate();
-	m_refreshTimer.stop();
-	cancelNetworkResolution();
-	completeNetworkRequest( false );
-	const auto networkCleared = clearNetworkFilters();
-	if( networkCleared == false )
-	{
-		vWarning() << "UrlBlocker: closing WFP session after transactional clear failure";
-		closeNetworkEngine();
-	}
-	const auto browserCleared = clearBrowserPolicies();
-	m_blockedDomains.clear();
-	m_blockedBrowserUrls.clear();
-	return networkCleared && browserCleared;
 }
 
 

@@ -29,6 +29,7 @@ extern "C" {
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <utility>
 
 #include <QImage>
 #include <QThread>
@@ -129,8 +130,10 @@ bool HeadlessVncServer::initScreen( HeadlessVncScreen* screen )
 #ifdef Q_OS_WIN
 	// size the framebuffer to the real screen so we can mirror it
 	const auto screenSize = screen->capture.screenSize();
-	const int width = screenSize.width() > 0 ? screenSize.width() : DefaultFramebufferWidth;
-	const int height = screenSize.height() > 0 ? screenSize.height() : DefaultFramebufferHeight;
+	const bool validSize = screenSize.isEmpty() == false && screenSize.width() <= VncClientProtocol::MaximumFramebufferDimension &&
+						   screenSize.height() <= VncClientProtocol::MaximumFramebufferDimension;
+	const int width = validSize ? screenSize.width() : DefaultFramebufferWidth;
+	const int height = validSize ? screenSize.height() : DefaultFramebufferHeight;
 #else
 	const int width = DefaultFramebufferWidth;
 	const int height = DefaultFramebufferHeight;
@@ -139,7 +142,7 @@ bool HeadlessVncServer::initScreen( HeadlessVncScreen* screen )
 	screen->framebuffer = QImage( width, height, QImage::Format_RGB32 );
 	screen->framebuffer.fill( m_backgroundColor );
 
-	return true;
+	return screen->framebuffer.isNull() == false;
 }
 
 
@@ -147,6 +150,24 @@ bool HeadlessVncServer::initScreen( HeadlessVncScreen* screen )
 #ifdef Q_OS_WIN
 bool HeadlessVncServer::handleScreenChanges( HeadlessVncScreen* screen )
 {
+	const auto screenSize = screen->capture.screenSize();
+	if( screenSize.isEmpty() || screenSize.width() > VncClientProtocol::MaximumFramebufferDimension ||
+		screenSize.height() > VncClientProtocol::MaximumFramebufferDimension )
+	{
+		return false;
+	}
+	if( screenSize != screen->framebuffer.size() )
+	{
+		QImage framebuffer( screenSize, QImage::Format_RGB32 );
+		if( framebuffer.isNull() ||
+			screen->capture.grab( framebuffer.bits(), screenSize.width(), screenSize.height() ) == false )
+		{
+			return false;
+		}
+		replaceFramebuffer( screen, std::move( framebuffer ) );
+		return true;
+	}
+
 	const int width = screen->framebuffer.width();
 	const int height = screen->framebuffer.height();
 
@@ -159,7 +180,7 @@ bool HeadlessVncServer::handleScreenChanges( HeadlessVncScreen* screen )
 	const auto& current = screen->framebuffer;
 	auto& previous = screen->previousFrame;
 
-	// first frame (or a resolution change): send the whole screen once
+	// Send the first captured frame in full.
 	if( previous.size() != current.size() )
 	{
 		previous = current.copy();
@@ -201,6 +222,27 @@ bool HeadlessVncServer::handleScreenChanges( HeadlessVncScreen* screen )
 	}
 
 	return anyChange;
+}
+
+
+void HeadlessVncServer::replaceFramebuffer( HeadlessVncScreen* screen, QImage framebuffer )
+{
+	auto* rfbScreen = screen->rfbScreen;
+	const auto format = rfbScreen->serverFormat;
+	rfbNewFramebuffer( rfbScreen, reinterpret_cast<char*>( framebuffer.bits() ),
+					   framebuffer.width(), framebuffer.height(), 8, 3, 4 );
+	// LibVNCServer resets its pixel format on resize. GDI continues to emit BGRX.
+	rfbScreen->serverFormat = format;
+	auto iterator = rfbGetClientIterator( rfbScreen );
+	while( auto client = rfbClientIteratorNext( iterator ) )
+	{
+		rfbScreen->setTranslateFunction( client );
+		// Preserve the pending resize also for clients still negotiating their encodings.
+		client->newFBSizePending = TRUE;
+	}
+	rfbReleaseClientIterator( iterator );
+	screen->framebuffer = std::move( framebuffer );
+	screen->previousFrame = screen->framebuffer.copy();
 }
 #endif
 

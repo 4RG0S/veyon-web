@@ -402,26 +402,23 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage( VeyonServerInterface& serve
 		replyWithResult( false );
 		return true;
 	}
-	const auto revision = QUuid::createUuid();
-	m_policyRevision = revision;
-
 	// default log level is Warning, so use vCritical() to make this visible
 	vCritical() << "SERVER: AccessBlock" << ( active ? "active" : "inactive" )
 				<< "URL rule count:" << blockedUrls.size()
 				<< "application rule count:" << blockedApps.size();
 
-	if( active )
-	{
-		const bool appsApplied = m_processBlocker.apply( blockedApps );
-		m_urlBlocker.apply( blockedUrls, [replyWithResult, appsApplied, revision]( bool urlsApplied ) {
-			replyWithResult( appsApplied && urlsApplied, revision );
-		} );
-	}
-	else
-	{
-		m_processBlocker.clear();
-		replyWithResult( m_urlBlocker.clear(), revision );
-	}
+	m_urlBlocker.apply( blockedUrls, [this, replyWithResult, blockedApps]( bool urlsApplied ) {
+		// Install the validated app rules after the browser and WFP commit. Process termination cannot be rolled back.
+		if( urlsApplied && m_processBlocker.apply( blockedApps ) )
+		{
+			m_policyRevision = QUuid::createUuid();
+			replyWithResult( true, m_policyRevision );
+		}
+		else
+		{
+			replyWithResult( false );
+		}
+	} );
 
 	return true;
 }

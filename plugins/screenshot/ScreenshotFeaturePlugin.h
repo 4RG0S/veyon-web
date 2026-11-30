@@ -76,6 +76,8 @@ public:
 
 
 private:
+	static qsizetype takeScreenshots( const ComputerControlInterfaceList& computers );
+
 	const Feature m_screenshotFeature;
 	const FeatureList m_features;
 

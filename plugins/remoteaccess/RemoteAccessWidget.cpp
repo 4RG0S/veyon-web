@@ -25,6 +25,7 @@
 #include <QBitmap>
 #include <QLayout>
 #include <QMenu>
+#include <QMessageBox>
 #include <QPainter>
 #include <QPaintEvent>
 
@@ -491,7 +492,10 @@ void RemoteAccessWidget::setViewOnly( bool viewOnly )
 
 void RemoteAccessWidget::takeScreenshot()
 {
-	Screenshot().take( m_computerControlInterface );
+	if( Screenshot().take( m_computerControlInterface ) == false )
+	{
+		QMessageBox::warning( this, tr("Screenshot"), tr("The screenshot could not be saved.") );
+	}
 }
 
 

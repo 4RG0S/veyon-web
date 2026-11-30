@@ -4085,6 +4085,14 @@ Please save your work and close all programs.</source>
 <context>
     <name>RemoteAccessWidget</name>
     <message>
+        <source>Screenshot</source>
+        <translation>화면 캡처</translation>
+    </message>
+    <message>
+        <source>The screenshot could not be saved.</source>
+        <translation>스크린샷을 저장하지 못했습니다.</translation>
+    </message>
+    <message>
         <source>%1 - Veyon Remote Access</source>
         <translation type="unfinished"/>
     </message>
@@ -4237,8 +4245,8 @@ Please save your work and close all programs.</source>
         <translation>화면 캡쳐됨</translation>
     </message>
     <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>%1 컴퓨터의 화면캡쳐 성공</translation>
+        <source>Saved %1 of %2 screenshots.</source>
+        <translation>스크린샷 %2개 중 %1개를 저장했습니다.</translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

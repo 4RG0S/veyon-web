@@ -505,6 +505,8 @@ bool VncClientProtocol::receiveFramebufferUpdateMessage()
 	}
 
 	QRegion updatedRegion;
+	auto framebufferWidth = m_framebufferWidth;
+	auto framebufferHeight = m_framebufferHeight;
 
 	const auto nRects = qFromBigEndian( message.nRects );
 	// 0xFFFF = sentinelle LastRect (extension RFB de streaming) : le nombre reel de
@@ -538,9 +540,23 @@ bool VncClientProtocol::receiveFramebufferUpdateMessage()
 		{
 			break;
 		}
+		if( rectHeader.encoding == rfbEncodingNewFBSize ||
+			( rectHeader.encoding == rfbEncodingExtDesktopSize && rectHeader.r.y == rfbExtDesktopSize_Success ) )
+		{
+			if( rectHeader.r.w == 0 || rectHeader.r.h == 0 ||
+				rectHeader.r.w > MaximumFramebufferDimension || rectHeader.r.h > MaximumFramebufferDimension )
+			{
+				vCritical() << "invalid resized framebuffer size" << rectHeader.r.w << rectHeader.r.h;
+				m_socket->close();
+				return false;
+			}
+			framebufferWidth = rectHeader.r.w;
+			framebufferHeight = rectHeader.r.h;
+			updatedRegion = {};
+		}
 		if( isPseudoEncoding(rectHeader) == false &&
-			(quint32(rectHeader.r.x) + rectHeader.r.w > m_framebufferWidth ||
-			 quint32(rectHeader.r.y) + rectHeader.r.h > m_framebufferHeight) )
+			(quint32(rectHeader.r.x) + rectHeader.r.w > framebufferWidth ||
+			 quint32(rectHeader.r.y) + rectHeader.r.h > framebufferHeight) )
 		{
 			vCritical() << "framebuffer update rectangle outside framebuffer";
 			m_socket->close();
@@ -552,18 +568,20 @@ bool VncClientProtocol::receiveFramebufferUpdateMessage()
 			return false;
 		}
 
-		if( isPseudoEncoding( rectHeader ) == false &&
-			rectHeader.r.x+rectHeader.r.w <= m_framebufferWidth &&
-			rectHeader.r.y+rectHeader.r.h <= m_framebufferHeight )
+		if( isPseudoEncoding( rectHeader ) == false )
 		{
 			updatedRegion += QRect( rectHeader.r.x, rectHeader.r.y, rectHeader.r.w, rectHeader.r.h );
 		}
 	}
 
-	m_lastUpdatedRect = updatedRegion.boundingRect();
-
 	// save as much data as we read by processing rects
-	return readMessage( static_cast<int>( buffer.pos() ) );
+	if( readMessage( static_cast<int>( buffer.pos() ) ) == false )
+	{
+		return false;
+	}
+	updateFramebufferSize( framebufferWidth, framebufferHeight );
+	m_lastUpdatedRect = updatedRegion.boundingRect();
+	return true;
 }
 
 
@@ -624,13 +642,31 @@ bool VncClientProtocol::receiveResizeFramebufferMessage()
 			m_socket->close();
 			return false;
 		}
-		m_framebufferWidth = newWidth;
-		m_framebufferHeight = newHeight;
+		updateFramebufferSize( newWidth, newHeight );
 
 		return true;
 	}
 
 	return false;
+}
+
+
+
+void VncClientProtocol::updateFramebufferSize( int width, int height )
+{
+	if( width == m_framebufferWidth && height == m_framebufferHeight )
+	{
+		return;
+	}
+	m_framebufferWidth = width;
+	m_framebufferHeight = height;
+	if( m_serverInitMessage.size() >= sz_rfbServerInitMsg )
+	{
+		// Late viewers of a demo receive the cached ServerInit message.
+		auto* init = reinterpret_cast<rfbServerInitMsg*>( m_serverInitMessage.data() );
+		init->framebufferWidth = qToBigEndian( quint16( width ) );
+		init->framebufferHeight = qToBigEndian( quint16( height ) );
+	}
 }
 
 
@@ -1089,6 +1125,7 @@ bool VncClientProtocol::isPseudoEncoding( rfbFramebufferUpdateRectHeader header 
 	case rfbEncodingPointerPos:
 	case rfbEncodingKeyboardLedState:
 	case rfbEncodingNewFBSize:
+	case rfbEncodingExtDesktopSize:
 		return true;
 	default:
 		break;
