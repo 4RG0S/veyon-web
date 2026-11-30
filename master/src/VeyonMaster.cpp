@@ -207,7 +207,7 @@ void VeyonMaster::runFeature( const Feature& feature )
 
 	if( feature.testFlag( Feature::Flag::Mode ) )
 	{
-		stopAllFeatures( computerControlInterfaces, Feature::Flag::KeepActiveOnModeChange );
+		stopAllFeatures( computerControlInterfaces );
 
 		if( m_currentMode == feature.uid() ||
 			subFeatures( feature.uid() ).contains( VeyonCore::featureManager().feature( m_currentMode ) ) )
@@ -251,14 +251,13 @@ void VeyonMaster::enforceDesignatedMode( const QModelIndex& index )
 
 
 
-void VeyonMaster::stopAllFeatures( const ComputerControlInterfaceList& computerControlInterfaces,
-								  Feature::Flag preservedFlag )
+void VeyonMaster::stopAllFeatures( const ComputerControlInterfaceList& computerControlInterfaces )
 {
 	const auto features = allFeatures();
 
 	for( const auto& feature : features )
 	{
-		if( preservedFlag == Feature::Flag::None || feature.testFlag( preservedFlag ) == false )
+		if( feature.testFlag( Feature::Flag::KeepActiveUntilExplicitStop ) == false )
 		{
 			VeyonCore::featureManager().stopFeature( *this, feature, computerControlInterfaces );
 		}

@@ -97,8 +97,7 @@ public:
 public Q_SLOTS:
 	void runFeature( const Feature& feature );
 	void enforceDesignatedMode( const QModelIndex& index );
-	void stopAllFeatures( const ComputerControlInterfaceList& computerControlInterfaces,
-						  Feature::Flag preservedFlag = Feature::Flag::None );
+	void stopAllFeatures( const ComputerControlInterfaceList& computerControlInterfaces );
 
 private:
 	void shutdown();

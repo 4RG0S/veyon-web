@@ -78,7 +78,7 @@ AccessBlockFeaturePlugin::AccessBlockFeaturePlugin( QObject* parent ) :
 	m_configuration( &VeyonCore::config() ),
 	m_accessBlockFeature( QStringLiteral( "AccessBlock" ),
 						  Feature::Flag::Action | Feature::Flag::AllComponents |
-						  Feature::Flag::KeepActiveOnModeChange | Feature::Flag::ReportControlFailure,
+						  Feature::Flag::KeepActiveUntilExplicitStop | Feature::Flag::ReportControlFailure,
 						  AccessBlockProtocol::legacyFeatureUid(),
 						  Feature::Uid(),
 						  tr( "Block access" ), {},
