@@ -319,31 +319,60 @@ void ComputerControlInterface::setActiveFeatures( const FeatureUidList& activeFe
 
 
 
-void ComputerControlInterface::sendFeatureMessage(const FeatureMessage& featureMessage)
+bool ComputerControlInterface::sendFeatureMessage( const FeatureMessage& featureMessage, const QUuid& deliveryId )
 {
-	if( m_connection && m_connection->isConnected() )
+	return m_connection && m_connection->isConnected() && m_connection->sendFeatureMessage( featureMessage, deliveryId );
+}
+
+
+
+bool ComputerControlInterface::showAccessBlockStatus() const
+{
+	using Delivery = AccessBlockRequest::Delivery;
+	const auto delivery = m_accessBlockRequest.delivery;
+	const bool failed = delivery == Delivery::Failed || delivery == Delivery::Rejected;
+	return state() == State::Connected && m_accessBlockStatus.revision.isNull() == false &&
+		   m_accessBlockReplyPending == false && ( failed == false || m_accessBlockStatus.revision != m_accessBlockFailureRevision );
+}
+
+
+
+QString ComputerControlInterface::accessBlockStatusGroup() const
+{
+	if( m_accessBlockStatus.active && m_accessBlockStatus.revision == m_confirmedAccessBlockRevision )
 	{
-		m_connection->sendFeatureMessage(featureMessage);
+		return m_confirmedAccessBlockGroup;
+	}
+	return {};
+}
+
+
+
+void ComputerControlInterface::setAccessBlockStatus( const QUuid& revision, bool active )
+{
+	if( state() == State::Connected && revision.isNull() == false &&
+		( revision != m_accessBlockStatus.revision || active != m_accessBlockStatus.active ) )
+	{
+		m_accessBlockStatus = { revision, active };
+		Q_EMIT accessBlockRequestChanged();
 	}
 }
 
 
 
-void ComputerControlInterface::sendAccessBlockRequest( const FeatureMessage& message, const QUuid& requestId, const QString& group,
+bool ComputerControlInterface::sendAccessBlockRequest( const FeatureMessage& message, const QUuid& requestId, const QString& group,
 													const QStringList& urls, const QStringList& apps )
 {
 	m_accessBlockRequestId = requestId;
 	m_accessBlockRequest = { group, urls, apps, QDateTime::currentDateTime(), AccessBlockRequest::Delivery::Queued };
-	m_accessBlockReplyPending = m_connection && m_connection->isConnected();
-	if( m_accessBlockReplyPending )
-	{
-		m_connection->sendFeatureMessage( message, m_accessBlockRequestId );
-	}
-	else
+	m_accessBlockReplyPending = sendFeatureMessage( message, requestId );
+	if( m_accessBlockReplyPending == false )
 	{
 		m_accessBlockRequest.delivery = AccessBlockRequest::Delivery::Failed;
+		m_accessBlockFailureRevision = m_accessBlockStatus.revision;
 	}
 	Q_EMIT accessBlockRequestChanged();
+	return m_accessBlockReplyPending;
 }
 
 
@@ -357,18 +386,32 @@ void ComputerControlInterface::updateAccessBlockDelivery( const QUuid& requestId
 	{
 		m_accessBlockRequest.delivery = sent ? Delivery::Sent : Delivery::Failed;
 		m_accessBlockReplyPending = m_accessBlockReplyPending && sent;
+		if( sent == false )
+		{
+			m_accessBlockFailureRevision = m_accessBlockStatus.revision;
+		}
 		Q_EMIT accessBlockRequestChanged();
 	}
 }
 
 
 
-void ComputerControlInterface::updateAccessBlockResult( const QUuid& requestId, bool applied )
+void ComputerControlInterface::updateAccessBlockResult( const QUuid& requestId, bool applied, const QUuid& revision, bool active )
 {
 	if( m_accessBlockReplyPending && requestId == m_accessBlockRequestId && state() == State::Connected )
 	{
 		m_accessBlockReplyPending = false;
 		m_accessBlockRequest.delivery = applied ? AccessBlockRequest::Delivery::Confirmed : AccessBlockRequest::Delivery::Rejected;
+		if( applied && revision.isNull() == false )
+		{
+			m_confirmedAccessBlockRevision = revision;
+			m_confirmedAccessBlockGroup = m_accessBlockRequest.group;
+			m_accessBlockStatus = { revision, active };
+		}
+		else if( applied == false )
+		{
+			m_accessBlockFailureRevision = m_accessBlockStatus.revision;
+		}
 		Q_EMIT accessBlockRequestChanged();
 	}
 }
@@ -378,6 +421,7 @@ void ComputerControlInterface::updateAccessBlockResult( const QUuid& requestId, 
 void ComputerControlInterface::invalidateAccessBlockResult()
 {
 	m_accessBlockReplyPending = false;
+	m_accessBlockStatus = {};
 	if( m_accessBlockRequest.time.isValid() && m_accessBlockRequest.delivery != AccessBlockRequest::Delivery::Failed )
 	{
 		m_accessBlockRequest.delivery = AccessBlockRequest::Delivery::Unverified;
@@ -569,10 +613,13 @@ void ComputerControlInterface::updateState()
 	}
 
 	const bool disconnected = previousState == State::Connected && m_state != State::Connected;
-	unlock();
 	if( disconnected )
 	{
 		invalidateAccessBlockResult();
+	}
+	unlock();
+	if( disconnected )
+	{
 		Q_EMIT accessBlockRequestChanged();
 	}
 }

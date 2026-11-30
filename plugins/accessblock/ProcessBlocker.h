@@ -35,6 +35,7 @@ class ProcessBlocker : public QObject
 	Q_OBJECT
 public:
 	explicit ProcessBlocker( QObject* parent = nullptr );
+	static bool areRulesValid( const QStringList& apps );
 
 	// Start blocking the given programs, replacing any previously blocked set.
 	// An empty list is equivalent to clear().

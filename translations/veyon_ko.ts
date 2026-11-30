@@ -68,6 +68,10 @@
         <source>All selected computers are offline.</source>
         <translation>선택한 PC가 모두 오프라인입니다.</translation>
     </message>
+    <message>
+        <source>The selected group contains an invalid or protected application rule.</source>
+        <translation>선택한 그룹에 잘못된 앱 규칙 또는 차단할 수 없는 보호 앱이 포함되어 있습니다.</translation>
+    </message>
 </context>
 <context>
     <name>AccessBlockGroupsDialog</name>

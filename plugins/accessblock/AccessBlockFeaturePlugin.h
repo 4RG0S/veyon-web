@@ -42,6 +42,8 @@ public:
 		BlockedApps,
 		RequestId,
 		Applied,
+		PolicyRevision,
+		Active,
 	};
 	Q_ENUM(Argument)
 
@@ -96,12 +98,13 @@ public:
 
 	bool handleFeatureMessage( VeyonWorkerInterface& worker, const FeatureMessage& message ) override;
 	bool isFeatureActive( VeyonServerInterface& server, Feature::Uid featureUid ) const override;
+	void sendAsyncFeatureMessages( VeyonServerInterface& server, const MessageContext& messageContext ) override;
 
 private:
-	enum class LegacyCommand { Result = 1 };
+	enum class LegacyCommand { Result = 1, Status = 2 };
 
 	void showBlockDialog( VeyonMasterInterface& master );
-	void sendBlockRequest( const QStringList& urls, const QStringList& apps,
+	bool sendBlockRequest( const QStringList& urls, const QStringList& apps,
 						   const ComputerControlInterfaceList& computers, const QString* trackedGroup = nullptr );
 
 	AccessBlockConfiguration m_configuration;
@@ -115,5 +118,6 @@ private:
 	// machine-singleton broker owns these backends.
 	UrlBlocker m_urlBlocker;
 	ProcessBlocker m_processBlocker;
+	QUuid m_policyRevision{QUuid::createUuid()};
 
 };

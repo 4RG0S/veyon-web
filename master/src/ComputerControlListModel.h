@@ -86,6 +86,7 @@ private:
 	QImage computerDecorationRole( const ComputerControlInterface::Pointer& controlInterface ) const;
 	QString computerToolTipRole( const ComputerControlInterface::Pointer& controlInterface ) const;
 	static QString accessBlockRequestText( const ComputerControlInterface::AccessBlockRequest& request );
+	static QString accessBlockStatusText( const ComputerControlInterface& control );
 	QString computerDisplayRole( const ComputerControlInterface::Pointer& controlInterface ) const;
 	QString computerSortRole( const ComputerControlInterface::Pointer& controlInterface ) const;
 	static QString computerStateDescription( const ComputerControlInterface::Pointer& controlInterface );

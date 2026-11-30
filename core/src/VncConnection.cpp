@@ -906,20 +906,21 @@ void VncConnection::deleteLaterInMainThread()
 
 
 
-void VncConnection::enqueueEvent(VncEvent* event)
+bool VncConnection::enqueueEvent(VncEvent* event)
 {
 	QMutexLocker lock( &m_eventQueueMutex );
 	if( state() != State::Connected )
 	{
 		lock.unlock();
 		delete event;
-		return;
+		return false;
 	}
 
 	m_eventQueue.enqueue( event );
 	lock.unlock();
 
 	m_updateIntervalSleeper.wakeAll();
+	return true;
 }
 
 

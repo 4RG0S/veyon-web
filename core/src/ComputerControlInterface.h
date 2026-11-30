@@ -75,6 +75,11 @@ public:
 		return m_connection ? m_connection->vncConnection() : nullptr;
 	}
 
+	bool isConnected() const
+	{
+		return state() == State::Connected && m_connection && m_connection->isConnected();
+	}
+
 	void start( QSize scaledFramebufferSize = {}, UpdateMode updateMode = UpdateMode::Monitoring, AuthenticationProxy* authenticationProxy = nullptr );
 	void stop();
 
@@ -167,7 +172,7 @@ public:
 		m_designatedModeFeature = designatedModeFeature;
 	}
 
-	void sendFeatureMessage(const FeatureMessage& featureMessage);
+	bool sendFeatureMessage( const FeatureMessage& featureMessage, const QUuid& deliveryId = {} );
 
 	struct AccessBlockRequest
 	{
@@ -180,10 +185,20 @@ public:
 		Delivery delivery{ Delivery::Queued };
 	};
 
+	struct AccessBlockStatus
+	{
+		QUuid revision;
+		bool active{};
+	};
+
 	const AccessBlockRequest& accessBlockRequest() const { return m_accessBlockRequest; }
-	void sendAccessBlockRequest( const FeatureMessage& message, const QUuid& requestId, const QString& group,
+	const AccessBlockStatus& accessBlockStatus() const { return m_accessBlockStatus; }
+	bool showAccessBlockStatus() const;
+	QString accessBlockStatusGroup() const;
+	void setAccessBlockStatus( const QUuid& revision, bool active );
+	bool sendAccessBlockRequest( const FeatureMessage& message, const QUuid& requestId, const QString& group,
 								 const QStringList& urls, const QStringList& apps );
-	void updateAccessBlockResult( const QUuid& requestId, bool applied );
+	void updateAccessBlockResult( const QUuid& requestId, bool applied, const QUuid& revision, bool active );
 
 	bool isMessageQueueEmpty();
 
@@ -247,6 +262,10 @@ private:
 	FeatureUidList m_activeFeatures;
 	Feature::Uid m_designatedModeFeature;
 	AccessBlockRequest m_accessBlockRequest;
+	AccessBlockStatus m_accessBlockStatus;
+	QUuid m_confirmedAccessBlockRevision;
+	QString m_confirmedAccessBlockGroup;
+	QUuid m_accessBlockFailureRevision;
 	QUuid m_accessBlockRequestId;
 	bool m_accessBlockReplyPending{};
 

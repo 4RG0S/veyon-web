@@ -82,6 +82,7 @@ public:
 		FramebufferNotAvailable,
 		FramebufferEncodingError,
 		ProtocolMismatch,
+		TargetNotConnected,
 	};
 
 	struct Request

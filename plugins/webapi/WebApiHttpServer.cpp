@@ -113,6 +113,7 @@ static QHttpServerResponse convertResponse(const WebApiController::Request& requ
 		case WebApiController::Error::FramebufferNotAvailable: return QHttpServerResponse::StatusCode::ServiceUnavailable;
 		case WebApiController::Error::FramebufferEncodingError: return QHttpServerResponse::StatusCode::InternalServerError;
 		case WebApiController::Error::ProtocolMismatch: return QHttpServerResponse::StatusCode::NotImplemented;
+		case WebApiController::Error::TargetNotConnected: return QHttpServerResponse::StatusCode::ServiceUnavailable;
 		}
 		return QHttpServerResponse::StatusCode::BadRequest;
 	}();

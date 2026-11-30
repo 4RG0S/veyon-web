@@ -106,6 +106,13 @@ void MonitoringMode::ping(const ComputerControlInterfaceList& computerControlInt
 
 
 
+bool MonitoringMode::isPing( const FeatureMessage& message ) const
+{
+	return message.featureUid() == m_monitoringModeFeature.uid() && message.command<FeatureCommand>() == FeatureCommand::Ping;
+}
+
+
+
 void MonitoringMode::setMinimumFramebufferUpdateInterval(const ComputerControlInterfaceList& computerControlInterfaces,
 														 int interval)
 {

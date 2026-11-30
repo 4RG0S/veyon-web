@@ -99,7 +99,7 @@ void VeyonConnection::stopAndDeleteLater()
 
 
 
-void VeyonConnection::sendFeatureMessage( const FeatureMessage& featureMessage, const QUuid& requestId )
+bool VeyonConnection::sendFeatureMessage( const FeatureMessage& featureMessage, const QUuid& requestId )
 {
 	if( m_vncConnection )
 	{
@@ -110,8 +110,9 @@ void VeyonConnection::sendFeatureMessage( const FeatureMessage& featureMessage, 
 				Q_EMIT connection->featureMessageSent( requestId, sent );
 			};
 		}
-		m_vncConnection->enqueueEvent( new VncFeatureMessageEvent( featureMessage, std::move( completion ) ) );
+		return m_vncConnection->enqueueEvent( new VncFeatureMessageEvent( featureMessage, std::move( completion ) ) );
 	}
+	return false;
 }
 
 

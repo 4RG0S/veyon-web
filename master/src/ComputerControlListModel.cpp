@@ -127,6 +127,10 @@ QVariant ComputerControlListModel::data( const QModelIndex& index, int role ) co
 		}
 		if( computerControl->state() == ComputerControlInterface::State::Connected )
 		{
+			if( computerControl->showAccessBlockStatus() )
+			{
+				return accessBlockStatusText( *computerControl );
+			}
 			return accessBlockRequestText( computerControl->accessBlockRequest() );
 		}
 		return {};
@@ -506,6 +510,18 @@ QString ComputerControlListModel::accessBlockRequestText( const ComputerControlI
 
 
 
+QString ComputerControlListModel::accessBlockStatusText( const ComputerControlInterface& control )
+{
+	if( control.accessBlockStatus().active == false )
+	{
+		return tr("Unblocked");
+	}
+	const auto group = control.accessBlockStatusGroup();
+	return group.isEmpty() ? tr("Blocked") : QStringLiteral("%1 · %2").arg( group, tr("Blocked") );
+}
+
+
+
 QString ComputerControlListModel::computerToolTipRole( const ComputerControlInterface::Pointer& controlInterface ) const
 {
 	const QString state( computerStateDescription( controlInterface ) );
@@ -523,17 +539,28 @@ QString ComputerControlListModel::computerToolTipRole( const ComputerControlInte
 	const QString features = activeFeaturesInformation(controlInterface);
 
 	auto tooltip = QStringLiteral("<b>%1</b><br>%2<br>%3<br>%4").arg(state, name, location, host);
+	QString currentBlockStatus;
 	if( controlInterface->state() == ComputerControlInterface::State::Connected )
 	{
 		tooltip += QStringLiteral("<br>%1<br>%2").arg( features, user );
+		if( controlInterface->accessBlockStatus().revision.isNull() == false )
+		{
+			currentBlockStatus = accessBlockStatusText( *controlInterface );
+			tooltip += QStringLiteral("<br><b>%1</b>").arg( currentBlockStatus.toHtmlEscaped() );
+		}
 	}
 
 	const auto& request = controlInterface->accessBlockRequest();
 	if( request.time.isValid() )
 	{
 		const auto time = QLocale().toString( request.time, QLocale::ShortFormat );
-		tooltip += QStringLiteral("<br><b>%1</b><br>%2<br>%3<br>%4")
-			.arg( accessBlockRequestText( request ).toHtmlEscaped(), tr("Last request: %1").arg( time.toHtmlEscaped() ),
+		const auto requestStatus = accessBlockRequestText( request );
+		if( requestStatus != currentBlockStatus )
+		{
+			tooltip += QStringLiteral("<br><b>%1</b>").arg( requestStatus.toHtmlEscaped() );
+		}
+		tooltip += QStringLiteral("<br>%1<br>%2<br>%3")
+			.arg( tr("Last request: %1").arg( time.toHtmlEscaped() ),
 				  tr("Domains and URLs: %1").arg( request.urls.join( QStringLiteral(", ") ).toHtmlEscaped() ),
 				  tr("Applications: %1").arg( request.apps.join( QStringLiteral(", ") ).toHtmlEscaped() ) );
 	}

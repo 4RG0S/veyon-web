@@ -104,6 +104,7 @@ public:
 	}
 
 	void ping(const ComputerControlInterfaceList& computerControlInterfaces);
+	bool isPing( const FeatureMessage& message ) const;
 
 	void setMinimumFramebufferUpdateInterval(const ComputerControlInterfaceList& computerControlInterfaces,
 											 int interval);

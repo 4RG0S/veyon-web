@@ -22,25 +22,40 @@
  *
  */
 
+#include <algorithm>
+
 #include <QMessageBox>
 
 #include "AccessBlockFeaturePlugin.h"
 #include "AccessBlockApplyDialog.h"
 #include "AccessBlockGroupSettings.h"
 #include "AccessBlockGroupsDialog.h"
+#include "BuiltinFeatures.h"
 #include "ComputerControlInterface.h"
+#include "MonitoringMode.h"
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
 
 
 namespace
 {
+bool isValidRuleText( const QString& rule )
+{
+	return rule.trimmed().isEmpty() == false && rule.contains( QChar::Null ) == false;
+}
+
+
 bool hasValidRuleList( const QVariantMap& arguments, const QString& key )
 {
 	const auto it = arguments.constFind( key );
-	if( it == arguments.constEnd() || it->userType() == QMetaType::QStringList )
+	if( it == arguments.constEnd() )
 	{
 		return true;
+	}
+	if( it->userType() == QMetaType::QStringList )
+	{
+		const auto rules = it->toStringList();
+		return std::all_of( rules.cbegin(), rules.cend(), isValidRuleText );
 	}
 	if( it->userType() != QMetaType::QVariantList )
 	{
@@ -48,7 +63,7 @@ bool hasValidRuleList( const QVariantMap& arguments, const QString& key )
 	}
 	for( const auto& rule : it->toList() )
 	{
-		if( rule.userType() != QMetaType::QString )
+		if( rule.userType() != QMetaType::QString || isValidRuleText( rule.toString() ) == false )
 		{
 			return false;
 		}
@@ -148,8 +163,15 @@ void AccessBlockFeaturePlugin::showBlockDialog( VeyonMasterInterface& master )
 		return;
 	}
 
+	const auto apps = dialog.apps();
+	if( ProcessBlocker::areRulesValid( apps ) == false )
+	{
+		QMessageBox::warning( master.mainWindow(), tr("Block access"),
+							  tr("The selected group contains an invalid or protected application rule.") );
+		return;
+	}
 	const auto groupName = dialog.groupName();
-	sendBlockRequest( dialog.urls(), dialog.apps(), connectedComputers, &groupName );
+	sendBlockRequest( dialog.urls(), apps, connectedComputers, &groupName );
 	const auto groupId = dialog.groupId();
 	for( const auto& computer : connectedComputers )
 	{
@@ -180,7 +202,7 @@ bool AccessBlockFeaturePlugin::controlFeature( Feature::Uid featureUid, Operatio
 		const auto appsKey = argToString( Argument::BlockedApps );
 		if( hasValidRuleList( arguments, urlsKey ) == false || hasValidRuleList( arguments, appsKey ) == false )
 		{
-			vWarning() << "AccessBlock: blockedUrls and blockedApps must be arrays of strings";
+			vWarning() << "AccessBlock: blockedUrls and blockedApps must be arrays of non-blank strings";
 			return false;
 		}
 		QStringList defaultUrls;
@@ -206,14 +228,17 @@ bool AccessBlockFeaturePlugin::controlFeature( Feature::Uid featureUid, Operatio
 			return false;
 		}
 
-		sendBlockRequest( urls, apps, computerControlInterfaces );
-		return true;
+		if( ProcessBlocker::areRulesValid( apps ) == false )
+		{
+			vWarning() << "AccessBlock: invalid or protected application rule";
+			return false;
+		}
+		return sendBlockRequest( urls, apps, computerControlInterfaces );
 	}
 
 	if( operation == Operation::Stop )
 	{
-		sendBlockRequest( {}, {}, computerControlInterfaces );
-		return true;
+		return sendBlockRequest( {}, {}, computerControlInterfaces );
 	}
 
 	return false;
@@ -221,7 +246,7 @@ bool AccessBlockFeaturePlugin::controlFeature( Feature::Uid featureUid, Operatio
 
 
 
-void AccessBlockFeaturePlugin::sendBlockRequest( const QStringList& urls, const QStringList& apps,
+bool AccessBlockFeaturePlugin::sendBlockRequest( const QStringList& urls, const QStringList& apps,
 												const ComputerControlInterfaceList& computers, const QString* trackedGroup )
 {
 	FeatureMessage request{m_accessBlockFeature.uid(), FeatureMessage::Command::Default};
@@ -234,20 +259,28 @@ void AccessBlockFeaturePlugin::sendBlockRequest( const QStringList& urls, const 
 	const auto query = AccessBlockProtocol::makeMessage( AccessBlockProtocol::Command::QueryCapabilities );
 	AccessBlockProtocol::Envelope queryEnvelope;
 	AccessBlockProtocol::decode( query, &queryEnvelope, nullptr );
+	bool allQueued = true;
 	for( const auto& computer : computers )
 	{
+		bool queued;
 		if( trackedGroup || ( clearing && computer->accessBlockRequest().time.isValid() &&
 							  computer->state() == ComputerControlInterface::State::Connected ) )
 		{
-			computer->sendAccessBlockRequest( requestWithResult, requestId, trackedGroup ? *trackedGroup : QString(), urls, apps );
+			queued = computer->sendAccessBlockRequest( requestWithResult, requestId, trackedGroup ? *trackedGroup : QString(), urls, apps );
 		}
 		else
 		{
-			computer->sendFeatureMessage( request );
+			// Give untracked mutations a delivery ID too so the transport discards them on disconnect.
+			queued = computer->sendFeatureMessage( request, requestId );
 		}
-		computer.data()->QObject::setProperty( "accessBlockV2PendingCommandId", queryEnvelope.commandId );
-		computer->sendFeatureMessage( query );
+		if( queued )
+		{
+			computer.data()->QObject::setProperty( "accessBlockV2PendingCommandId", queryEnvelope.commandId );
+			computer->sendFeatureMessage( query );
+		}
+		allQueued &= queued;
 	}
+	return allQueued;
 }
 
 
@@ -256,6 +289,13 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage( VeyonServerInterface& serve
 													 const MessageContext& messageContext,
 													 const FeatureMessage& message )
 {
+	if( VeyonCore::builtinFeatures().monitoringMode().isPing( message ) )
+	{
+		// Idle clients also need updates when no framebuffer messages are sent.
+		sendAsyncFeatureMessages( server, messageContext );
+		return true;
+	}
+
 	if( message.featureUid() == m_accessBlockV2Feature.uid() )
 	{
 		AccessBlockProtocol::Envelope envelope;
@@ -321,30 +361,49 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage( VeyonServerInterface& serve
 	{
 		return false;
 	}
-	if( message.command<FeatureMessage::Command>() != FeatureMessage::Command::Default ||
-		message.hasArgument( Argument::BlockedUrls ) == false ||
+	if( message.command<FeatureMessage::Command>() != FeatureMessage::Command::Default )
+	{
+		return false;
+	}
+
+	const auto requestIdArgument = message.argument( Argument::RequestId );
+	const auto requestId = requestIdArgument.userType() == QMetaType::QUuid ? requestIdArgument.toUuid() : QUuid();
+	const auto replyWithResult = [this, &server, messageContext, requestId]( bool applied, const QUuid& revision = {} ) {
+		if( requestId.isNull() == false && messageContext.connection() && messageContext.ioDevice() )
+		{
+			FeatureMessage reply{m_accessBlockFeature.uid(), LegacyCommand::Result};
+			reply.addArgument( Argument::RequestId, requestId );
+			reply.addArgument( Argument::Applied, applied );
+			if( applied && revision == m_policyRevision )
+			{
+				reply.addArgument( Argument::PolicyRevision, revision );
+				reply.addArgument( Argument::Active, isFeatureActive( server, m_accessBlockFeature.uid() ) );
+			}
+			server.sendFeatureMessageReply( messageContext, reply );
+		}
+	};
+	if( message.hasArgument( Argument::BlockedUrls ) == false ||
 		message.hasArgument( Argument::BlockedApps ) == false ||
 		message.argument( Argument::BlockedUrls ).userType() != QMetaType::QStringList ||
 		message.argument( Argument::BlockedApps ).userType() != QMetaType::QStringList )
 	{
 		vWarning() << "AccessBlock: rejected malformed legacy message";
+		replyWithResult( false );
 		return true;
 	}
 
 	const auto blockedUrls = message.argument( Argument::BlockedUrls ).toStringList();
 	const auto blockedApps = message.argument( Argument::BlockedApps ).toStringList();
 	const bool active = blockedUrls.isEmpty() == false || blockedApps.isEmpty() == false;
-	const auto requestIdArgument = message.argument( Argument::RequestId );
-	const auto requestId = requestIdArgument.userType() == QMetaType::QUuid ? requestIdArgument.toUuid() : QUuid();
-	const auto replyWithResult = [this, &server, messageContext, requestId]( bool applied ) {
-		if( requestId.isNull() == false && messageContext.connection() && messageContext.ioDevice() )
-		{
-			FeatureMessage reply{m_accessBlockFeature.uid(), LegacyCommand::Result};
-			reply.addArgument( Argument::RequestId, requestId );
-			reply.addArgument( Argument::Applied, applied );
-			server.sendFeatureMessageReply( messageContext, reply );
-		}
-	};
+	if( ProcessBlocker::areRulesValid( blockedApps ) == false ||
+		std::all_of( blockedUrls.cbegin(), blockedUrls.cend(), isValidRuleText ) == false )
+	{
+		vWarning() << "AccessBlock: rejected invalid legacy rules";
+		replyWithResult( false );
+		return true;
+	}
+	const auto revision = QUuid::createUuid();
+	m_policyRevision = revision;
 
 	// default log level is Warning, so use vCritical() to make this visible
 	vCritical() << "SERVER: AccessBlock" << ( active ? "active" : "inactive" )
@@ -354,14 +413,14 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage( VeyonServerInterface& serve
 	if( active )
 	{
 		const bool appsApplied = m_processBlocker.apply( blockedApps );
-		m_urlBlocker.apply( blockedUrls, [replyWithResult, appsApplied]( bool urlsApplied ) {
-			replyWithResult( appsApplied && urlsApplied );
+		m_urlBlocker.apply( blockedUrls, [replyWithResult, appsApplied, revision]( bool urlsApplied ) {
+			replyWithResult( appsApplied && urlsApplied, revision );
 		} );
 	}
 	else
 	{
 		m_processBlocker.clear();
-		replyWithResult( m_urlBlocker.clear() );
+		replyWithResult( m_urlBlocker.clear(), revision );
 	}
 
 	return true;
@@ -373,17 +432,28 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage(
 		ComputerControlInterface::Pointer computerControlInterface,
 		const FeatureMessage& message )
 {
-	if( computerControlInterface && message.featureUid() == m_accessBlockFeature.uid() &&
-		message.command<LegacyCommand>() == LegacyCommand::Result )
+	if( computerControlInterface && message.featureUid() == m_accessBlockFeature.uid() )
 	{
-		const auto requestId = message.argument( Argument::RequestId );
-		const auto applied = message.argument( Argument::Applied );
-		if( requestId.userType() == QMetaType::QUuid && requestId.toUuid().isNull() == false &&
-			applied.userType() == QMetaType::Bool )
+		const auto revisionArgument = message.argument( Argument::PolicyRevision );
+		const auto activeArgument = message.argument( Argument::Active );
+		const auto revision = revisionArgument.userType() == QMetaType::QUuid && activeArgument.userType() == QMetaType::Bool
+				? revisionArgument.toUuid() : QUuid();
+		if( message.command<LegacyCommand>() == LegacyCommand::Status )
 		{
-			computerControlInterface->updateAccessBlockResult( requestId.toUuid(), applied.toBool() );
+			computerControlInterface->setAccessBlockStatus( revision, activeArgument.toBool() );
+			return true;
 		}
-		return true;
+		if( message.command<LegacyCommand>() == LegacyCommand::Result )
+		{
+			const auto requestId = message.argument( Argument::RequestId );
+			const auto applied = message.argument( Argument::Applied );
+			if( requestId.userType() == QMetaType::QUuid && requestId.toUuid().isNull() == false &&
+				applied.userType() == QMetaType::Bool )
+			{
+				computerControlInterface->updateAccessBlockResult( requestId.toUuid(), applied.toBool(), revision, activeArgument.toBool() );
+			}
+			return true;
+		}
 	}
 	if( message.featureUid() != m_accessBlockV2Feature.uid() || computerControlInterface.isNull() )
 	{
@@ -441,6 +511,29 @@ bool AccessBlockFeaturePlugin::handleFeatureMessage( VeyonWorkerInterface& worke
 bool AccessBlockFeaturePlugin::isFeatureActive( VeyonServerInterface&, Feature::Uid featureUid ) const
 {
 	return featureUid == m_accessBlockFeature.uid() && ( m_processBlocker.isActive() || m_urlBlocker.isActive() );
+}
+
+
+
+void AccessBlockFeaturePlugin::sendAsyncFeatureMessages( VeyonServerInterface& server, const MessageContext& messageContext )
+{
+	auto* socket = messageContext.ioDevice();
+	if( socket == nullptr )
+	{
+		return;
+	}
+	const auto active = isFeatureActive( server, m_accessBlockFeature.uid() );
+	if( socket->property( "accessBlockReportedRevision" ).toUuid() == m_policyRevision &&
+		socket->property( "accessBlockReportedActive" ).toBool() == active )
+	{
+		return;
+	}
+	if( server.sendFeatureMessageReply( messageContext, FeatureMessage{m_accessBlockFeature.uid(), LegacyCommand::Status}
+			.addArgument( Argument::PolicyRevision, m_policyRevision ).addArgument( Argument::Active, active ) ) )
+	{
+		socket->setProperty( "accessBlockReportedRevision", m_policyRevision );
+		socket->setProperty( "accessBlockReportedActive", active );
+	}
 }
 
 

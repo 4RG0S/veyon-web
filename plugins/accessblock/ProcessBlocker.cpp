@@ -190,34 +190,44 @@ ProcessBlocker::ProcessBlocker( QObject* parent ) :
 
 
 
-bool ProcessBlocker::apply( const QStringList& apps )
+bool ProcessBlocker::areRulesValid( const QStringList& apps )
 {
-	QStringList normalizedApps;
-	bool allRulesAccepted = true;
 	for( const auto& app : apps )
 	{
 		const auto executableName = normalizedExecutableName( app );
-		if( executableName.isEmpty() || isProtectedExecutableName( executableName ) )
+		if( app.contains( QChar::Null ) || executableName.isEmpty() || executableName == QStringLiteral(".") ||
+			executableName == QStringLiteral("..") || isProtectedExecutableName( executableName ) )
 		{
-			allRulesAccepted = false;
-		}
-		else if( normalizedApps.contains( executableName ) == false )
-		{
-			normalizedApps.append( executableName );
+			return false;
 		}
 	}
+	return true;
+}
 
-	if( normalizedApps.isEmpty() )
+
+
+bool ProcessBlocker::apply( const QStringList& apps )
+{
+	if( areRulesValid( apps ) == false )
+	{
+		return false;
+	}
+	if( apps.isEmpty() )
 	{
 		clear();
-		return allRulesAccepted;
+		return true;
 	}
 
-	m_blockedApps = normalizedApps;
+	m_blockedApps.clear();
+	for( const auto& app : apps )
+	{
+		m_blockedApps.append( normalizedExecutableName( app ) );
+	}
+	m_blockedApps.removeDuplicates();
 	m_pollTimer.start();
 	const auto polled = pollProcesses();
 	vCritical() << "ProcessBlocker: monitoring" << m_blockedApps.size() << "application rules";
-	return allRulesAccepted && polled;
+	return polled;
 }
 
 

@@ -63,15 +63,18 @@ void ComputerItemDelegate::drawAccessBlockBadge( QPainter* painter, const QStyle
 	const auto& request = controlInterface.accessBlockRequest();
 	using Delivery = ComputerControlInterface::AccessBlockRequest::Delivery;
 	const bool connected = controlInterface.state() == ComputerControlInterface::State::Connected;
+	const bool showingStatus = controlInterface.showAccessBlockStatus();
+	const bool blocked = showingStatus ? controlInterface.accessBlockStatus().active :
+			( request.delivery == Delivery::Confirmed && request.group.isEmpty() == false );
 	const bool dark = option.palette.color( QPalette::Base ).lightness() < 128;
 	QColor ink = dark ? QColor( "#e1e4e9" ) : QColor( "#414950" );
 	QColor fill = dark ? QColor( "#35393e" ) : QColor( "#e9edf0" );
-	if( connected && ( request.delivery == Delivery::Failed || request.delivery == Delivery::Rejected ) )
+	if( connected && showingStatus == false && ( request.delivery == Delivery::Failed || request.delivery == Delivery::Rejected ) )
 	{
 		ink = dark ? QColor( "#ffc7ce" ) : QColor( "#941c2b" );
 		fill = dark ? QColor( "#571e27" ) : QColor( "#fce7ea" );
 	}
-	else if( connected && request.delivery == Delivery::Confirmed && request.group.isEmpty() == false )
+	else if( connected && blocked )
 	{
 		ink = dark ? QColor( "#d4e7ff" ) : QColor( "#164981" );
 		fill = dark ? QColor( "#233e60" ) : QColor( "#e3efff" );

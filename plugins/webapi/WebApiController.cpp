@@ -347,7 +347,12 @@ WebApiController::Response WebApiController::listFeatures( const Request& reques
 		return Error::InvalidConnection;
 	}
 
-	const auto activeFeatures = connection->controlInterface()->activeFeatures();
+	const auto control = connection->controlInterface();
+	if( control->isConnected() == false )
+	{
+		return Error::TargetNotConnected;
+	}
+	const auto activeFeatures = control->activeFeatures();
 
 	QVariantList featureList; // clazy:exclude=inefficient-qlist
 	featureList.reserve( features.size() );
@@ -389,26 +394,31 @@ WebApiController::Response WebApiController::setFeatureStatus( const Request& re
 		return { Error::InvalidData, QStringLiteral("arguments must be an object") };
 	}
 
-	const auto connection = lookupConnection( request );
-
-	if( !connection )
-	{
-		return Error::InvalidConnection;
-	}
-
 	const auto operation = active.toBool() ? FeatureProviderInterface::Operation::Start
 																	 : FeatureProviderInterface::Operation::Stop;
 	const auto arguments = argumentsValue.toMap();
 
-	const auto handled = runInWorkerThread<bool>([&] {
-		return VeyonCore::featureManager().controlFeature(Feature::Uid{feature}, operation, arguments, {connection->controlInterface()});
-	});
-	if( handled == false )
-	{
+	return runInWorkerThread<Response>([&]() -> Response {
+		const auto connection = lookupConnection( request );
+		if( !connection )
+		{
+			return Error::InvalidConnection;
+		}
+		const auto control = connection->controlInterface();
+		if( control->isConnected() == false )
+		{
+			return Error::TargetNotConnected;
+		}
+		if( VeyonCore::featureManager().controlFeature( Feature::Uid{feature}, operation, arguments, {control} ) )
+		{
+			return {};
+		}
+		if( control->isConnected() == false )
+		{
+			return Error::TargetNotConnected;
+		}
 		return { Error::InvalidData, QStringLiteral("Feature request rejected. Check its arguments and configured defaults.") };
-	}
-
-	return {};
+	});
 }
 
 
@@ -430,6 +440,10 @@ WebApiController::Response WebApiController::getFeatureStatus( const Request& re
 		return Error::InvalidConnection;
 	}
 	const auto controlInterface = connection->controlInterface();
+	if( controlInterface->isConnected() == false )
+	{
+		return Error::TargetNotConnected;
+	}
 
 	const auto result = controlInterface->activeFeatures().contains(Feature::Uid{feature});
 
@@ -586,6 +600,7 @@ QString WebApiController::errorString( WebApiController::Error error )
 	case Error::FramebufferNotAvailable: return QStringLiteral("Framebuffer not yet available");
 	case Error::FramebufferEncodingError: return QStringLiteral("Framebuffer encoding error");
 	case Error::ProtocolMismatch: return QStringLiteral("Protocol mismatch error");
+	case Error::TargetNotConnected: return QStringLiteral("Target computer is not connected");
 	}
 
 	return {};
@@ -680,9 +695,13 @@ QByteArray WebApiController::lookupHeaderField(const Request& request, const QBy
 
 WebApiController::LockingConnectionPointer WebApiController::lookupConnection( const Request& request )
 {
-	QReadLocker connectionsReadLocker{&m_connectionsLock};
+	WebApiConnectionPointer connection;
+	{
+		QReadLocker connectionsReadLocker{&m_connectionsLock};
+		connection = m_connections.value(QUuid{lookupHeaderField(request, connectionUidHeaderFieldName())});
+	}
 
-	return m_connections.value(QUuid{lookupHeaderField(request, connectionUidHeaderFieldName())});
+	return connection;
 }
 
 
