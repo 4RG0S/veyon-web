@@ -1,9 +1,11 @@
 #include "AccessBlockApplyDialog.h"
+#include "AccessBlockCatalog.h"
 
 #include <QComboBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QListWidget>
+#include <QLabel>
 #include <QMap>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -21,7 +23,7 @@ AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& 
 	m_group( new QComboBox( this ) )
 {
 	setWindowTitle( tr("Block access") );
-	resize( 510, 370 );
+	resize( 640, 490 );
 	auto* layout = new QVBoxLayout( this );
 	auto* form = new QFormLayout;
 	layout->addLayout( form, 1 );
@@ -84,6 +86,9 @@ AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& 
 	appPreview->setReadOnly( true );
 	form->addRow( tr("Domains and URL patterns"), urlPreview );
 	form->addRow( tr("Applications"), appPreview );
+	auto* ruleStatus = new QLabel( this );
+	ruleStatus->setWordWrap( true );
+	form->addRow( ruleStatus );
 
 	auto* buttons = new QHBoxLayout;
 	auto* apply = new QPushButton( tr("Block"), this );
@@ -98,12 +103,19 @@ AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& 
 	connect( unblock, &QPushButton::clicked, this, [this] { done( Unblock ); } );
 	unblock->setEnabled( connectedCount > 0 );
 
-	const auto updatePreview = [this, urlPreview, appPreview, apply, connectedCount] {
-		const auto effectiveUrls = urls();
+	const auto updatePreview = [this, urlPreview, appPreview, ruleStatus, apply, connectedCount] {
+		QString error;
+		const auto effectiveUrls = urls( &error );
 		const auto effectiveApps = apps();
+		if( error.isEmpty() )
+		{
+			error = AccessBlockCatalog::limitError( effectiveUrls, effectiveApps );
+		}
 		urlPreview->setPlainText( effectiveUrls.join( QLatin1Char('\n') ) );
 		appPreview->setPlainText( effectiveApps.join( QLatin1Char('\n') ) );
-		apply->setEnabled( connectedCount > 0 && m_group->currentIndex() >= 0 &&
+		ruleStatus->setText( error.isEmpty() ? tr("%1 / %2 URL rules, %3 application rules. Existing browser policies on the target may reduce available capacity.")
+				.arg( effectiveUrls.size() ).arg( AccessBlockCatalog::MaximumUrls ).arg( effectiveApps.size() ) : error );
+		apply->setEnabled( error.isEmpty() && connectedCount > 0 && m_group->currentIndex() >= 0 &&
 						   ( effectiveUrls.isEmpty() == false || effectiveApps.isEmpty() == false ) );
 	};
 	connect( m_group, QOverload<int>::of( &QComboBox::currentIndexChanged ), this, updatePreview );
@@ -123,10 +135,13 @@ QString AccessBlockApplyDialog::groupName() const
 }
 
 
-QStringList AccessBlockApplyDialog::urls() const
+QStringList AccessBlockApplyDialog::urls( QString* error ) const
 {
 	const auto group = m_settings.groups.value( groupId() ).toObject();
-	return AccessBlockGroupSettings::uniqueRules( m_commonUrls + AccessBlockGroupSettings::rules( group.value( QStringLiteral("urls") ) ) );
+	QString localError;
+	return AccessBlockCatalog::instance().effectiveUrls(
+			m_commonUrls + AccessBlockGroupSettings::rules( group.value( QStringLiteral("urls") ) ),
+			m_settings.selectedServices( groupId() ), error ? error : &localError );
 }
 
 

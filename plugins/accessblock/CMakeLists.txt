@@ -11,6 +11,9 @@ build_veyon_plugin(accessblock
 	AccessBlockApplyDialog.cpp
 	AccessBlockApplyDialog.h
 	AccessBlockGroupSettings.h
+	AccessBlockCatalog.cpp
+	AccessBlockCatalog.h
+	AccessBlockCatalog.qrc
 	AccessBlockGroupsDialog.cpp
 	AccessBlockGroupsDialog.h
 	UrlBlocker.cpp
@@ -22,7 +25,27 @@ if(WIN32)
 	target_link_libraries(accessblock PRIVATE -ladvapi32 -lfwpuclnt -lktmw32 -lrpcrt4)
 endif()
 
+# Ship notices and the unmodified MPL-covered PSL source alongside binary distributions.
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/data/accessblock/
+	DESTINATION ${VEYON_INSTALL_DATA_DIR}/accessblock)
+
 if(WITH_TESTS)
+	add_executable(AccessBlockCatalogTest
+		AccessBlockCatalogTest.cpp
+		AccessBlockCatalog.cpp
+		AccessBlockCatalog.qrc
+		AccessBlockGroupsDialog.cpp
+		AccessBlockGroupsDialog.h)
+	set_default_target_properties(AccessBlockCatalogTest)
+	target_link_libraries(AccessBlockCatalogTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets)
+	add_test(NAME AccessBlockCatalogTest COMMAND AccessBlockCatalogTest)
+	set_tests_properties(AccessBlockCatalogTest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+	find_package(Python3 COMPONENTS Interpreter QUIET)
+	if(Python3_Interpreter_FOUND)
+		add_test(NAME AccessBlockCatalogGeneratorTest
+			COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/unit/test_accessblock_catalog.py)
+	endif()
+
 	add_executable(AccessBlockProtocolTest
 		AccessBlockProtocolTest.cpp
 		AccessBlockProtocol.cpp

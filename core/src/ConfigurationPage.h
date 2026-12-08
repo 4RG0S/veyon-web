@@ -41,5 +41,6 @@ public:
 
 Q_SIGNALS:
 	void widgetsChanged();
+	void applyRequired();
 
 };

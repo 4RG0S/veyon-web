@@ -54,6 +54,7 @@ private Q_SLOTS:
 	void aboutVeyon();
 
 private:
+	void updateConfigurationButtons();
 	void updateSizes();
 	void updateView();
 
@@ -66,5 +67,6 @@ private:
 
 	Ui::MainWindow *ui;
 	bool m_configChanged;
+	bool m_applyPending = false;
 
 } ;
