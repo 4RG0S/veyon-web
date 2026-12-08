@@ -179,6 +179,10 @@ void AuthKeysConfigurationPage::importKey()
 	AuthKeysManager authKeysManager;
 	const auto keyType = authKeysManager.detectKeyType( inputFile );
 	const auto success = authKeysManager.importKey( keyName, keyType, inputFile );
+	if( success )
+	{
+		Q_EMIT applyRequired();
+	}
 
 	showResultMessage( success, title, authKeysManager.resultMessage() );
 

@@ -63,6 +63,12 @@ master와 slave는 네트워크로 연결되며, master가 각 slave의 에이�
 이 Mode 기반 조작은 다른 Veyon mode와 배타적으로 동작하므로 장기 정책의 목표 계약이
 아니다. 차기 v2는 독립적인 `Apply/Clear/Status` 명령과 장치별 적용 결과를 사용한다.
 
+**Block groups**의 공통/그룹별 서비스 목록에서 Google, Naver, ChatGPT, Gemini, Claude
+등을 선택하면 동봉된 `domain-list-community` 데이터로 Chrome/Edge 차단 규칙을 생성한다.
+적용 창에서 수동 규칙과 합쳐진 목록·개수를 확인하며, 1,000개를 넘으면 적용할 수 없다.
+다른 브라우저·앱·IP 직접 접속까지 차단하는 기능은 아니다. 데이터 갱신과 라이선스는
+[서비스 카탈로그 안내](docs/ACCESSBLOCK_CATALOG.md)를 참고한다.
+
 
 ## Veyon 기반 기능
 

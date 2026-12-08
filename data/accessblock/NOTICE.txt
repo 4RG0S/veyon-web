@@ -1,0 +1,21 @@
+CHECK NODE AccessBlock service catalog
+
+catalog.json contains a selected, normalized and deduplicated derivative of
+v2fly/domain-list-community data, distributed under the MIT license.
+Copyright (c) 2018-2019 V2Ray
+See LICENSE.domain-list-community for the complete copyright and permission notice.
+https://github.com/v2fly/domain-list-community
+
+public_suffix_list.dat is the unmodified Public Suffix List, distributed in its
+original Source Code Form under the Mozilla Public License 2.0.
+Its original copyright/license notices are preserved in the file.
+See LICENSE.MPL-2.0 for the complete license.
+https://publicsuffix.org/list/
+
+sources.json records the exact upstream revisions, checksums and selection rules.
+The PSL is used to validate domain boundaries during catalog generation; it is
+not a service blocklist. Neither upstream project endorses this product or its
+blocking decisions. Domains Project (tb0hdan/domains) is not bundled or used.
+
+For portable/manual binary distribution, ship this directory with the plugin.
+The surrounding Veyon/CHECK NODE code remains subject to its own GPL license.

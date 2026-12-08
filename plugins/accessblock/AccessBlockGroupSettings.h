@@ -33,8 +33,23 @@ struct AccessBlockGroupSettings
 
 	void setCommonRules( const QStringList& urls, const QStringList& apps )
 	{
-		m_common = { { QStringLiteral("urls"), QJsonArray::fromStringList( urls ) },
-					 { QStringLiteral("apps"), QJsonArray::fromStringList( apps ) } };
+		m_common.insert( QStringLiteral("urls"), QJsonArray::fromStringList( urls ) );
+		m_common.insert( QStringLiteral("apps"), QJsonArray::fromStringList( apps ) );
+	}
+
+	QStringList commonServices() const
+	{
+		return rules( m_common.value( QStringLiteral("services") ) );
+	}
+
+	void setCommonServices( const QStringList& services )
+	{
+		m_common.insert( QStringLiteral("services"), QJsonArray::fromStringList( services ) );
+	}
+
+	QStringList selectedServices( const QString& groupId ) const
+	{
+		return uniqueRules( commonServices() + rules( groups.value( groupId ).toObject().value( QStringLiteral("services") ) ) );
 	}
 
 	static QStringList rules( const QJsonValue& value )

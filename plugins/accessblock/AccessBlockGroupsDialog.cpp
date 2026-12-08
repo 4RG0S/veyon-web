@@ -1,4 +1,5 @@
 #include "AccessBlockGroupsDialog.h"
+#include "AccessBlockCatalog.h"
 
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -23,13 +24,14 @@ AccessBlockGroupsDialog::AccessBlockGroupsDialog( const QJsonObject& settings, c
 	m_legacyUrls( legacyUrls ),
 	m_legacyApps( legacyApps ),
 	m_groups( new QListWidget( this ) ),
+	m_services( new QListWidget( this ) ),
 	m_urls( new QPlainTextEdit( this ) ),
 	m_apps( new QPlainTextEdit( this ) ),
 	m_rename( new QPushButton( tr("Rename"), this ) ),
 	m_remove( new QPushButton( tr("Remove"), this ) )
 {
 	setWindowTitle( tr("Block groups") );
-	resize( 690, 440 );
+	resize( 940, 680 );
 
 	auto* layout = new QVBoxLayout( this );
 	auto* columns = new QHBoxLayout;
@@ -46,6 +48,45 @@ AccessBlockGroupsDialog::AccessBlockGroupsDialog( const QJsonObject& settings, c
 
 	auto* rulesBox = new QGroupBox( tr("Rules"), this );
 	auto* rulesLayout = new QFormLayout( rulesBox );
+	m_services->setObjectName( QStringLiteral("blockServices") );
+	m_services->setSelectionMode( QAbstractItemView::NoSelection );
+	const auto& catalog = AccessBlockCatalog::instance();
+	QStringList knownIds;
+	for( const auto& value : catalog.services() )
+	{
+		const auto service = value.toObject();
+		const auto id = service.value( QStringLiteral("id") ).toString();
+		knownIds.append( id );
+		auto* item = new QListWidgetItem( tr("%1 / %2 (%3 rules)")
+				.arg( service.value( QStringLiteral("category") ).toString(), service.value( QStringLiteral("name") ).toString() )
+				.arg( service.value( QStringLiteral("domains") ).toArray().size() * 2 ), m_services );
+		item->setData( Qt::UserRole, id );
+		item->setCheckState( Qt::Unchecked );
+		item->setToolTip( tr("Source: %1\nOmitted entries: %2 (unsupported patterns, tracking or public suffixes).\nService lists may include other products from the same provider.")
+				.arg( service.value( QStringLiteral("source") ).toString() )
+				.arg( service.value( QStringLiteral("omitted") ).toArray().size() ) );
+	}
+	// Preserve unavailable IDs from a newer/different catalog so they cannot silently disappear on Save.
+	auto savedIds = m_settings.commonServices();
+	for( const auto& group : m_settings.groups )
+	{
+		savedIds.append( AccessBlockGroupSettings::rules( group.toObject().value( QStringLiteral("services") ) ) );
+	}
+	for( const auto& id : AccessBlockGroupSettings::uniqueRules( savedIds ) )
+	{
+		if( !knownIds.contains( id ) )
+		{
+			auto* item = new QListWidgetItem( tr("Unavailable service: %1").arg( id ), m_services );
+			item->setData( Qt::UserRole, id );
+			item->setCheckState( Qt::Unchecked );
+		}
+	}
+	rulesLayout->addRow( tr("Services (Chrome / Edge)"), m_services );
+	auto* catalogHelp = new QLabel( catalog.error().isEmpty() ?
+		tr("Service selections expand automatically into HTTP/HTTPS rules. Review the combined list before applying. Catalog: %1")
+			.arg( catalog.revision().left( 12 ) ) : catalog.error(), this );
+	catalogHelp->setWordWrap( true );
+	rulesLayout->addRow( catalogHelp );
 	m_urls->setPlaceholderText( tr("One domain or URL pattern per line") );
 	m_urls->setToolTip( tr("Plain domains and IP addresses use Windows network filtering. Browser URL patterns use Chrome and Edge policies.") );
 	m_apps->setPlaceholderText( tr("One executable name per line") );
@@ -98,6 +139,12 @@ void AccessBlockGroupsDialog::selectGroup( QListWidgetItem* current, QListWidget
 	const auto groupId = current ? current->data( Qt::UserRole ).toString() : QString();
 	const bool common = groupId.isEmpty();
 	const auto group = m_settings.groups.value( groupId ).toObject();
+	const auto services = common ? m_settings.commonServices() : AccessBlockGroupSettings::rules( group.value( QStringLiteral("services") ) );
+	for( int row = 0; row < m_services->count(); ++row )
+	{
+		auto* item = m_services->item( row );
+		item->setCheckState( services.contains( item->data( Qt::UserRole ).toString() ) ? Qt::Checked : Qt::Unchecked );
+	}
 	m_urls->setPlainText( ( common ? m_settings.commonUrls( m_legacyUrls ) : AccessBlockGroupSettings::rules( group.value( QStringLiteral("urls") ) ) ).join( QLatin1Char('\n') ) );
 	m_apps->setPlainText( ( common ? m_settings.commonApps( m_legacyApps ) : AccessBlockGroupSettings::rules( group.value( QStringLiteral("apps") ) ) ).join( QLatin1Char('\n') ) );
 	m_rename->setEnabled( common == false );
@@ -109,12 +156,22 @@ void AccessBlockGroupsDialog::storeRules( const QString& groupId )
 {
 	const auto urls = AccessBlockGroupSettings::uniqueRules( m_urls->toPlainText().split( QLatin1Char('\n') ) );
 	const auto apps = AccessBlockGroupSettings::uniqueRules( m_apps->toPlainText().split( QLatin1Char('\n') ), Qt::CaseInsensitive );
+	QStringList services;
+	for( int row = 0; row < m_services->count(); ++row )
+	{
+		const auto* item = m_services->item( row );
+		if( item->checkState() == Qt::Checked )
+		{
+			services.append( item->data( Qt::UserRole ).toString() );
+		}
+	}
 	if( groupId.isEmpty() )
 	{
 		if( urls != m_settings.commonUrls( m_legacyUrls ) || apps != m_settings.commonApps( m_legacyApps ) )
 		{
 			m_settings.setCommonRules( urls, apps );
 		}
+		m_settings.setCommonServices( services );
 		return;
 	}
 	if( m_settings.groups.contains( groupId ) == false )
@@ -124,6 +181,7 @@ void AccessBlockGroupsDialog::storeRules( const QString& groupId )
 	auto group = m_settings.groups.value( groupId ).toObject();
 	group.insert( QStringLiteral("urls"), QJsonArray::fromStringList( urls ) );
 	group.insert( QStringLiteral("apps"), QJsonArray::fromStringList( apps ) );
+	group.insert( QStringLiteral("services"), QJsonArray::fromStringList( services ) );
 	m_settings.groups.insert( groupId, group );
 }
 

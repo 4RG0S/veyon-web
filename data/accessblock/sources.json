@@ -1,0 +1,107 @@
+{
+  "dlc": {
+    "url": "https://github.com/v2fly/domain-list-community",
+    "commit": "3b638b55da25c985a89e9e00fe124030dea87eab",
+    "archive": "https://codeload.github.com/v2fly/domain-list-community/tar.gz/3b638b55da25c985a89e9e00fe124030dea87eab",
+    "sha256": "80d4c275e3cd94d33492e117113ce1d1d17b1adb801e7b6b40ed867e7f8d7b4c"
+  },
+  "psl": {
+    "url": "https://publicsuffix.org/list/public_suffix_list.dat",
+    "commit": "e371ced15b1b762f8665f8c7e966cf57f8eb9819",
+    "version": "2026-12-05_15-43-10_UTC",
+    "sha256": "d38736a108382f765527f122c546dbdae1a684a79ba6db7e0dfcc80c245a3da2"
+  },
+  "services": [
+    {
+      "id": "google-search",
+      "name": "Google (search domains)",
+      "category": "Search and portals",
+      "source": "google",
+      "registrant": "google"
+    },
+    {
+      "id": "naver",
+      "name": "Naver / LINE",
+      "category": "Search and portals",
+      "source": "naver"
+    },
+    {
+      "id": "bing",
+      "name": "Bing",
+      "category": "Search and portals",
+      "source": "bing"
+    },
+    {
+      "id": "duckduckgo",
+      "name": "DuckDuckGo",
+      "category": "Search and portals",
+      "source": "duckduckgo"
+    },
+    {
+      "id": "yahoo",
+      "name": "Yahoo",
+      "category": "Search and portals",
+      "source": "yahoo"
+    },
+    {
+      "id": "baidu",
+      "name": "Baidu",
+      "category": "Search and portals",
+      "source": "baidu"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini / Google AI / NotebookLM",
+      "category": "AI services",
+      "source": "google-deepmind"
+    },
+    {
+      "id": "openai",
+      "name": "ChatGPT / OpenAI / Sora",
+      "category": "AI services",
+      "source": "openai"
+    },
+    {
+      "id": "claude",
+      "name": "Claude / Anthropic",
+      "category": "AI services",
+      "source": "anthropic"
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "category": "AI services",
+      "source": "perplexity"
+    },
+    {
+      "id": "grok",
+      "name": "Grok / xAI",
+      "category": "AI services",
+      "source": "xai"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "category": "AI services",
+      "source": "deepseek"
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "category": "AI services",
+      "source": "github-copilot"
+    },
+    {
+      "id": "ai-international",
+      "name": "AI services (international, includes Copilot)",
+      "category": "AI services",
+      "source": "category-ai-!cn"
+    },
+    {
+      "id": "ai-cn",
+      "name": "AI services (China, includes Qwen)",
+      "category": "AI services",
+      "source": "category-ai-cn"
+    }
+  ]
+}

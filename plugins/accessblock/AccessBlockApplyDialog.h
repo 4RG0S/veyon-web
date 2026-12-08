@@ -18,7 +18,7 @@ public:
 
 	QString groupId() const;
 	QString groupName() const;
-	QStringList urls() const;
+	QStringList urls( QString* error = nullptr ) const;
 	QStringList apps() const;
 
 private:
