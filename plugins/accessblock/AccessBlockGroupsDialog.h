@@ -1,13 +1,17 @@
 #pragma once
 
 #include <QDialog>
+#include <QList>
 
 #include "AccessBlockGroupSettings.h"
 
+class QLabel;
 class QListWidget;
 class QListWidgetItem;
 class QPlainTextEdit;
 class QPushButton;
+class QTreeWidget;
+class QTreeWidgetItem;
 
 class AccessBlockGroupsDialog : public QDialog
 {
@@ -21,6 +25,9 @@ public:
 private:
 	void selectGroup( QListWidgetItem* current, QListWidgetItem* previous );
 	void storeRules( const QString& groupId );
+	void handleServiceItemChanged( QTreeWidgetItem* item, int column );
+	void updateServiceTreeSummary();
+	QStringList checkedServiceIds() const;
 	void addGroup();
 	void renameGroup();
 	void removeGroup();
@@ -31,7 +38,10 @@ private:
 	const QStringList m_legacyUrls;
 	const QStringList m_legacyApps;
 	QListWidget* const m_groups;
-	QListWidget* const m_services;
+	QTreeWidget* const m_services;
+	QList<QTreeWidgetItem*> m_serviceCategoryItems;
+	QList<QTreeWidgetItem*> m_serviceItems;
+	QLabel* m_catalogHelp = nullptr;
 	QPlainTextEdit* const m_urls;
 	QPlainTextEdit* const m_apps;
 	QPushButton* const m_rename;

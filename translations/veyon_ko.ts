@@ -104,11 +104,19 @@
     <name>AccessBlockGroupsDialog</name>
     <message>
         <source>AI services</source>
-        <translation>AI 서비스</translation>
+        <translation>AI 서비스 / LLM</translation>
     </message>
     <message>
         <source>Search and portals</source>
         <translation>검색 및 포털</translation>
+    </message>
+    <message>
+        <source>Unavailable services</source>
+        <translation>사용할 수 없는 서비스</translation>
+    </message>
+    <message>
+        <source>%1 (%2 rules)</source>
+        <translation>%1 (규칙 %2개)</translation>
     </message>
     <message>
         <source>%1 / %2 (%3 rules)</source>
