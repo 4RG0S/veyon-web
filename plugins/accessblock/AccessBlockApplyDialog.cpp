@@ -1,66 +1,241 @@
 #include "AccessBlockApplyDialog.h"
 #include "AccessBlockCatalog.h"
 
-#include <QComboBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
-#include <QListWidget>
 #include <QLabel>
+#include <QListWidget>
 #include <QMap>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSet>
+#include <QSignalBlocker>
+#include <QTreeWidget>
 #include <QVBoxLayout>
+
+namespace
+{
+QString computerBlockStatusText( const ComputerControlInterface::Pointer& computer )
+{
+	if( !computer || computer->state() != ComputerControlInterface::State::Connected )
+	{
+		return {};
+	}
+	if( computer->showAccessBlockStatus() )
+	{
+		const auto& status = computer->accessBlockStatus();
+		if( !status.active && status.browserEnforcementUnconfirmed != true )
+		{
+			return AccessBlockApplyDialog::tr("Not blocked");
+		}
+		const auto group = computer->accessBlockStatusGroup();
+		return group.isEmpty() ? AccessBlockApplyDialog::tr("Blocked") : group;
+	}
+	const auto& request = computer->accessBlockRequest();
+	if( request.time.isValid() && request.group.isEmpty() == false )
+	{
+		using Delivery = ComputerControlInterface::AccessBlockRequest::Delivery;
+		if( request.delivery == Delivery::Failed || request.delivery == Delivery::Rejected )
+		{
+			return AccessBlockApplyDialog::tr("%1 (failed)").arg( request.group );
+		}
+		return request.group;
+	}
+	return AccessBlockApplyDialog::tr("Not blocked");
+}
+
+QList<AccessBlockApplyDialog::Target> buildTargets( const ComputerControlInterfaceList& computers,
+													const ComputerControlInterfaceList& preselectedComputers )
+{
+	QSet<const ComputerControlInterface*> preselectedSet;
+	for( const auto& computer : preselectedComputers )
+	{
+		if( computer )
+		{
+			preselectedSet.insert( computer.data() );
+		}
+	}
+
+	QList<AccessBlockApplyDialog::Target> result;
+	result.reserve( computers.size() );
+	for( const auto& computer : computers )
+	{
+		const auto& details = computer->computer();
+		result.append( {
+			details.networkObjectUid().toString( QUuid::WithoutBraces ),
+			details.location().trimmed(),
+			computer->computerName(),
+			computer->state() == ComputerControlInterface::State::Connected,
+			preselectedSet.contains( computer.data() ),
+			computerBlockStatusText( computer )
+		} );
+	}
+	return result;
+}
+}
 
 
 AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& settings, const QStringList& commonUrls,
 											   const QStringList& commonApps, const ComputerControlInterfaceList& computers,
+											   QWidget* parent, const ComputerControlInterfaceList& preselectedComputers ) :
+	AccessBlockApplyDialog( settings, commonUrls, commonApps, buildTargets( computers, preselectedComputers ), parent )
+{
+	m_computers = computers;
+	for( int row = 0; row < m_computers.size(); ++row )
+	{
+		const auto& computer = m_computers.at( row );
+		const auto syncTarget = [this, row] {
+			const auto& current = m_computers.at( row );
+			setTargetState( row, current->computerName(),
+							current->state() == ComputerControlInterface::State::Connected,
+							computerBlockStatusText( current ) );
+		};
+		connect( computer.data(), &ComputerControlInterface::stateChanged, this, syncTarget );
+		connect( computer.data(), &ComputerControlInterface::accessBlockRequestChanged, this, syncTarget );
+	}
+}
+
+
+AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& settings, const QStringList& commonUrls,
+											   const QStringList& commonApps, const QList<Target>& targets,
 											   QWidget* parent ) :
 	QDialog( parent ),
 	m_settings( settings ),
 	m_commonUrls( commonUrls ),
 	m_commonApps( commonApps ),
-	m_group( new QComboBox( this ) )
+	m_targetEntries( targets ),
+	m_targets( new QTreeWidget( this ) ),
+	m_groups( new QListWidget( this ) )
 {
 	setWindowTitle( tr("Block access") );
-	resize( 640, 490 );
+	resize( 660, 640 );
 	auto* layout = new QVBoxLayout( this );
 	auto* form = new QFormLayout;
 	layout->addLayout( form, 1 );
-	auto* targets = new QListWidget( this );
-	targets->setSelectionMode( QAbstractItemView::NoSelection );
-	targets->setMaximumHeight( 104 );
-	form->addRow( tr("Selected computers"), targets );
 
-	QSet<QString> rememberedGroups;
-	bool hasNewTarget = false;
-	for( const auto& computer : computers )
+	auto* targetsContainer = new QWidget( this );
+	auto* targetsLayout = new QVBoxLayout( targetsContainer );
+	targetsLayout->setContentsMargins( 0, 0, 0, 0 );
+	targetsLayout->setSpacing( 4 );
+
+	auto* targetsToolbar = new QHBoxLayout;
+	targetsToolbar->setContentsMargins( 0, 0, 0, 0 );
+	m_targetSummary = new QLabel( this );
+	m_targetSummary->setObjectName( QStringLiteral("blockTargetSummary") );
+	m_selectAllTargets = new QPushButton( tr("Select all"), this );
+	m_selectAllTargets->setObjectName( QStringLiteral("selectAllTargets") );
+	m_selectAllTargets->setAutoDefault( false );
+	m_clearTargets = new QPushButton( tr("Clear selection"), this );
+	m_clearTargets->setObjectName( QStringLiteral("clearTargets") );
+	m_clearTargets->setAutoDefault( false );
+	targetsToolbar->addWidget( m_targetSummary );
+	targetsToolbar->addStretch();
+	targetsToolbar->addWidget( m_selectAllTargets );
+	targetsToolbar->addWidget( m_clearTargets );
+	targetsLayout->addLayout( targetsToolbar );
+
+	m_targets->setObjectName( QStringLiteral("blockTargets") );
+	m_targets->setHeaderHidden( true );
+	m_targets->setSelectionMode( QAbstractItemView::NoSelection );
+	m_targets->setRootIsDecorated( true );
+	m_targets->setUniformRowHeights( true );
+	m_targets->setMinimumHeight( 104 );
+	m_targets->setMaximumHeight( 160 );
+	targetsLayout->addWidget( m_targets );
+	form->addRow( tr("Target computers"), targetsContainer );
+
+	bool hasPreselection = false;
+	for( const auto& entry : m_targetEntries )
 	{
-		const auto& details = computer->computer();
-		const auto name = computer->computerName();
-		const auto text = details.location().isEmpty() ? name : QStringLiteral("%1 / %2").arg( details.location(), name );
-		if( computer->state() == ComputerControlInterface::State::Connected )
+		if( entry.preselected )
 		{
-			targets->addItem( text );
-			const auto computerId = details.networkObjectUid().toString( QUuid::WithoutBraces );
-			const auto assignment = m_settings.assignments.value( computerId );
-			if( assignment.isString() )
+			hasPreselection = true;
+			break;
+		}
+	}
+
+	QSet<QStringList> rememberedAssignments;
+	bool hasNewTarget = false;
+	QMap<QString, QTreeWidgetItem*> locationNodes;
+	m_targetItems.reserve( m_targetEntries.size() );
+	for( int row = 0; row < m_targetEntries.size(); ++row )
+	{
+		const auto& entry = m_targetEntries.at( row );
+		const auto locationName = entry.location.isEmpty() ? tr("Ungrouped") : entry.location;
+		auto* locationItem = locationNodes.value( locationName, nullptr );
+		if( locationItem == nullptr )
+		{
+			locationItem = new QTreeWidgetItem( m_targets );
+			locationItem->setData( 0, Qt::UserRole, -1 );
+			locationItem->setData( 0, Qt::UserRole + 1, locationName );
+			locationItem->setFlags( Qt::ItemIsEnabled | Qt::ItemIsUserCheckable );
+			locationItem->setCheckState( 0, Qt::Unchecked );
+			locationNodes.insert( locationName, locationItem );
+			m_locationItems.append( locationItem );
+		}
+
+		auto* item = new QTreeWidgetItem( locationItem );
+		item->setData( 0, Qt::UserRole, row );
+		item->setText( 0, entry.online ? entry.name : tr("%1 (offline)").arg( entry.name ) );
+		item->setFlags( entry.online ? ( Qt::ItemIsEnabled | Qt::ItemIsUserCheckable ) : Qt::ItemIsUserCheckable );
+		const bool checked = entry.online && ( hasPreselection == false || entry.preselected );
+		item->setCheckState( 0, checked ? Qt::Checked : Qt::Unchecked );
+		m_targetItems.append( item );
+
+		if( checked )
+		{
+			const auto assignment = m_settings.assignments.value( entry.id );
+			if( AccessBlockGroupSettings::hasAssignment( assignment ) )
 			{
-				rememberedGroups.insert( assignment.toString() );
+				rememberedAssignments.insert( AccessBlockGroupSettings::assignedGroupIds( assignment ) );
 			}
 			else
 			{
 				hasNewTarget = true;
 			}
 		}
-		else
-		{
-			targets->addItem( tr("%1 (offline)").arg( text ) );
-		}
+	}
+	m_targets->expandAll();
+
+	auto* groupsContainer = new QWidget( this );
+	auto* groupsLayout = new QVBoxLayout( groupsContainer );
+	groupsLayout->setContentsMargins( 0, 0, 0, 0 );
+	groupsLayout->setSpacing( 4 );
+
+	auto* groupsToolbar = new QHBoxLayout;
+	groupsToolbar->setContentsMargins( 0, 0, 0, 0 );
+	m_groupSummary = new QLabel( this );
+	m_groupSummary->setObjectName( QStringLiteral("blockGroupSummary") );
+	m_selectAllGroups = new QPushButton( tr("Select all"), this );
+	m_selectAllGroups->setObjectName( QStringLiteral("selectAllGroups") );
+	m_selectAllGroups->setAutoDefault( false );
+	m_clearGroups = new QPushButton( tr("Clear selection"), this );
+	m_clearGroups->setObjectName( QStringLiteral("clearGroups") );
+	m_clearGroups->setAutoDefault( false );
+	groupsToolbar->addWidget( m_groupSummary );
+	groupsToolbar->addStretch();
+	groupsToolbar->addWidget( m_selectAllGroups );
+	groupsToolbar->addWidget( m_clearGroups );
+	groupsLayout->addLayout( groupsToolbar );
+
+	m_groups->setObjectName( QStringLiteral("blockGroups") );
+	m_groups->setSelectionMode( QAbstractItemView::NoSelection );
+	m_groups->setMinimumHeight( 76 );
+	m_groups->setMaximumHeight( 124 );
+	groupsLayout->addWidget( m_groups );
+	form->addRow( tr("Block groups"), groupsContainer );
+
+	auto* commonItem = new QListWidgetItem( tr("Common rules (always included)"), m_groups );
+	commonItem->setData( Qt::UserRole, QStringLiteral("") );
+	commonItem->setFlags( Qt::ItemIsUserCheckable );
+	commonItem->setCheckState( Qt::Checked );
+
+	QStringList initialGroupIds;
+	if( hasNewTarget == false && rememberedAssignments.size() == 1 )
+	{
+		initialGroupIds = *rememberedAssignments.constBegin();
 	}
 
-	m_group->setPlaceholderText( tr("Choose a group") );
-	m_group->addItem( tr("Common rules only"), QStringLiteral("") );
 	QMap<QString, QString> groupsByName;
 	for( auto group = m_settings.groups.constBegin(); group != m_settings.groups.constEnd(); ++group )
 	{
@@ -68,98 +243,298 @@ AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& 
 	}
 	for( auto group = groupsByName.constBegin(); group != groupsByName.constEnd(); ++group )
 	{
-		m_group->addItem( group.key(), group.value() );
+		auto* item = new QListWidgetItem( group.key(), m_groups );
+		item->setData( Qt::UserRole, group.value() );
+		item->setFlags( Qt::ItemIsEnabled | Qt::ItemIsUserCheckable );
+		item->setCheckState( initialGroupIds.contains( group.value() ) ? Qt::Checked : Qt::Unchecked );
 	}
-	auto initialGroup = m_group->count() == 1 ? 0 : -1;
-	if( m_group->count() > 1 && hasNewTarget == false && rememberedGroups.size() == 1 )
-	{
-		initialGroup = m_group->findData( *rememberedGroups.constBegin() );
-	}
-	m_group->setCurrentIndex( initialGroup );
-	form->addRow( tr("Block group"), m_group );
 
-	auto* urlPreview = new QPlainTextEdit( this );
-	auto* appPreview = new QPlainTextEdit( this );
-	urlPreview->setReadOnly( true );
-	appPreview->setReadOnly( true );
-	form->addRow( tr("Domains and URL patterns"), urlPreview );
-	form->addRow( tr("Applications"), appPreview );
-	auto* ruleStatus = new QLabel( this );
-	ruleStatus->setWordWrap( true );
-	form->addRow( ruleStatus );
+	m_urlPreview = new QPlainTextEdit( this );
+	m_appPreview = new QPlainTextEdit( this );
+	m_urlPreview->setReadOnly( true );
+	m_appPreview->setReadOnly( true );
+	form->addRow( tr("Domains and URL patterns"), m_urlPreview );
+	form->addRow( tr("Applications"), m_appPreview );
+	m_ruleStatus = new QLabel( this );
+	m_ruleStatus->setWordWrap( true );
+	form->addRow( m_ruleStatus );
 
 	auto* buttons = new QHBoxLayout;
-	auto* apply = new QPushButton( tr("Block"), this );
-	auto* unblock = new QPushButton( tr("Unblock access"), this );
+	m_apply = new QPushButton( tr("Block"), this );
+	m_apply->setObjectName( QStringLiteral("applyBlockButton") );
+	m_unblock = new QPushButton( tr("Unblock access"), this );
+	m_unblock->setObjectName( QStringLiteral("unblockAccessButton") );
 	buttons->addStretch();
-	buttons->addWidget( unblock );
-	buttons->addWidget( apply );
+	buttons->addWidget( m_unblock );
+	buttons->addWidget( m_apply );
 	layout->addLayout( buttons );
-	apply->setDefault( true );
-	unblock->setAutoDefault( false );
-	connect( apply, &QPushButton::clicked, this, &QDialog::accept );
-	connect( unblock, &QPushButton::clicked, this, [this] { done( Unblock ); } );
-	const auto updatePreview = [this, urlPreview, appPreview, ruleStatus, apply, unblock, targets, computers] {
-		int connectedCount = 0;
-		for( int row = 0; row < computers.size(); ++row )
-		{
-			const auto& computer = computers.at( row );
-			const auto& details = computer->computer();
-			const auto name = computer->computerName();
-			const auto text = details.location().isEmpty() ? name : QStringLiteral("%1 / %2").arg( details.location(), name );
-			const bool connected = computer->state() == ComputerControlInterface::State::Connected;
-			targets->item( row )->setText( connected ? text : tr("%1 (offline)").arg( text ) );
-			connectedCount += connected;
-		}
-		unblock->setEnabled( connectedCount > 0 );
-		QString error;
-		const auto effectiveUrls = urls( &error );
-		const auto effectiveApps = apps();
-		if( error.isEmpty() )
-		{
-			error = AccessBlockCatalog::limitError( effectiveUrls, effectiveApps );
-		}
-		urlPreview->setPlainText( effectiveUrls.join( QLatin1Char('\n') ) );
-		appPreview->setPlainText( effectiveApps.join( QLatin1Char('\n') ) );
-		ruleStatus->setText( error.isEmpty() ? tr("%1 / %2 URL rules, %3 application rules. Existing browser policies on the target may reduce available capacity.")
-				.arg( effectiveUrls.size() ).arg( AccessBlockCatalog::MaximumUrls ).arg( effectiveApps.size() ) : error );
-		apply->setEnabled( error.isEmpty() && connectedCount > 0 && m_group->currentIndex() >= 0 &&
-						   ( effectiveUrls.isEmpty() == false || effectiveApps.isEmpty() == false ) );
-	};
-	connect( m_group, QOverload<int>::of( &QComboBox::currentIndexChanged ), this, updatePreview );
-	for( const auto& computer : computers )
+	m_apply->setDefault( true );
+	m_unblock->setAutoDefault( false );
+	connect( m_apply, &QPushButton::clicked, this, &QDialog::accept );
+	connect( m_unblock, &QPushButton::clicked, this, [this] { done( Unblock ); } );
+
+	connect( m_selectAllTargets, &QPushButton::clicked, this, [this] { setAllTargetsChecked( true ); } );
+	connect( m_clearTargets, &QPushButton::clicked, this, [this] { setAllTargetsChecked( false ); } );
+	connect( m_selectAllGroups, &QPushButton::clicked, this, [this] { setAllGroupsChecked( true ); } );
+	connect( m_clearGroups, &QPushButton::clicked, this, [this] { setAllGroupsChecked( false ); } );
+	connect( m_targets, &QTreeWidget::itemChanged, this, &AccessBlockApplyDialog::handleTargetItemChanged );
+	connect( m_groups, &QListWidget::itemChanged, this, &AccessBlockApplyDialog::updatePreview );
+	updatePreview();
+}
+
+
+void AccessBlockApplyDialog::handleTargetItemChanged( QTreeWidgetItem* item, int column )
+{
+	if( item == nullptr || column != 0 )
 	{
-		connect( computer.data(), &ComputerControlInterface::stateChanged, this, updatePreview );
+		return;
+	}
+	if( item->data( 0, Qt::UserRole ).toInt() < 0 )
+	{
+		const bool checkOnlineChildren = item->checkState( 0 ) == Qt::Checked;
+		const QSignalBlocker blocker( m_targets );
+		for( int childIndex = 0; childIndex < item->childCount(); ++childIndex )
+		{
+			auto* child = item->child( childIndex );
+			const int row = child->data( 0, Qt::UserRole ).toInt();
+			const bool online = row >= 0 && row < m_targetEntries.size() && m_targetEntries.at( row ).online;
+			child->setCheckState( 0, ( checkOnlineChildren && online ) ? Qt::Checked : Qt::Unchecked );
+		}
 	}
 	updatePreview();
 }
 
 
-QString AccessBlockApplyDialog::groupId() const
+void AccessBlockApplyDialog::setTargetState( int row, const QString& name, bool online, const QString& statusText )
 {
-	return m_group->currentData().toString();
+	if( row < 0 || row >= m_targetEntries.size() )
+	{
+		return;
+	}
+	m_targetEntries[row].name = name;
+	m_targetEntries[row].online = online;
+	m_targetEntries[row].statusText = statusText;
+	updatePreview();
+}
+
+
+void AccessBlockApplyDialog::setAllTargetsChecked( bool checked )
+{
+	{
+		const QSignalBlocker blocker( m_targets );
+		for( int row = 0; row < m_targetEntries.size() && row < m_targetItems.size(); ++row )
+		{
+			const bool online = m_targetEntries.at( row ).online;
+			m_targetItems.at( row )->setCheckState( 0, ( checked && online ) ? Qt::Checked : Qt::Unchecked );
+		}
+	}
+	updatePreview();
+}
+
+
+void AccessBlockApplyDialog::setAllGroupsChecked( bool checked )
+{
+	{
+		const QSignalBlocker blocker( m_groups );
+		for( int row = 1; row < m_groups->count(); ++row )
+		{
+			m_groups->item( row )->setCheckState( checked ? Qt::Checked : Qt::Unchecked );
+		}
+	}
+	updatePreview();
+}
+
+
+void AccessBlockApplyDialog::updatePreview()
+{
+	int onlineCount = 0;
+	int checkedOnlineCount = 0;
+	{
+		const QSignalBlocker blocker( m_targets );
+		for( int row = 0; row < m_targetEntries.size() && row < m_targetItems.size(); ++row )
+		{
+			const auto& entry = m_targetEntries.at( row );
+			auto* item = m_targetItems.at( row );
+			const auto onlineLabel = entry.statusText.isEmpty()
+					? entry.name
+					: QStringLiteral("%1 — %2").arg( entry.name, entry.statusText );
+			item->setText( 0, entry.online ? onlineLabel : tr("%1 (offline)").arg( entry.name ) );
+			item->setFlags( entry.online ? ( Qt::ItemIsEnabled | Qt::ItemIsUserCheckable ) : Qt::ItemIsUserCheckable );
+			if( entry.online )
+			{
+				++onlineCount;
+				if( item->checkState( 0 ) == Qt::Checked )
+				{
+					++checkedOnlineCount;
+				}
+			}
+			else if( item->checkState( 0 ) == Qt::Checked )
+			{
+				item->setCheckState( 0, Qt::Unchecked );
+			}
+		}
+
+		for( auto* locationItem : std::as_const( m_locationItems ) )
+		{
+			int groupOnline = 0;
+			int groupChecked = 0;
+			for( int childIndex = 0; childIndex < locationItem->childCount(); ++childIndex )
+			{
+				const auto* child = locationItem->child( childIndex );
+				const int row = child->data( 0, Qt::UserRole ).toInt();
+				if( row >= 0 && row < m_targetEntries.size() && m_targetEntries.at( row ).online )
+				{
+					++groupOnline;
+					if( child->checkState( 0 ) == Qt::Checked )
+					{
+						++groupChecked;
+					}
+				}
+			}
+			const auto locationName = locationItem->data( 0, Qt::UserRole + 1 ).toString();
+			if( groupOnline == 0 )
+			{
+				locationItem->setText( 0, tr("%1 (offline)").arg( locationName ) );
+				locationItem->setFlags( Qt::ItemIsUserCheckable );
+				locationItem->setCheckState( 0, Qt::Unchecked );
+			}
+			else
+			{
+				locationItem->setText( 0, QStringLiteral("%1 (%2/%3)").arg( locationName ).arg( groupChecked ).arg( groupOnline ) );
+				locationItem->setFlags( Qt::ItemIsEnabled | Qt::ItemIsUserCheckable );
+				locationItem->setCheckState( 0, groupChecked == 0 ? Qt::Unchecked
+											 : ( groupChecked == groupOnline ? Qt::Checked : Qt::PartiallyChecked ) );
+			}
+		}
+	}
+
+	const int customGroupCount = qMax( 0, m_groups->count() - 1 );
+	const int checkedGroupCount = groupIds().size();
+	m_groupSummary->setText( checkedGroupCount > 0
+			? tr("Common rules + %1 of %2 groups selected").arg( checkedGroupCount ).arg( customGroupCount )
+			: tr("Common rules only") );
+	m_selectAllGroups->setEnabled( customGroupCount > 0 && checkedGroupCount < customGroupCount );
+	m_clearGroups->setEnabled( checkedGroupCount > 0 );
+
+	m_targetSummary->setText( tr("%1 of %2 online computers selected").arg( checkedOnlineCount ).arg( onlineCount ) );
+	m_selectAllTargets->setEnabled( onlineCount > 0 && checkedOnlineCount < onlineCount );
+	m_clearTargets->setEnabled( checkedOnlineCount > 0 );
+	m_apply->setText( checkedOnlineCount > 0 ? tr("Block (%1)").arg( checkedOnlineCount ) : tr("Block") );
+	m_unblock->setText( checkedOnlineCount > 0 ? tr("Unblock access (%1)").arg( checkedOnlineCount ) : tr("Unblock access") );
+	m_unblock->setEnabled( checkedOnlineCount > 0 );
+
+	QString error;
+	const auto effectiveUrls = urls( &error );
+	const auto effectiveApps = apps();
+	if( error.isEmpty() )
+	{
+		error = AccessBlockCatalog::limitError( effectiveUrls, effectiveApps );
+	}
+	m_urlPreview->setPlainText( effectiveUrls.join( QLatin1Char('\n') ) );
+	m_appPreview->setPlainText( effectiveApps.join( QLatin1Char('\n') ) );
+	m_ruleStatus->setText( error );
+	m_ruleStatus->setVisible( error.isEmpty() == false );
+	m_apply->setEnabled( error.isEmpty() && checkedOnlineCount > 0 &&
+						 ( effectiveUrls.isEmpty() == false || effectiveApps.isEmpty() == false ) );
+}
+
+
+QStringList AccessBlockApplyDialog::groupIds() const
+{
+	QStringList selected;
+	for( int row = 1; row < m_groups->count(); ++row )
+	{
+		const auto* item = m_groups->item( row );
+		if( item->checkState() == Qt::Checked )
+		{
+			const auto id = item->data( Qt::UserRole ).toString();
+			if( id.isEmpty() == false )
+			{
+				selected.append( id );
+			}
+		}
+	}
+	return selected;
 }
 
 
 QString AccessBlockApplyDialog::groupName() const
 {
-	return m_group->currentText();
+	QStringList names;
+	for( int row = 1; row < m_groups->count(); ++row )
+	{
+		const auto* item = m_groups->item( row );
+		if( item->checkState() == Qt::Checked )
+		{
+			names.append( item->text() );
+		}
+	}
+	if( names.isEmpty() )
+	{
+		return tr("Common rules only");
+	}
+	if( names.size() == 1 )
+	{
+		return names.first();
+	}
+	return tr("%1 +%2").arg( names.first() ).arg( names.size() - 1 );
 }
 
 
 QStringList AccessBlockApplyDialog::urls( QString* error ) const
 {
-	const auto group = m_settings.groups.value( groupId() ).toObject();
+	const auto selectedGroups = groupIds();
+	QStringList manualUrls = m_commonUrls;
+	for( const auto& id : selectedGroups )
+	{
+		const auto group = m_settings.groups.value( id ).toObject();
+		manualUrls.append( AccessBlockGroupSettings::rules( group.value( QStringLiteral("urls") ) ) );
+	}
 	QString localError;
 	return AccessBlockCatalog::instance().effectiveUrls(
-			m_commonUrls + AccessBlockGroupSettings::rules( group.value( QStringLiteral("urls") ) ),
-			m_settings.selectedServices( groupId() ), error ? error : &localError );
+			manualUrls, m_settings.selectedServices( selectedGroups ), error ? error : &localError );
 }
 
 
 QStringList AccessBlockApplyDialog::apps() const
 {
-	const auto group = m_settings.groups.value( groupId() ).toObject();
-	return AccessBlockGroupSettings::uniqueRules( m_commonApps + AccessBlockGroupSettings::rules( group.value( QStringLiteral("apps") ) ),
-												  Qt::CaseInsensitive );
+	QStringList combinedApps = m_commonApps;
+	for( const auto& id : groupIds() )
+	{
+		const auto group = m_settings.groups.value( id ).toObject();
+		combinedApps.append( AccessBlockGroupSettings::rules( group.value( QStringLiteral("apps") ) ) );
+	}
+	return AccessBlockGroupSettings::uniqueRules( combinedApps, Qt::CaseInsensitive );
+}
+
+
+QList<int> AccessBlockApplyDialog::checkedTargetRows() const
+{
+	QList<int> rows;
+	for( int row = 0; row < m_targetEntries.size() && row < m_targetItems.size(); ++row )
+	{
+		if( m_targetEntries.at( row ).online && m_targetItems.at( row )->checkState( 0 ) == Qt::Checked )
+		{
+			rows.append( row );
+		}
+	}
+	return rows;
+}
+
+
+ComputerControlInterfaceList AccessBlockApplyDialog::targetComputers() const
+{
+	ComputerControlInterfaceList selected;
+	for( const auto row : checkedTargetRows() )
+	{
+		if( row >= 0 && row < m_computers.size() )
+		{
+			const auto& computer = m_computers.at( row );
+			if( computer && computer->state() == ComputerControlInterface::State::Connected )
+			{
+				selected.append( computer );
+			}
+		}
+	}
+	return selected;
 }

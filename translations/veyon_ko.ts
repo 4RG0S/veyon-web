@@ -10,8 +10,32 @@
         <translation>차단</translation>
     </message>
     <message>
+        <source>Block (%1)</source>
+        <translation>차단 (%1대)</translation>
+    </message>
+    <message>
         <source>Block access</source>
         <translation>접근 차단</translation>
+    </message>
+    <message>
+        <source>Target computers</source>
+        <translation>대상 PC</translation>
+    </message>
+    <message>
+        <source>Ungrouped</source>
+        <translation>미분류</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>전체 선택</translation>
+    </message>
+    <message>
+        <source>Clear selection</source>
+        <translation>전체 해제</translation>
+    </message>
+    <message>
+        <source>%1 of %2 online computers selected</source>
+        <translation>온라인 %2대 중 %1대 선택</translation>
     </message>
     <message>
         <source>Selected computers</source>
@@ -22,6 +46,22 @@
         <translation>%1 (오프라인)</translation>
     </message>
     <message>
+        <source>Not blocked</source>
+        <translation>미적용</translation>
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation>차단됨</translation>
+    </message>
+    <message>
+        <source>%1 (failed)</source>
+        <translation>%1 (실패)</translation>
+    </message>
+    <message>
+        <source>%1 +%2</source>
+        <translation>%1 외 %2건</translation>
+    </message>
+    <message>
         <source>Choose a group</source>
         <translation>그룹 선택</translation>
     </message>
@@ -30,7 +70,19 @@
         <translation>공통 차단 목록만</translation>
     </message>
     <message>
+        <source>Common rules (always included)</source>
+        <translation>공통 차단 목록 (항상 포함)</translation>
+    </message>
+    <message>
+        <source>Common rules + %1 of %2 groups selected</source>
+        <translation>공통 차단 목록 + 그룹 %2개 중 %1개 선택</translation>
+    </message>
+    <message>
         <source>Block group</source>
+        <translation>차단 그룹</translation>
+    </message>
+    <message>
+        <source>Block groups</source>
         <translation>차단 그룹</translation>
     </message>
     <message>
@@ -44,6 +96,10 @@
     <message>
         <source>Unblock access</source>
         <translation>차단 해제</translation>
+    </message>
+    <message>
+        <source>Unblock access (%1)</source>
+        <translation>차단 해제 (%1대)</translation>
     </message>
 </context>
 <context>
@@ -82,6 +138,10 @@
     <message>
         <source>Choose a block group for the selected computers.</source>
         <translation>선택한 PC에 적용할 차단 그룹을 선택합니다.</translation>
+    </message>
+    <message>
+        <source>No computers are currently displayed. Select a location or computers on the left panel first.</source>
+        <translation>표시된 PC가 없습니다. 왼쪽 패널에서 위치나 PC를 먼저 선택하십시오.</translation>
     </message>
     <message>
         <source>Select one or more computers first.</source>

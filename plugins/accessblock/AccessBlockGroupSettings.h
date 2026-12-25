@@ -49,7 +49,55 @@ struct AccessBlockGroupSettings
 
 	QStringList selectedServices( const QString& groupId ) const
 	{
-		return uniqueRules( commonServices() + rules( groups.value( groupId ).toObject().value( QStringLiteral("services") ) ) );
+		return groupId.isEmpty() ? commonServices() : selectedServices( QStringList{groupId} );
+	}
+
+	QStringList selectedServices( const QStringList& groupIds ) const
+	{
+		auto services = commonServices();
+		for( const auto& groupId : groupIds )
+		{
+			services.append( rules( groups.value( groupId ).toObject().value( QStringLiteral("services") ) ) );
+		}
+		return uniqueRules( services );
+	}
+
+	static bool hasAssignment( const QJsonValue& value )
+	{
+		return value.isString() || value.isArray();
+	}
+
+	static QStringList assignedGroupIds( const QJsonValue& value )
+	{
+		QStringList ids;
+		if( value.isString() )
+		{
+			const auto single = value.toString().trimmed();
+			if( single.isEmpty() == false )
+			{
+				ids.append( single );
+			}
+		}
+		else if( value.isArray() )
+		{
+			ids = uniqueRules( rules( value ) );
+		}
+		ids.sort();
+		return ids;
+	}
+
+	static QJsonValue assignmentValue( const QStringList& groupIds )
+	{
+		const auto unique = uniqueRules( groupIds );
+		if( unique.isEmpty() )
+		{
+			return QStringLiteral("");
+		}
+		if( unique.size() == 1 )
+		{
+			return unique.first();
+		}
+		return QJsonArray::fromStringList( unique );
 	}
 
 	static QStringList rules( const QJsonValue& value )
