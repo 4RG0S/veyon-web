@@ -32,24 +32,6 @@
       "source": "bing"
     },
     {
-      "id": "duckduckgo",
-      "name": "DuckDuckGo",
-      "category": "Search and portals",
-      "source": "duckduckgo"
-    },
-    {
-      "id": "yahoo",
-      "name": "Yahoo",
-      "category": "Search and portals",
-      "source": "yahoo"
-    },
-    {
-      "id": "baidu",
-      "name": "Baidu",
-      "category": "Search and portals",
-      "source": "baidu"
-    },
-    {
       "id": "gemini",
       "name": "Gemini / Google AI / NotebookLM",
       "category": "AI services",
@@ -90,18 +72,6 @@
       "name": "GitHub Copilot",
       "category": "AI services",
       "source": "github-copilot"
-    },
-    {
-      "id": "ai-international",
-      "name": "AI services (international, includes Copilot)",
-      "category": "AI services",
-      "source": "category-ai-!cn"
-    },
-    {
-      "id": "ai-cn",
-      "name": "AI services (China, includes Qwen)",
-      "category": "AI services",
-      "source": "category-ai-cn"
     }
   ]
 }

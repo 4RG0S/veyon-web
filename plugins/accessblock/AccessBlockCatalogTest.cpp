@@ -8,6 +8,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTest>
+#include <QTreeWidget>
 
 class AccessBlockCatalogTest : public QObject
 {
@@ -17,8 +18,20 @@ private Q_SLOTS:
 	{
 		const auto& catalog = AccessBlockCatalog::instance();
 		QVERIFY2( catalog.error().isEmpty(), qPrintable( catalog.error() ) );
-		QVERIFY( catalog.services().size() >= 10 );
+		QCOMPARE( catalog.services().size(), 10 );
 		QCOMPARE( catalog.revision().size(), 40 );
+
+		// Selecting every bundled service fits within the 1,000 URL rule budget.
+		QStringList allIds;
+		for( const auto& value : catalog.services() )
+		{
+			allIds.append( value.toObject().value( QStringLiteral("id") ).toString() );
+		}
+		QString error;
+		const auto allUrls = catalog.urls( allIds, &error );
+		QVERIFY2( error.isEmpty(), qPrintable( error ) );
+		QVERIFY2( allUrls.size() <= AccessBlockCatalog::MaximumUrls,
+				  qPrintable( QStringLiteral("All services produced %1 rules").arg( allUrls.size() ) ) );
 	}
 
 	void countryDomainsAndExactHosts()
@@ -40,10 +53,10 @@ private Q_SLOTS:
 	{
 		QString error;
 		const auto& catalog = AccessBlockCatalog::instance();
-		const auto broad = catalog.urls( {QStringLiteral("ai-international")}, &error );
-		const auto combined = catalog.urls( {QStringLiteral("ai-international"), QStringLiteral("openai"),
-				QStringLiteral("claude"), QStringLiteral("gemini"), QStringLiteral("openai")}, &error );
-		QCOMPARE( combined, broad );
+		const auto single = catalog.urls( {QStringLiteral("openai"), QStringLiteral("claude")}, &error );
+		const auto duplicated = catalog.urls( {QStringLiteral("openai"), QStringLiteral("claude"), QStringLiteral("openai")}, &error );
+		QVERIFY( error.isEmpty() );
+		QCOMPARE( duplicated, single );
 		const auto google = catalog.urls( {QStringLiteral("google-search"), QStringLiteral("gemini")}, &error );
 		QVERIFY( !google.contains( QStringLiteral("https://gemini.google.com") ) );
 		QVERIFY( google.contains( QStringLiteral("https://google.com") ) );
@@ -130,23 +143,39 @@ private Q_SLOTS:
 		settings.setCommonServices( {QStringLiteral("future-service")} );
 		const QStringList legacy{QStringLiteral("example.com")};
 		AccessBlockGroupsDialog dialog( settings.toJson(), legacy, {}, nullptr );
-		auto* services = dialog.findChild<QListWidget*>( QStringLiteral("blockServices") );
+		auto* services = dialog.findChild<QTreeWidget*>( QStringLiteral("blockServices") );
 		QVERIFY( services );
 		bool checked = false;
-		for( int i = 0; i < services->count(); ++i )
+		for( int c = 0; c < services->topLevelItemCount(); ++c )
 		{
-			auto* item = services->item( i );
-			if( item->data( Qt::UserRole ).toString() == QStringLiteral("openai") )
+			auto* category = services->topLevelItem( c );
+			for( int i = 0; i < category->childCount(); ++i )
 			{
-				item->setCheckState( Qt::Checked );
-				checked = true;
+				auto* item = category->child( i );
+				if( item->data( 0, Qt::UserRole ).toString() == QStringLiteral("openai") )
+				{
+					item->setCheckState( 0, Qt::Checked );
+					QCOMPARE( category->checkState( 0 ), Qt::PartiallyChecked );
+					checked = true;
+				}
 			}
 		}
 		QVERIFY( checked );
+		// Checking Search and portals category toggles all its children at once.
+		auto* searchCategory = services->topLevelItem( 0 );
+		searchCategory->setCheckState( 0, Qt::Checked );
+		QCOMPARE( searchCategory->childCount(), 3 );
+		for( int i = 0; i < searchCategory->childCount(); ++i )
+		{
+			QCOMPARE( searchCategory->child( i )->checkState( 0 ), Qt::Checked );
+		}
 		dialog.findChild<QDialogButtonBox*>()->button( QDialogButtonBox::Save )->click();
 		QCOMPARE( dialog.result(), int( QDialog::Accepted ) );
 		const AccessBlockGroupSettings saved( dialog.settings() );
 		QVERIFY( saved.commonServices().contains( QStringLiteral("openai") ) );
+		QVERIFY( saved.commonServices().contains( QStringLiteral("google-search") ) );
+		QVERIFY( saved.commonServices().contains( QStringLiteral("naver") ) );
+		QVERIFY( saved.commonServices().contains( QStringLiteral("bing") ) );
 		QVERIFY( saved.commonServices().contains( QStringLiteral("future-service") ) );
 		QCOMPARE( saved.commonUrls( legacy ), legacy );
 	}
@@ -159,21 +188,21 @@ private Q_SLOTS:
 			{QStringLiteral("name"), QStringLiteral("Group 1")},
 			{QStringLiteral("services"), QJsonArray{QStringLiteral("claude")}}} );
 		AccessBlockGroupsDialog dialog( settings.toJson(), {}, {}, nullptr );
-		auto* services = dialog.findChild<QListWidget*>( QStringLiteral("blockServices") );
-		for( auto* list : dialog.findChildren<QListWidget*>() )
-		{
-			if( list != services )
-			{
-				list->setCurrentRow( 1 );
-			}
-		}
+		auto* services = dialog.findChild<QTreeWidget*>( QStringLiteral("blockServices") );
+		auto* groupsList = dialog.findChild<QListWidget*>();
+		QVERIFY( services && groupsList );
+		groupsList->setCurrentRow( 1 );
 		QStringList checked;
-		for( int i = 0; i < services->count(); ++i )
+		for( int c = 0; c < services->topLevelItemCount(); ++c )
 		{
-			const auto* item = services->item( i );
-			if( item->checkState() == Qt::Checked )
+			const auto* category = services->topLevelItem( c );
+			for( int i = 0; i < category->childCount(); ++i )
 			{
-				checked.append( item->data( Qt::UserRole ).toString() );
+				const auto* item = category->child( i );
+				if( item->checkState( 0 ) == Qt::Checked )
+				{
+					checked.append( item->data( 0, Qt::UserRole ).toString() );
+				}
 			}
 		}
 		QCOMPARE( checked, QStringList{QStringLiteral("claude")} );
