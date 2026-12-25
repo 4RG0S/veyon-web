@@ -125,11 +125,21 @@ bool AccessBlockFeaturePlugin::startFeature( VeyonMasterInterface& master, const
 
 void AccessBlockFeaturePlugin::showBlockDialog( VeyonMasterInterface& master )
 {
-	auto selectedComputers = master.selectedComputerControlInterfaces();
-	selectedComputers.removeAll( {} );
-	if( selectedComputers.isEmpty() )
+	auto displayedComputers = master.filteredComputerControlInterfaces();
+	displayedComputers.removeAll( {} );
+	auto preselectedComputers = master.selectedComputerControlInterfaces();
+	preselectedComputers.removeAll( {} );
+	for( const auto& computer : std::as_const( preselectedComputers ) )
 	{
-		QMessageBox::information( master.mainWindow(), tr("Block access"), tr("Select one or more computers first.") );
+		if( displayedComputers.contains( computer ) == false )
+		{
+			displayedComputers.append( computer );
+		}
+	}
+	if( displayedComputers.isEmpty() )
+	{
+		QMessageBox::information( master.mainWindow(), tr("Block access"),
+								  tr("No computers are currently displayed. Select a location or computers on the left panel first.") );
 		return;
 	}
 
@@ -137,21 +147,14 @@ void AccessBlockFeaturePlugin::showBlockDialog( VeyonMasterInterface& master )
 	AccessBlockGroupSettings settings( userConfig.groupSettings() );
 	AccessBlockApplyDialog dialog( settings, settings.commonUrls( m_configuration.blockedUrls() ),
 								   settings.commonApps( m_configuration.blockedApps() ),
-								   selectedComputers, master.mainWindow() );
+								   displayedComputers, master.mainWindow(), preselectedComputers );
 	const auto result = dialog.exec();
 	if( result == QDialog::Rejected )
 	{
 		return;
 	}
 
-	ComputerControlInterfaceList connectedComputers;
-	for( const auto& computer : selectedComputers )
-	{
-		if( computer->state() == ComputerControlInterface::State::Connected )
-		{
-			connectedComputers.append( computer );
-		}
-	}
+	const auto connectedComputers = dialog.targetComputers();
 	if( connectedComputers.isEmpty() )
 	{
 		QMessageBox::information( master.mainWindow(), tr("Block access"), tr("All selected computers are offline.") );
@@ -187,13 +190,13 @@ void AccessBlockFeaturePlugin::showBlockDialog( VeyonMasterInterface& master )
 	{
 		return;
 	}
-	const auto groupId = dialog.groupId();
+	const auto assignment = AccessBlockGroupSettings::assignmentValue( dialog.groupIds() );
 	for( const auto& computer : connectedComputers )
 	{
 		const auto uid = computer->computer().networkObjectUid();
 		if( uid.isNull() == false )
 		{
-			settings.assignments.insert( uid.toString( QUuid::WithoutBraces ), groupId );
+			settings.assignments.insert( uid.toString( QUuid::WithoutBraces ), assignment );
 		}
 	}
 	userConfig.setGroupSettings( settings.toJson() );

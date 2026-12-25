@@ -55,4 +55,19 @@ if(WITH_TESTS)
 		veyon-core
 		Qt${QT_MAJOR_VERSION}::Test)
 	add_test(NAME AccessBlockProtocolTest COMMAND AccessBlockProtocolTest)
+
+	add_executable(AccessBlockApplyDialogTest
+		AccessBlockApplyDialogTest.cpp
+		AccessBlockApplyDialog.cpp
+		AccessBlockApplyDialog.h
+		AccessBlockCatalog.cpp
+		AccessBlockCatalog.h
+		AccessBlockCatalog.qrc)
+	set_default_target_properties(AccessBlockApplyDialogTest)
+	target_link_libraries(AccessBlockApplyDialogTest PRIVATE
+		veyon-core
+		Qt${QT_MAJOR_VERSION}::Test
+		Qt${QT_MAJOR_VERSION}::Widgets)
+	add_test(NAME AccessBlockApplyDialogTest COMMAND AccessBlockApplyDialogTest)
+	set_tests_properties(AccessBlockApplyDialogTest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
