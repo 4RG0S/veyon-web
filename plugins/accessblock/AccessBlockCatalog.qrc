@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/accessblock">
+    <file alias="catalog.json">../../data/accessblock/catalog.json</file>
+  </qresource>
+</RCC>

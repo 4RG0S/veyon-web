@@ -62,7 +62,6 @@ private:
 	bool checkKey( const QString& name, const QString& type, bool checkIsReadable = true );
 
 	QString keyFilePathFromType( const QString& name, const QString& type ) const;
-	bool setKeyFilePermissions( const QString& name, const QString& type ) const;
 	bool setPrivateKeyFilePermissions( const QString& fileName ) const;
 	bool setPublicKeyFilePermissions( const QString& fileName ) const;
 

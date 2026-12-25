@@ -1,0 +1,4437 @@
+{
+  "schema": 1,
+  "sources": {
+    "dlc": {
+      "url": "https://github.com/v2fly/domain-list-community",
+      "commit": "3b638b55da25c985a89e9e00fe124030dea87eab",
+      "archive": "https://codeload.github.com/v2fly/domain-list-community/tar.gz/3b638b55da25c985a89e9e00fe124030dea87eab",
+      "sha256": "80d4c275e3cd94d33492e117113ce1d1d17b1adb801e7b6b40ed867e7f8d7b4c"
+    },
+    "psl": {
+      "url": "https://publicsuffix.org/list/public_suffix_list.dat",
+      "commit": "e371ced15b1b762f8665f8c7e966cf57f8eb9819",
+      "version": "2026-12-05_15-43-10_UTC",
+      "sha256": "d38736a108382f765527f122c546dbdae1a684a79ba6db7e0dfcc80c245a3da2"
+    }
+  },
+  "services": [
+    {
+      "id": "google-search",
+      "name": "Google (search domains)",
+      "category": "Search and portals",
+      "source": "google",
+      "registrant": "google",
+      "domains": [
+        {
+          "host": "google.ad",
+          "exact": false
+        },
+        {
+          "host": "google.ae",
+          "exact": false
+        },
+        {
+          "host": "google.al",
+          "exact": false
+        },
+        {
+          "host": "google.am",
+          "exact": false
+        },
+        {
+          "host": "google.as",
+          "exact": false
+        },
+        {
+          "host": "google.at",
+          "exact": false
+        },
+        {
+          "host": "google.az",
+          "exact": false
+        },
+        {
+          "host": "google.ba",
+          "exact": false
+        },
+        {
+          "host": "google.be",
+          "exact": false
+        },
+        {
+          "host": "google.berlin",
+          "exact": false
+        },
+        {
+          "host": "google.bf",
+          "exact": false
+        },
+        {
+          "host": "google.bg",
+          "exact": false
+        },
+        {
+          "host": "google.bi",
+          "exact": false
+        },
+        {
+          "host": "google.bj",
+          "exact": false
+        },
+        {
+          "host": "google.bs",
+          "exact": false
+        },
+        {
+          "host": "google.bt",
+          "exact": false
+        },
+        {
+          "host": "google.by",
+          "exact": false
+        },
+        {
+          "host": "google.ca",
+          "exact": false
+        },
+        {
+          "host": "google.cat",
+          "exact": false
+        },
+        {
+          "host": "google.cd",
+          "exact": false
+        },
+        {
+          "host": "google.cf",
+          "exact": false
+        },
+        {
+          "host": "google.cg",
+          "exact": false
+        },
+        {
+          "host": "google.ch",
+          "exact": false
+        },
+        {
+          "host": "google.ci",
+          "exact": false
+        },
+        {
+          "host": "google.cl",
+          "exact": false
+        },
+        {
+          "host": "google.cm",
+          "exact": false
+        },
+        {
+          "host": "google.cn",
+          "exact": false
+        },
+        {
+          "host": "google.co",
+          "exact": false
+        },
+        {
+          "host": "google.co.ao",
+          "exact": false
+        },
+        {
+          "host": "google.co.bw",
+          "exact": false
+        },
+        {
+          "host": "google.co.ck",
+          "exact": false
+        },
+        {
+          "host": "google.co.cr",
+          "exact": false
+        },
+        {
+          "host": "google.co.id",
+          "exact": false
+        },
+        {
+          "host": "google.co.il",
+          "exact": false
+        },
+        {
+          "host": "google.co.in",
+          "exact": false
+        },
+        {
+          "host": "google.co.jp",
+          "exact": false
+        },
+        {
+          "host": "google.co.ke",
+          "exact": false
+        },
+        {
+          "host": "google.co.kr",
+          "exact": false
+        },
+        {
+          "host": "google.co.ls",
+          "exact": false
+        },
+        {
+          "host": "google.co.ma",
+          "exact": false
+        },
+        {
+          "host": "google.co.mz",
+          "exact": false
+        },
+        {
+          "host": "google.co.nz",
+          "exact": false
+        },
+        {
+          "host": "google.co.th",
+          "exact": false
+        },
+        {
+          "host": "google.co.tz",
+          "exact": false
+        },
+        {
+          "host": "google.co.ug",
+          "exact": false
+        },
+        {
+          "host": "google.co.uk",
+          "exact": false
+        },
+        {
+          "host": "google.co.uz",
+          "exact": false
+        },
+        {
+          "host": "google.co.ve",
+          "exact": false
+        },
+        {
+          "host": "google.co.vi",
+          "exact": false
+        },
+        {
+          "host": "google.co.za",
+          "exact": false
+        },
+        {
+          "host": "google.co.zm",
+          "exact": false
+        },
+        {
+          "host": "google.co.zw",
+          "exact": false
+        },
+        {
+          "host": "google.com",
+          "exact": false
+        },
+        {
+          "host": "google.com.af",
+          "exact": false
+        },
+        {
+          "host": "google.com.ag",
+          "exact": false
+        },
+        {
+          "host": "google.com.ai",
+          "exact": false
+        },
+        {
+          "host": "google.com.ar",
+          "exact": false
+        },
+        {
+          "host": "google.com.au",
+          "exact": false
+        },
+        {
+          "host": "google.com.bd",
+          "exact": false
+        },
+        {
+          "host": "google.com.bh",
+          "exact": false
+        },
+        {
+          "host": "google.com.bn",
+          "exact": false
+        },
+        {
+          "host": "google.com.bo",
+          "exact": false
+        },
+        {
+          "host": "google.com.br",
+          "exact": false
+        },
+        {
+          "host": "google.com.bz",
+          "exact": false
+        },
+        {
+          "host": "google.com.co",
+          "exact": false
+        },
+        {
+          "host": "google.com.cu",
+          "exact": false
+        },
+        {
+          "host": "google.com.cy",
+          "exact": false
+        },
+        {
+          "host": "google.com.do",
+          "exact": false
+        },
+        {
+          "host": "google.com.ec",
+          "exact": false
+        },
+        {
+          "host": "google.com.eg",
+          "exact": false
+        },
+        {
+          "host": "google.com.et",
+          "exact": false
+        },
+        {
+          "host": "google.com.fj",
+          "exact": false
+        },
+        {
+          "host": "google.com.gh",
+          "exact": false
+        },
+        {
+          "host": "google.com.gi",
+          "exact": false
+        },
+        {
+          "host": "google.com.gt",
+          "exact": false
+        },
+        {
+          "host": "google.com.hk",
+          "exact": false
+        },
+        {
+          "host": "google.com.jm",
+          "exact": false
+        },
+        {
+          "host": "google.com.kh",
+          "exact": false
+        },
+        {
+          "host": "google.com.kw",
+          "exact": false
+        },
+        {
+          "host": "google.com.lb",
+          "exact": false
+        },
+        {
+          "host": "google.com.ly",
+          "exact": false
+        },
+        {
+          "host": "google.com.mm",
+          "exact": false
+        },
+        {
+          "host": "google.com.mt",
+          "exact": false
+        },
+        {
+          "host": "google.com.mx",
+          "exact": false
+        },
+        {
+          "host": "google.com.my",
+          "exact": false
+        },
+        {
+          "host": "google.com.na",
+          "exact": false
+        },
+        {
+          "host": "google.com.ng",
+          "exact": false
+        },
+        {
+          "host": "google.com.ni",
+          "exact": false
+        },
+        {
+          "host": "google.com.np",
+          "exact": false
+        },
+        {
+          "host": "google.com.om",
+          "exact": false
+        },
+        {
+          "host": "google.com.pa",
+          "exact": false
+        },
+        {
+          "host": "google.com.pe",
+          "exact": false
+        },
+        {
+          "host": "google.com.pg",
+          "exact": false
+        },
+        {
+          "host": "google.com.ph",
+          "exact": false
+        },
+        {
+          "host": "google.com.pk",
+          "exact": false
+        },
+        {
+          "host": "google.com.pr",
+          "exact": false
+        },
+        {
+          "host": "google.com.py",
+          "exact": false
+        },
+        {
+          "host": "google.com.qa",
+          "exact": false
+        },
+        {
+          "host": "google.com.sa",
+          "exact": false
+        },
+        {
+          "host": "google.com.sb",
+          "exact": false
+        },
+        {
+          "host": "google.com.sg",
+          "exact": false
+        },
+        {
+          "host": "google.com.sl",
+          "exact": false
+        },
+        {
+          "host": "google.com.sv",
+          "exact": false
+        },
+        {
+          "host": "google.com.tj",
+          "exact": false
+        },
+        {
+          "host": "google.com.tr",
+          "exact": false
+        },
+        {
+          "host": "google.com.tw",
+          "exact": false
+        },
+        {
+          "host": "google.com.ua",
+          "exact": false
+        },
+        {
+          "host": "google.com.uy",
+          "exact": false
+        },
+        {
+          "host": "google.com.vc",
+          "exact": false
+        },
+        {
+          "host": "google.com.vn",
+          "exact": false
+        },
+        {
+          "host": "google.cv",
+          "exact": false
+        },
+        {
+          "host": "google.cz",
+          "exact": false
+        },
+        {
+          "host": "google.de",
+          "exact": false
+        },
+        {
+          "host": "google.dev",
+          "exact": false
+        },
+        {
+          "host": "google.dj",
+          "exact": false
+        },
+        {
+          "host": "google.dk",
+          "exact": false
+        },
+        {
+          "host": "google.dm",
+          "exact": false
+        },
+        {
+          "host": "google.dz",
+          "exact": false
+        },
+        {
+          "host": "google.ee",
+          "exact": false
+        },
+        {
+          "host": "google.es",
+          "exact": false
+        },
+        {
+          "host": "google.fi",
+          "exact": false
+        },
+        {
+          "host": "google.fm",
+          "exact": false
+        },
+        {
+          "host": "google.fr",
+          "exact": false
+        },
+        {
+          "host": "google.ga",
+          "exact": false
+        },
+        {
+          "host": "google.ge",
+          "exact": false
+        },
+        {
+          "host": "google.gg",
+          "exact": false
+        },
+        {
+          "host": "google.gl",
+          "exact": false
+        },
+        {
+          "host": "google.gm",
+          "exact": false
+        },
+        {
+          "host": "google.gr",
+          "exact": false
+        },
+        {
+          "host": "google.gy",
+          "exact": false
+        },
+        {
+          "host": "google.hn",
+          "exact": false
+        },
+        {
+          "host": "google.hr",
+          "exact": false
+        },
+        {
+          "host": "google.ht",
+          "exact": false
+        },
+        {
+          "host": "google.hu",
+          "exact": false
+        },
+        {
+          "host": "google.ie",
+          "exact": false
+        },
+        {
+          "host": "google.im",
+          "exact": false
+        },
+        {
+          "host": "google.iq",
+          "exact": false
+        },
+        {
+          "host": "google.is",
+          "exact": false
+        },
+        {
+          "host": "google.it",
+          "exact": false
+        },
+        {
+          "host": "google.je",
+          "exact": false
+        },
+        {
+          "host": "google.jo",
+          "exact": false
+        },
+        {
+          "host": "google.kg",
+          "exact": false
+        },
+        {
+          "host": "google.ki",
+          "exact": false
+        },
+        {
+          "host": "google.kz",
+          "exact": false
+        },
+        {
+          "host": "google.la",
+          "exact": false
+        },
+        {
+          "host": "google.li",
+          "exact": false
+        },
+        {
+          "host": "google.lk",
+          "exact": false
+        },
+        {
+          "host": "google.lt",
+          "exact": false
+        },
+        {
+          "host": "google.lu",
+          "exact": false
+        },
+        {
+          "host": "google.lv",
+          "exact": false
+        },
+        {
+          "host": "google.md",
+          "exact": false
+        },
+        {
+          "host": "google.me",
+          "exact": false
+        },
+        {
+          "host": "google.mg",
+          "exact": false
+        },
+        {
+          "host": "google.mk",
+          "exact": false
+        },
+        {
+          "host": "google.ml",
+          "exact": false
+        },
+        {
+          "host": "google.mn",
+          "exact": false
+        },
+        {
+          "host": "google.ms",
+          "exact": false
+        },
+        {
+          "host": "google.mu",
+          "exact": false
+        },
+        {
+          "host": "google.mv",
+          "exact": false
+        },
+        {
+          "host": "google.mw",
+          "exact": false
+        },
+        {
+          "host": "google.ne",
+          "exact": false
+        },
+        {
+          "host": "google.net",
+          "exact": false
+        },
+        {
+          "host": "google.nl",
+          "exact": false
+        },
+        {
+          "host": "google.no",
+          "exact": false
+        },
+        {
+          "host": "google.nr",
+          "exact": false
+        },
+        {
+          "host": "google.nu",
+          "exact": false
+        },
+        {
+          "host": "google.org",
+          "exact": false
+        },
+        {
+          "host": "google.pl",
+          "exact": false
+        },
+        {
+          "host": "google.pn",
+          "exact": false
+        },
+        {
+          "host": "google.ps",
+          "exact": false
+        },
+        {
+          "host": "google.pt",
+          "exact": false
+        },
+        {
+          "host": "google.ro",
+          "exact": false
+        },
+        {
+          "host": "google.rs",
+          "exact": false
+        },
+        {
+          "host": "google.ru",
+          "exact": false
+        },
+        {
+          "host": "google.rw",
+          "exact": false
+        },
+        {
+          "host": "google.sc",
+          "exact": false
+        },
+        {
+          "host": "google.se",
+          "exact": false
+        },
+        {
+          "host": "google.sh",
+          "exact": false
+        },
+        {
+          "host": "google.si",
+          "exact": false
+        },
+        {
+          "host": "google.sk",
+          "exact": false
+        },
+        {
+          "host": "google.sm",
+          "exact": false
+        },
+        {
+          "host": "google.sn",
+          "exact": false
+        },
+        {
+          "host": "google.so",
+          "exact": false
+        },
+        {
+          "host": "google.sr",
+          "exact": false
+        },
+        {
+          "host": "google.st",
+          "exact": false
+        },
+        {
+          "host": "google.td",
+          "exact": false
+        },
+        {
+          "host": "google.tg",
+          "exact": false
+        },
+        {
+          "host": "google.tl",
+          "exact": false
+        },
+        {
+          "host": "google.tm",
+          "exact": false
+        },
+        {
+          "host": "google.tn",
+          "exact": false
+        },
+        {
+          "host": "google.to",
+          "exact": false
+        },
+        {
+          "host": "google.tt",
+          "exact": false
+        },
+        {
+          "host": "google.ventures",
+          "exact": false
+        },
+        {
+          "host": "google.vg",
+          "exact": false
+        },
+        {
+          "host": "google.vu",
+          "exact": false
+        },
+        {
+          "host": "google.ws",
+          "exact": false
+        }
+      ],
+      "omitted": [
+        "public-suffix: domain:ai.studio",
+        "public-suffix: domain:android",
+        "public-suffix: domain:appspot.com",
+        "public-suffix: domain:blogspot.com",
+        "public-suffix: domain:chrome",
+        "public-suffix: domain:cloudfunctions.net",
+        "public-suffix: domain:codespot.com",
+        "public-suffix: domain:dclk",
+        "public-suffix: domain:firebaseapp.com",
+        "public-suffix: domain:gbiz",
+        "public-suffix: domain:gle",
+        "public-suffix: domain:gmail",
+        "public-suffix: domain:goog",
+        "public-suffix: domain:google",
+        "public-suffix: domain:googleapis.com",
+        "public-suffix: domain:googlecode.com",
+        "public-suffix: domain:guge",
+        "public-suffix: domain:hangout",
+        "public-suffix: domain:nexus",
+        "public-suffix: domain:pagespeedmobilizer.com",
+        "public-suffix: domain:web.app",
+        "public-suffix: domain:withgoogle.com",
+        "public-suffix: domain:withyoutube.com",
+        "public-suffix: domain:xn--flw351e",
+        "public-suffix: domain:xn--qcka1pmc",
+        "public-suffix: domain:youtube",
+        "tracking: domain:2mdn-cn.net",
+        "tracking: domain:2mdn.net",
+        "tracking: domain:admob-cn.com",
+        "tracking: domain:admob.com",
+        "tracking: domain:ads.youtube.com",
+        "tracking: domain:adsense.com",
+        "tracking: domain:adsensecustomsearchads.com",
+        "tracking: domain:adsenseformobileapps.com",
+        "tracking: domain:adservice.google.com",
+        "tracking: domain:adtrafficquality.google",
+        "tracking: domain:advertisercommunity.com",
+        "tracking: domain:advertiserscommunity.com",
+        "tracking: domain:adwords-community.com",
+        "tracking: domain:adwords.com",
+        "tracking: domain:adwordsexpress.com",
+        "tracking: domain:analytics-alv.google.com",
+        "tracking: domain:app-ads-services.com",
+        "tracking: domain:app-analytics-services-att.com",
+        "tracking: domain:app-analytics-services.com",
+        "tracking: domain:app-measurement-cn.com",
+        "tracking: domain:app-measurement.com",
+        "tracking: domain:doubleclick-cn.net",
+        "tracking: domain:doubleclick.cn",
+        "tracking: domain:doubleclick.com",
+        "tracking: domain:doubleclick.net",
+        "tracking: domain:fcmatch.google.com",
+        "tracking: domain:google-analytics-cn.com",
+        "tracking: domain:google-analytics.com",
+        "tracking: domain:googleadapis.com",
+        "tracking: domain:googleadapis.l.google.com",
+        "tracking: domain:googleads-cn.com",
+        "tracking: domain:googleads.com",
+        "tracking: domain:googleadservices-cn.com",
+        "tracking: domain:googleadservices.com",
+        "tracking: domain:googleadsserving.cn",
+        "tracking: domain:googleanalytics.com",
+        "tracking: domain:googleoptimize-cn.com",
+        "tracking: domain:googleoptimize.com",
+        "tracking: domain:googlesyndication-cn.com",
+        "tracking: domain:googlesyndication.com",
+        "tracking: domain:googletagmanager-cn.com",
+        "tracking: domain:googletagmanager.com",
+        "tracking: domain:googletagservices-cn.com",
+        "tracking: domain:googletagservices.com",
+        "tracking: domain:googletraveladservices-cn.com",
+        "tracking: domain:googletraveladservices.com",
+        "tracking: domain:googlevads-cn.com",
+        "tracking: domain:mail-ads.google.com",
+        "tracking: domain:marketingplatform.google.com",
+        "tracking: domain:mobileads.google.com",
+        "tracking: domain:pagead.l.google.com",
+        "tracking: domain:partnerad.l.google.com",
+        "tracking: domain:urchin.com",
+        "tracking: full:analytics.google.com",
+        "tracking: full:crashlyticsreports-pa.googleapis.com",
+        "tracking: full:firebase-settings.crashlytics.com",
+        "tracking: full:firebaselogging-pa.googleapis.com",
+        "tracking: full:firebaselogging.googleapis.com",
+        "tracking: full:update.crashlytics.com",
+        "unsupported: regexp:^r+[0-9]+(---|\\.)sn-(2x3|ni5|j5o)\\w{5}\\.googlevideo\\.com$",
+        "unsupported: regexp:^r+[0-9]+(---|\\.)sn-(2x3|ni5|j5o)\\w{5}\\.xn--ngstr-lra8j\\.com$"
+      ]
+    },
+    {
+      "id": "naver",
+      "name": "Naver / LINE",
+      "category": "Search and portals",
+      "source": "naver",
+      "domains": [
+        {
+          "host": "band.us",
+          "exact": false
+        },
+        {
+          "host": "clova.ai",
+          "exact": false
+        },
+        {
+          "host": "gcld-line.com",
+          "exact": false
+        },
+        {
+          "host": "grafolio.com",
+          "exact": false
+        },
+        {
+          "host": "lin.ee",
+          "exact": false
+        },
+        {
+          "host": "line-apps-beta.com",
+          "exact": false
+        },
+        {
+          "host": "line-apps-rc.com",
+          "exact": false
+        },
+        {
+          "host": "line-apps.com",
+          "exact": false
+        },
+        {
+          "host": "line-beta.me",
+          "exact": false
+        },
+        {
+          "host": "line-cdn.net",
+          "exact": false
+        },
+        {
+          "host": "line-scdn.net",
+          "exact": false
+        },
+        {
+          "host": "line.biz",
+          "exact": false
+        },
+        {
+          "host": "line.me",
+          "exact": false
+        },
+        {
+          "host": "linecorp.com",
+          "exact": false
+        },
+        {
+          "host": "linefriends.com",
+          "exact": false
+        },
+        {
+          "host": "linefriends.com.tw",
+          "exact": false
+        },
+        {
+          "host": "linegame.jp",
+          "exact": false
+        },
+        {
+          "host": "linemobile.com",
+          "exact": false
+        },
+        {
+          "host": "linemyshop.com",
+          "exact": false
+        },
+        {
+          "host": "lineshoppingseller.com",
+          "exact": false
+        },
+        {
+          "host": "linetv.tw",
+          "exact": false
+        },
+        {
+          "host": "modoo.at",
+          "exact": false
+        },
+        {
+          "host": "naver.com",
+          "exact": false
+        },
+        {
+          "host": "naver.com.akadns.net",
+          "exact": false
+        },
+        {
+          "host": "naver.jp",
+          "exact": false
+        },
+        {
+          "host": "naver.me",
+          "exact": false
+        },
+        {
+          "host": "naver.net",
+          "exact": false
+        },
+        {
+          "host": "naverads.com",
+          "exact": false
+        },
+        {
+          "host": "naverads.com.akadns.net",
+          "exact": false
+        },
+        {
+          "host": "navercloudcorp.com",
+          "exact": false
+        },
+        {
+          "host": "navercorp.com",
+          "exact": false
+        },
+        {
+          "host": "naverfincorp.com",
+          "exact": false
+        },
+        {
+          "host": "naverlabs.com",
+          "exact": false
+        },
+        {
+          "host": "naverncp.com",
+          "exact": false
+        },
+        {
+          "host": "ncloud.com",
+          "exact": false
+        },
+        {
+          "host": "nheos.com",
+          "exact": false
+        },
+        {
+          "host": "nhncorp.jp",
+          "exact": false
+        },
+        {
+          "host": "plug.game",
+          "exact": false
+        },
+        {
+          "host": "prismlive.com",
+          "exact": false
+        },
+        {
+          "host": "pstatic.net",
+          "exact": false
+        },
+        {
+          "host": "snow.me",
+          "exact": false
+        },
+        {
+          "host": "snowcorp.com",
+          "exact": false
+        },
+        {
+          "host": "studiolico.com",
+          "exact": false
+        },
+        {
+          "host": "studioncorp.com",
+          "exact": false
+        },
+        {
+          "host": "vday.io",
+          "exact": false
+        },
+        {
+          "host": "wattpad.com",
+          "exact": false
+        },
+        {
+          "host": "webtoons.com",
+          "exact": false
+        },
+        {
+          "host": "webtoonscorp.com",
+          "exact": false
+        },
+        {
+          "host": "worksmobile.com",
+          "exact": false
+        }
+      ],
+      "omitted": []
+    },
+    {
+      "id": "bing",
+      "name": "Bing",
+      "category": "Search and portals",
+      "source": "bing",
+      "domains": [
+        {
+          "host": "bing.com",
+          "exact": false
+        },
+        {
+          "host": "bing.com.cn",
+          "exact": false
+        },
+        {
+          "host": "bing.net",
+          "exact": false
+        },
+        {
+          "host": "bing123.com",
+          "exact": false
+        },
+        {
+          "host": "bingagencyawards.com",
+          "exact": false
+        },
+        {
+          "host": "bingapis.com",
+          "exact": false
+        },
+        {
+          "host": "bingapistatistics.com",
+          "exact": false
+        },
+        {
+          "host": "bingparachute.com",
+          "exact": false
+        },
+        {
+          "host": "bingsandbox.com",
+          "exact": false
+        },
+        {
+          "host": "bingstatic.com",
+          "exact": false
+        },
+        {
+          "host": "bingvisualsearch.com",
+          "exact": false
+        },
+        {
+          "host": "bingworld.com",
+          "exact": false
+        },
+        {
+          "host": "bluehatnights.com",
+          "exact": false
+        },
+        {
+          "host": "copilot-stg.com",
+          "exact": false
+        },
+        {
+          "host": "copilot.cloud.microsoft",
+          "exact": false
+        },
+        {
+          "host": "copilot.com",
+          "exact": false
+        },
+        {
+          "host": "copilot.microsoft.com",
+          "exact": false
+        },
+        {
+          "host": "dictate.ms",
+          "exact": false
+        },
+        {
+          "host": "ditu.live.com",
+          "exact": false
+        },
+        {
+          "host": "flipwithsurface.com",
+          "exact": false
+        },
+        {
+          "host": "location.microsoft.com",
+          "exact": true
+        },
+        {
+          "host": "masalladeloslimites.com",
+          "exact": false
+        },
+        {
+          "host": "microsoft-give.com",
+          "exact": false
+        },
+        {
+          "host": "microsoftcloudsummit.com",
+          "exact": false
+        },
+        {
+          "host": "microsoftdiplomados.com",
+          "exact": false
+        },
+        {
+          "host": "microsoftlatamholiday.com",
+          "exact": false
+        },
+        {
+          "host": "microsoftmxfilantropia.com",
+          "exact": false
+        },
+        {
+          "host": "microsoftpartnersolutions.com",
+          "exact": false
+        },
+        {
+          "host": "msunlimitedcloudsummit.com",
+          "exact": false
+        },
+        {
+          "host": "office365love.com",
+          "exact": false
+        },
+        {
+          "host": "office365tw.com",
+          "exact": false
+        },
+        {
+          "host": "renovacionoffice.com",
+          "exact": false
+        },
+        {
+          "host": "sprinklesapp.com",
+          "exact": false
+        }
+      ],
+      "omitted": [
+        "public-suffix: domain:bing",
+        "tracking: domain:bingads.com"
+      ]
+    },
+    {
+      "id": "duckduckgo",
+      "name": "DuckDuckGo",
+      "category": "Search and portals",
+      "source": "duckduckgo",
+      "domains": [
+        {
+          "host": "cispaletter.com",
+          "exact": false
+        },
+        {
+          "host": "cispaletter.org",
+          "exact": false
+        },
+        {
+          "host": "cometotheduckside.com",
+          "exact": false
+        },
+        {
+          "host": "ddg.co",
+          "exact": false
+        },
+        {
+          "host": "ddg.gg",
+          "exact": false
+        },
+        {
+          "host": "ddh.gg",
+          "exact": false
+        },
+        {
+          "host": "dgg.gg",
+          "exact": false
+        },
+        {
+          "host": "dontbubble.us",
+          "exact": false
+        },
+        {
+          "host": "donttrack.us",
+          "exact": false
+        },
+        {
+          "host": "duck.ai",
+          "exact": false
+        },
+        {
+          "host": "duck.co",
+          "exact": false
+        },
+        {
+          "host": "duck.com",
+          "exact": false
+        },
+        {
+          "host": "duckduckco.com",
+          "exact": false
+        },
+        {
+          "host": "duckduckco.de",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.ca",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.co",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.co.uk",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.com",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.com.mx",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.com.tw",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.de",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.dk",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.in",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.jp",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.ke",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.mx",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.nl",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.org",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.pl",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.sg",
+          "exact": false
+        },
+        {
+          "host": "duckduckgo.uk",
+          "exact": false
+        },
+        {
+          "host": "duckduckhack.com",
+          "exact": false
+        },
+        {
+          "host": "duckgo.com",
+          "exact": false
+        },
+        {
+          "host": "ducksear.ch",
+          "exact": false
+        },
+        {
+          "host": "duckside.com",
+          "exact": false
+        },
+        {
+          "host": "dukgo.com",
+          "exact": false
+        },
+        {
+          "host": "enteentegeh.de",
+          "exact": false
+        },
+        {
+          "host": "fixtracking.com",
+          "exact": false
+        },
+        {
+          "host": "goduckgo.com",
+          "exact": false
+        },
+        {
+          "host": "hacksear.ch",
+          "exact": false
+        },
+        {
+          "host": "justduckit.com",
+          "exact": false
+        },
+        {
+          "host": "privacysimplified.com",
+          "exact": false
+        },
+        {
+          "host": "privatebrowsingmyths.com",
+          "exact": false
+        },
+        {
+          "host": "spreadprivacy.com",
+          "exact": false
+        }
+      ],
+      "omitted": []
+    },
+    {
+      "id": "yahoo",
+      "name": "Yahoo",
+      "category": "Search and portals",
+      "source": "yahoo",
+      "domains": [
+        {
+          "host": "aolcdn.com",
+          "exact": false
+        },
+        {
+          "host": "cdn.js7k.com",
+          "exact": true
+        },
+        {
+          "host": "flic.kr",
+          "exact": false
+        },
+        {
+          "host": "flickr.com",
+          "exact": false
+        },
+        {
+          "host": "flickr.net",
+          "exact": false
+        },
+        {
+          "host": "maktoob.com",
+          "exact": false
+        },
+        {
+          "host": "myguide.hk",
+          "exact": false
+        },
+        {
+          "host": "ouryahoo.com",
+          "exact": false
+        },
+        {
+          "host": "staticflickr.com",
+          "exact": false
+        },
+        {
+          "host": "techcrunch.com",
+          "exact": false
+        },
+        {
+          "host": "yahoo-news.com.hk",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ae",
+          "exact": false
+        },
+        {
+          "host": "yahoo.am",
+          "exact": false
+        },
+        {
+          "host": "yahoo.as",
+          "exact": false
+        },
+        {
+          "host": "yahoo.at",
+          "exact": false
+        },
+        {
+          "host": "yahoo.az",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ba",
+          "exact": false
+        },
+        {
+          "host": "yahoo.be",
+          "exact": false
+        },
+        {
+          "host": "yahoo.bg",
+          "exact": false
+        },
+        {
+          "host": "yahoo.bi",
+          "exact": false
+        },
+        {
+          "host": "yahoo.bs",
+          "exact": false
+        },
+        {
+          "host": "yahoo.bt",
+          "exact": false
+        },
+        {
+          "host": "yahoo.by",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ca",
+          "exact": false
+        },
+        {
+          "host": "yahoo.cat",
+          "exact": false
+        },
+        {
+          "host": "yahoo.cd",
+          "exact": false
+        },
+        {
+          "host": "yahoo.cg",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ch",
+          "exact": false
+        },
+        {
+          "host": "yahoo.cl",
+          "exact": false
+        },
+        {
+          "host": "yahoo.cm",
+          "exact": false
+        },
+        {
+          "host": "yahoo.cn",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.ao",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.bw",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.ck",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.cr",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.id",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.il",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.in",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.jp",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.kr",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.mz",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.nz",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.th",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.tz",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.uk",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.uz",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.ve",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.vi",
+          "exact": false
+        },
+        {
+          "host": "yahoo.co.za",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.af",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.ag",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.ai",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.ar",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.au",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.bd",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.bo",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.br",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.bz",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.cn",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.co",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.do",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.ec",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.eg",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.es",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.fj",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.gi",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.gt",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.hk",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.kw",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.lb",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.ly",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.mt",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.mx",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.my",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.na",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.nf",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.om",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.pa",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.pe",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.ph",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.pk",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.pr",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.py",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.sa",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.sb",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.sg",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.sv",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.tj",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.tr",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.tw",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.ua",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.uy",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.vc",
+          "exact": false
+        },
+        {
+          "host": "yahoo.com.vn",
+          "exact": false
+        },
+        {
+          "host": "yahoo.cz",
+          "exact": false
+        },
+        {
+          "host": "yahoo.de",
+          "exact": false
+        },
+        {
+          "host": "yahoo.dj",
+          "exact": false
+        },
+        {
+          "host": "yahoo.dk",
+          "exact": false
+        },
+        {
+          "host": "yahoo.dm",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ee",
+          "exact": false
+        },
+        {
+          "host": "yahoo.es",
+          "exact": false
+        },
+        {
+          "host": "yahoo.fi",
+          "exact": false
+        },
+        {
+          "host": "yahoo.fm",
+          "exact": false
+        },
+        {
+          "host": "yahoo.fr",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ge",
+          "exact": false
+        },
+        {
+          "host": "yahoo.gg",
+          "exact": false
+        },
+        {
+          "host": "yahoo.gl",
+          "exact": false
+        },
+        {
+          "host": "yahoo.gm",
+          "exact": false
+        },
+        {
+          "host": "yahoo.gp",
+          "exact": false
+        },
+        {
+          "host": "yahoo.gr",
+          "exact": false
+        },
+        {
+          "host": "yahoo.gy",
+          "exact": false
+        },
+        {
+          "host": "yahoo.hk",
+          "exact": false
+        },
+        {
+          "host": "yahoo.hr",
+          "exact": false
+        },
+        {
+          "host": "yahoo.hu",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ie",
+          "exact": false
+        },
+        {
+          "host": "yahoo.im",
+          "exact": false
+        },
+        {
+          "host": "yahoo.in",
+          "exact": false
+        },
+        {
+          "host": "yahoo.is",
+          "exact": false
+        },
+        {
+          "host": "yahoo.it",
+          "exact": false
+        },
+        {
+          "host": "yahoo.je",
+          "exact": false
+        },
+        {
+          "host": "yahoo.jo",
+          "exact": false
+        },
+        {
+          "host": "yahoo.la",
+          "exact": false
+        },
+        {
+          "host": "yahoo.lt",
+          "exact": false
+        },
+        {
+          "host": "yahoo.lu",
+          "exact": false
+        },
+        {
+          "host": "yahoo.lv",
+          "exact": false
+        },
+        {
+          "host": "yahoo.md",
+          "exact": false
+        },
+        {
+          "host": "yahoo.me",
+          "exact": false
+        },
+        {
+          "host": "yahoo.mk",
+          "exact": false
+        },
+        {
+          "host": "yahoo.mw",
+          "exact": false
+        },
+        {
+          "host": "yahoo.mx",
+          "exact": false
+        },
+        {
+          "host": "yahoo.net",
+          "exact": false
+        },
+        {
+          "host": "yahoo.nl",
+          "exact": false
+        },
+        {
+          "host": "yahoo.no",
+          "exact": false
+        },
+        {
+          "host": "yahoo.nu",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ph",
+          "exact": false
+        },
+        {
+          "host": "yahoo.pl",
+          "exact": false
+        },
+        {
+          "host": "yahoo.pn",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ps",
+          "exact": false
+        },
+        {
+          "host": "yahoo.pt",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ro",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ru",
+          "exact": false
+        },
+        {
+          "host": "yahoo.rw",
+          "exact": false
+        },
+        {
+          "host": "yahoo.se",
+          "exact": false
+        },
+        {
+          "host": "yahoo.sg",
+          "exact": false
+        },
+        {
+          "host": "yahoo.sh",
+          "exact": false
+        },
+        {
+          "host": "yahoo.si",
+          "exact": false
+        },
+        {
+          "host": "yahoo.sk",
+          "exact": false
+        },
+        {
+          "host": "yahoo.sm",
+          "exact": false
+        },
+        {
+          "host": "yahoo.sn",
+          "exact": false
+        },
+        {
+          "host": "yahoo.so",
+          "exact": false
+        },
+        {
+          "host": "yahoo.sr",
+          "exact": false
+        },
+        {
+          "host": "yahoo.st",
+          "exact": false
+        },
+        {
+          "host": "yahoo.tg",
+          "exact": false
+        },
+        {
+          "host": "yahoo.tk",
+          "exact": false
+        },
+        {
+          "host": "yahoo.tl",
+          "exact": false
+        },
+        {
+          "host": "yahoo.tm",
+          "exact": false
+        },
+        {
+          "host": "yahoo.tn",
+          "exact": false
+        },
+        {
+          "host": "yahoo.vg",
+          "exact": false
+        },
+        {
+          "host": "yahoo.ws",
+          "exact": false
+        },
+        {
+          "host": "yahooapis.com",
+          "exact": false
+        },
+        {
+          "host": "yahoodns.net",
+          "exact": false
+        },
+        {
+          "host": "yahoofinance.com",
+          "exact": false
+        },
+        {
+          "host": "yahoohealth.com",
+          "exact": false
+        },
+        {
+          "host": "yahooinc.com",
+          "exact": false
+        },
+        {
+          "host": "yahoomusic.com",
+          "exact": false
+        },
+        {
+          "host": "yahoosandbox.com",
+          "exact": false
+        },
+        {
+          "host": "yahoosportsbook.com",
+          "exact": false
+        },
+        {
+          "host": "yho.com",
+          "exact": false
+        },
+        {
+          "host": "yimg.com",
+          "exact": false
+        },
+        {
+          "host": "yimg.jp",
+          "exact": false
+        },
+        {
+          "host": "ymail.com",
+          "exact": false
+        },
+        {
+          "host": "yusercontent.com",
+          "exact": false
+        }
+      ],
+      "omitted": [
+        "public-suffix: domain:flickr",
+        "public-suffix: domain:yahoo",
+        "tracking: domain:ads.yahoo.com",
+        "tracking: domain:gemini.yahoo.com",
+        "tracking: domain:ysm.yahoo.com"
+      ]
+    },
+    {
+      "id": "baidu",
+      "name": "Baidu",
+      "category": "Search and portals",
+      "source": "baidu",
+      "domains": [
+        {
+          "host": "91.com",
+          "exact": false
+        },
+        {
+          "host": "aipage.com",
+          "exact": false
+        },
+        {
+          "host": "antpcdn.com",
+          "exact": false
+        },
+        {
+          "host": "apollo.auto",
+          "exact": false
+        },
+        {
+          "host": "baidu-cdn.cn",
+          "exact": false
+        },
+        {
+          "host": "baidu-cdn.com",
+          "exact": false
+        },
+        {
+          "host": "baidu-cdn.net",
+          "exact": false
+        },
+        {
+          "host": "baidu.cn",
+          "exact": false
+        },
+        {
+          "host": "baidu.com",
+          "exact": false
+        },
+        {
+          "host": "baidu.com.cn",
+          "exact": false
+        },
+        {
+          "host": "baiduapp.com",
+          "exact": false
+        },
+        {
+          "host": "baidubce.com",
+          "exact": false
+        },
+        {
+          "host": "baidubcr.com",
+          "exact": false
+        },
+        {
+          "host": "baiducontent.com",
+          "exact": false
+        },
+        {
+          "host": "baidupcs.com",
+          "exact": false
+        },
+        {
+          "host": "baidustatic.com",
+          "exact": false
+        },
+        {
+          "host": "baiduyuncdn.cn",
+          "exact": false
+        },
+        {
+          "host": "baiduyuncdn.com",
+          "exact": false
+        },
+        {
+          "host": "baiduyuncdn.net",
+          "exact": false
+        },
+        {
+          "host": "baifae.com",
+          "exact": false
+        },
+        {
+          "host": "baifubao.com",
+          "exact": false
+        },
+        {
+          "host": "bce-cdn.cn",
+          "exact": false
+        },
+        {
+          "host": "bce-cdn.com",
+          "exact": false
+        },
+        {
+          "host": "bce-cdn.net",
+          "exact": false
+        },
+        {
+          "host": "bcebos.com",
+          "exact": false
+        },
+        {
+          "host": "bcelive.com",
+          "exact": false
+        },
+        {
+          "host": "bdcloudapi.com",
+          "exact": false
+        },
+        {
+          "host": "bdimg.com",
+          "exact": false
+        },
+        {
+          "host": "bdstatic.com",
+          "exact": false
+        },
+        {
+          "host": "bdtjrcv.com",
+          "exact": false
+        },
+        {
+          "host": "bdurl.net",
+          "exact": false
+        },
+        {
+          "host": "bdycdn.cn",
+          "exact": false
+        },
+        {
+          "host": "bdycdn.net",
+          "exact": false
+        },
+        {
+          "host": "bdydns.cn",
+          "exact": false
+        },
+        {
+          "host": "bdydns.com",
+          "exact": false
+        },
+        {
+          "host": "bdydns.net",
+          "exact": false
+        },
+        {
+          "host": "chuanke.com",
+          "exact": false
+        },
+        {
+          "host": "combofin.com",
+          "exact": false
+        },
+        {
+          "host": "dlnel.com",
+          "exact": false
+        },
+        {
+          "host": "dlnel.org",
+          "exact": false
+        },
+        {
+          "host": "duapp.com",
+          "exact": false
+        },
+        {
+          "host": "duapp.net",
+          "exact": false
+        },
+        {
+          "host": "duapps.com",
+          "exact": false
+        },
+        {
+          "host": "duurl.cn",
+          "exact": false
+        },
+        {
+          "host": "duxiaoman-int.com",
+          "exact": false
+        },
+        {
+          "host": "duxiaoman.com",
+          "exact": false
+        },
+        {
+          "host": "duxiaomanfintech.com",
+          "exact": false
+        },
+        {
+          "host": "duxiaomanfund.com",
+          "exact": false
+        },
+        {
+          "host": "duxiaomantech.com",
+          "exact": false
+        },
+        {
+          "host": "dwz.cn",
+          "exact": false
+        },
+        {
+          "host": "dxm-cdn.com",
+          "exact": false
+        },
+        {
+          "host": "dxm-int.com",
+          "exact": false
+        },
+        {
+          "host": "dxmbaoxian.com",
+          "exact": false
+        },
+        {
+          "host": "dxmjinr.com",
+          "exact": false
+        },
+        {
+          "host": "dxmlcf.com",
+          "exact": false
+        },
+        {
+          "host": "dxmlcfintech.com",
+          "exact": false
+        },
+        {
+          "host": "dxmpay.com",
+          "exact": false
+        },
+        {
+          "host": "dxmstatic.com",
+          "exact": false
+        },
+        {
+          "host": "dxmyqh.com",
+          "exact": false
+        },
+        {
+          "host": "hao123.com",
+          "exact": false
+        },
+        {
+          "host": "hao123img.com",
+          "exact": false
+        },
+        {
+          "host": "hao222.com",
+          "exact": false
+        },
+        {
+          "host": "haokan.com",
+          "exact": false
+        },
+        {
+          "host": "jomocdn.cn",
+          "exact": false
+        },
+        {
+          "host": "jomocdn.net",
+          "exact": false
+        },
+        {
+          "host": "jomodns.cn",
+          "exact": false
+        },
+        {
+          "host": "jomodns.com",
+          "exact": false
+        },
+        {
+          "host": "jomodns.net",
+          "exact": false
+        },
+        {
+          "host": "jomoxc.com",
+          "exact": false
+        },
+        {
+          "host": "mipcdn.com",
+          "exact": false
+        },
+        {
+          "host": "nuomi.com",
+          "exact": false
+        },
+        {
+          "host": "paydxm.com",
+          "exact": false
+        },
+        {
+          "host": "quyaoya.com",
+          "exact": false
+        },
+        {
+          "host": "shifen.com",
+          "exact": false
+        },
+        {
+          "host": "smartapps.cn",
+          "exact": false
+        },
+        {
+          "host": "tieba.com",
+          "exact": false
+        },
+        {
+          "host": "tiebaimg.com",
+          "exact": false
+        },
+        {
+          "host": "xdrtc.com",
+          "exact": false
+        },
+        {
+          "host": "xianfae.com",
+          "exact": false
+        },
+        {
+          "host": "xiaodutv.com",
+          "exact": false
+        },
+        {
+          "host": "yoojia.com",
+          "exact": false
+        }
+      ],
+      "omitted": [
+        "public-suffix: domain:baidu",
+        "tracking: domain:adscdn.baidu.com",
+        "tracking: domain:adx.xiaodutv.com",
+        "tracking: domain:afd.baidu.com",
+        "tracking: domain:afdconf.baidu.com",
+        "tracking: domain:baifen.music.baidu.com",
+        "tracking: domain:bzclk.baidu.com",
+        "tracking: domain:cb.baidu.com",
+        "tracking: domain:cbjs.baidu.com",
+        "tracking: domain:cm.baidu.com",
+        "tracking: domain:cpro.baidu.com",
+        "tracking: domain:cpro.baidustatic.com",
+        "tracking: domain:cpu.baidu.com",
+        "tracking: domain:cstm.baidu.com",
+        "tracking: domain:drmcmm.baidu.com",
+        "tracking: domain:duiwai.baidu.com",
+        "tracking: domain:dup.baidustatic.com",
+        "tracking: domain:eclick.baidu.com",
+        "tracking: domain:ecma.bdimg.com",
+        "tracking: domain:ecmb.bdimg.com",
+        "tracking: domain:ecmc.bdimg.com",
+        "tracking: domain:eduad.baidu.com",
+        "tracking: domain:eiv.baidu.com",
+        "tracking: domain:fclick.baidu.com",
+        "tracking: domain:fclog.baidu.com",
+        "tracking: domain:h2tcbox.baidu.com",
+        "tracking: domain:hao123union.baidu.com",
+        "tracking: domain:hm.baidu.com",
+        "tracking: domain:hmma.baidu.com",
+        "tracking: domain:imgstat.baidu.com",
+        "tracking: domain:iwanad.baidu.com",
+        "tracking: domain:miaowu.baidu.com",
+        "tracking: domain:mipcache.bdstatic.com",
+        "tracking: domain:mobads-logs.baidu.com",
+        "tracking: domain:mobads-pre-config.cdn.bcebos.com",
+        "tracking: domain:mobads.baidu.com",
+        "tracking: domain:mountain.zhidao.baidu.com",
+        "tracking: domain:nsclick.baidu.com",
+        "tracking: domain:nsclickvideo.baidu.com",
+        "tracking: domain:pimlog.baidu.com",
+        "tracking: domain:pos.baidu.com",
+        "tracking: domain:sclick.baidu.com",
+        "tracking: domain:spcode.baidu.com",
+        "tracking: domain:tcbox.baidu.com",
+        "tracking: domain:ubmcvideo.baidustatic.com",
+        "tracking: domain:union.baidu.com",
+        "tracking: domain:unionimage.baidu.com",
+        "tracking: domain:wangmeng.baidu.com",
+        "tracking: domain:wkctj.baidu.com",
+        "tracking: domain:wm.baidu.com",
+        "tracking: domain:zz.bdstatic.com"
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini / Google AI / NotebookLM",
+      "category": "AI services",
+      "source": "google-deepmind",
+      "domains": [
+        {
+          "host": "ai.google.dev",
+          "exact": true
+        },
+        {
+          "host": "aicode.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "aida.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "aisandbox-pa.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "aistudio.google.com",
+          "exact": false
+        },
+        {
+          "host": "alkalicore-pa.clients6.google.com",
+          "exact": true
+        },
+        {
+          "host": "alkalimakersuite-pa.clients6.google.com",
+          "exact": true
+        },
+        {
+          "host": "antigravity-pa.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "antigravity-unleash.goog",
+          "exact": false
+        },
+        {
+          "host": "antigravity.google",
+          "exact": false
+        },
+        {
+          "host": "antigravity.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "appsgenaiserver-pa.clients.google.com",
+          "exact": true
+        },
+        {
+          "host": "appsgenaiserver-pa.clients6.google.com",
+          "exact": true
+        },
+        {
+          "host": "appsgenaiserver-pa.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "bard.google.com",
+          "exact": false
+        },
+        {
+          "host": "cloudaicompanion.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "cloudcode-pa.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "deepmind.com",
+          "exact": false
+        },
+        {
+          "host": "deepmind.google",
+          "exact": false
+        },
+        {
+          "host": "flow.google",
+          "exact": false
+        },
+        {
+          "host": "flow.google.com",
+          "exact": false
+        },
+        {
+          "host": "geller-pa.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "gemini.google",
+          "exact": false
+        },
+        {
+          "host": "gemini.google.com",
+          "exact": false
+        },
+        {
+          "host": "gemini.gstatic.com",
+          "exact": false
+        },
+        {
+          "host": "geminiweb-pa.clients.google.com",
+          "exact": true
+        },
+        {
+          "host": "geminiweb-pa.clients6.google.com",
+          "exact": true
+        },
+        {
+          "host": "gemma.ai",
+          "exact": false
+        },
+        {
+          "host": "generativeai.google",
+          "exact": false
+        },
+        {
+          "host": "generativelanguage.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "jules.google",
+          "exact": false
+        },
+        {
+          "host": "jules.google.com",
+          "exact": false
+        },
+        {
+          "host": "labs.google",
+          "exact": false
+        },
+        {
+          "host": "labs.google.com",
+          "exact": false
+        },
+        {
+          "host": "labstailwind.pa.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "makersuite.google.com",
+          "exact": false
+        },
+        {
+          "host": "notebook.google",
+          "exact": false
+        },
+        {
+          "host": "notebook.google.com",
+          "exact": false
+        },
+        {
+          "host": "notebooklm-pa.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "notebooklm.google",
+          "exact": false
+        },
+        {
+          "host": "notebooklm.google.com",
+          "exact": false
+        },
+        {
+          "host": "notebooklm.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "opal.google",
+          "exact": false
+        },
+        {
+          "host": "opal.google.com",
+          "exact": false
+        },
+        {
+          "host": "proactivebackend-pa.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "robinfrontend-pa.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "stitch.withgoogle.com",
+          "exact": false
+        },
+        {
+          "host": "webchannel-alkalimakersuite-pa.clients6.google.com",
+          "exact": true
+        }
+      ],
+      "omitted": [
+        "public-suffix: domain:ai.studio"
+      ]
+    },
+    {
+      "id": "openai",
+      "name": "ChatGPT / OpenAI / Sora",
+      "category": "AI services",
+      "source": "openai",
+      "domains": [
+        {
+          "host": "chat.com",
+          "exact": false
+        },
+        {
+          "host": "chatgpt.com",
+          "exact": false
+        },
+        {
+          "host": "chatgpt.livekit.cloud",
+          "exact": false
+        },
+        {
+          "host": "crixet.com",
+          "exact": false
+        },
+        {
+          "host": "host.livekit.cloud",
+          "exact": false
+        },
+        {
+          "host": "oaistatic.com",
+          "exact": false
+        },
+        {
+          "host": "oaistatsig.com",
+          "exact": false
+        },
+        {
+          "host": "oaiusercontent.com",
+          "exact": false
+        },
+        {
+          "host": "openai.com",
+          "exact": false
+        },
+        {
+          "host": "openai.com.cdn.cloudflare.net",
+          "exact": false
+        },
+        {
+          "host": "openai.org",
+          "exact": false
+        },
+        {
+          "host": "openaiapi-site.azureedge.net",
+          "exact": true
+        },
+        {
+          "host": "openaiassets.blob.core.windows.net",
+          "exact": true
+        },
+        {
+          "host": "openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net",
+          "exact": true
+        },
+        {
+          "host": "openaicom.imgix.net",
+          "exact": true
+        },
+        {
+          "host": "openaicomproductionae4b.blob.core.windows.net",
+          "exact": true
+        },
+        {
+          "host": "openaimerge.com",
+          "exact": false
+        },
+        {
+          "host": "production-openaicom-storage.azureedge.net",
+          "exact": true
+        },
+        {
+          "host": "searchgpt.com",
+          "exact": false
+        },
+        {
+          "host": "sora.com",
+          "exact": false
+        },
+        {
+          "host": "turn.livekit.cloud",
+          "exact": false
+        }
+      ],
+      "omitted": [
+        "public-suffix: domain:chatgpt.site",
+        "tracking: full:browser-intake-datadoghq.com",
+        "tracking: full:o207216.ingest.sentry.io",
+        "tracking: full:o207216.ingest.us.sentry.io",
+        "tracking: full:o33249.ingest.sentry.io",
+        "tracking: full:o33249.ingest.us.sentry.io",
+        "tracking: full:openai.qualtrics.com",
+        "unsupported: regexp:^chatgpt-async-webps-prod-\\S+-\\d+\\.webpubsub\\.azure\\.com$"
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude / Anthropic",
+      "category": "AI services",
+      "source": "anthropic",
+      "domains": [
+        {
+          "host": "ant.dev",
+          "exact": false
+        },
+        {
+          "host": "anthropic.com",
+          "exact": false
+        },
+        {
+          "host": "anthropic.team",
+          "exact": false
+        },
+        {
+          "host": "antspace.dev",
+          "exact": false
+        },
+        {
+          "host": "chatbotclaude.com",
+          "exact": false
+        },
+        {
+          "host": "clau.de",
+          "exact": false
+        },
+        {
+          "host": "claude.ai",
+          "exact": false
+        },
+        {
+          "host": "claude.com",
+          "exact": false
+        },
+        {
+          "host": "claude.dev",
+          "exact": false
+        },
+        {
+          "host": "claude.new",
+          "exact": false
+        },
+        {
+          "host": "claude.site",
+          "exact": false
+        },
+        {
+          "host": "claudeacademy.com",
+          "exact": false
+        },
+        {
+          "host": "claudemcpclient.com",
+          "exact": false
+        },
+        {
+          "host": "claudemcpcontent.com",
+          "exact": false
+        },
+        {
+          "host": "claudepages.dev",
+          "exact": false
+        },
+        {
+          "host": "claudestudio.com",
+          "exact": false
+        },
+        {
+          "host": "servd-anthropic-website.b-cdn.net",
+          "exact": true
+        }
+      ],
+      "omitted": [
+        "public-suffix: domain:claude.app",
+        "public-suffix: domain:claudeusercontent.com",
+        "tracking: full:http-intake.logs.us5.datadoghq.com",
+        "tracking: full:o1158394.ingest.us.sentry.io"
+      ]
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "category": "AI services",
+      "source": "perplexity",
+      "domains": [
+        {
+          "host": "perplexity.ai",
+          "exact": false
+        },
+        {
+          "host": "perplexity.com",
+          "exact": false
+        },
+        {
+          "host": "ppl-ai-file-upload.s3.amazonaws.com",
+          "exact": true
+        },
+        {
+          "host": "pplx-res.cloudinary.com",
+          "exact": true
+        },
+        {
+          "host": "pplx.ai",
+          "exact": false
+        }
+      ],
+      "omitted": []
+    },
+    {
+      "id": "grok",
+      "name": "Grok / xAI",
+      "category": "AI services",
+      "source": "xai",
+      "domains": [
+        {
+          "host": "grok.com",
+          "exact": false
+        },
+        {
+          "host": "grok.x.com",
+          "exact": false
+        },
+        {
+          "host": "grokbot.com",
+          "exact": false
+        },
+        {
+          "host": "grokipedia.com",
+          "exact": false
+        },
+        {
+          "host": "x.ai",
+          "exact": false
+        }
+      ],
+      "omitted": []
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "category": "AI services",
+      "source": "deepseek",
+      "domains": [
+        {
+          "host": "deepseek.com",
+          "exact": false
+        },
+        {
+          "host": "deepseeksvc.com",
+          "exact": false
+        }
+      ],
+      "omitted": []
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "category": "AI services",
+      "source": "github-copilot",
+      "domains": [
+        {
+          "host": "copilot-proxy.githubusercontent.com",
+          "exact": true
+        },
+        {
+          "host": "copilot-workspace.githubnext.com",
+          "exact": true
+        },
+        {
+          "host": "copilotprodattachments.blob.core.windows.net",
+          "exact": true
+        },
+        {
+          "host": "githubcopilot.com",
+          "exact": false
+        },
+        {
+          "host": "production-copilot-host-westus.webpubsub.azure.com",
+          "exact": true
+        }
+      ],
+      "omitted": [
+        "tracking: full:copilot-telemetry-service.githubusercontent.com",
+        "tracking: full:copilot-telemetry.githubusercontent.com"
+      ]
+    },
+    {
+      "id": "ai-international",
+      "name": "AI services (international, includes Copilot)",
+      "category": "AI services",
+      "source": "category-ai-!cn",
+      "domains": [
+        {
+          "host": "agentclientprotocol.com",
+          "exact": false
+        },
+        {
+          "host": "ai.google.dev",
+          "exact": true
+        },
+        {
+          "host": "ai.meta.com",
+          "exact": false
+        },
+        {
+          "host": "aicode.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "aida.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "aidemos.meta.com",
+          "exact": false
+        },
+        {
+          "host": "aisandbox-pa.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "aistudio.google.com",
+          "exact": false
+        },
+        {
+          "host": "alkalicore-pa.clients6.google.com",
+          "exact": true
+        },
+        {
+          "host": "alkalimakersuite-pa.clients6.google.com",
+          "exact": true
+        },
+        {
+          "host": "ant.dev",
+          "exact": false
+        },
+        {
+          "host": "anthropic.com",
+          "exact": false
+        },
+        {
+          "host": "anthropic.team",
+          "exact": false
+        },
+        {
+          "host": "antigravity-pa.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "antigravity-unleash.goog",
+          "exact": false
+        },
+        {
+          "host": "antigravity.google",
+          "exact": false
+        },
+        {
+          "host": "antigravity.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "antspace.dev",
+          "exact": false
+        },
+        {
+          "host": "anythingllm.com",
+          "exact": false
+        },
+        {
+          "host": "appsgenaiserver-pa.clients.google.com",
+          "exact": true
+        },
+        {
+          "host": "appsgenaiserver-pa.clients6.google.com",
+          "exact": true
+        },
+        {
+          "host": "appsgenaiserver-pa.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "arena.ai",
+          "exact": false
+        },
+        {
+          "host": "artificialanalysis.ai",
+          "exact": false
+        },
+        {
+          "host": "bard.google.com",
+          "exact": false
+        },
+        {
+          "host": "cerebras.ai",
+          "exact": false
+        },
+        {
+          "host": "chat.com",
+          "exact": false
+        },
+        {
+          "host": "chatbotclaude.com",
+          "exact": false
+        },
+        {
+          "host": "chatgpt.com",
+          "exact": false
+        },
+        {
+          "host": "chatgpt.livekit.cloud",
+          "exact": false
+        },
+        {
+          "host": "chutes.ai",
+          "exact": false
+        },
+        {
+          "host": "cici.com",
+          "exact": false
+        },
+        {
+          "host": "ciciai.com",
+          "exact": false
+        },
+        {
+          "host": "ciciaicdn.com",
+          "exact": false
+        },
+        {
+          "host": "clau.de",
+          "exact": false
+        },
+        {
+          "host": "claude.ai",
+          "exact": false
+        },
+        {
+          "host": "claude.com",
+          "exact": false
+        },
+        {
+          "host": "claude.dev",
+          "exact": false
+        },
+        {
+          "host": "claude.new",
+          "exact": false
+        },
+        {
+          "host": "claude.site",
+          "exact": false
+        },
+        {
+          "host": "claudeacademy.com",
+          "exact": false
+        },
+        {
+          "host": "claudemcpclient.com",
+          "exact": false
+        },
+        {
+          "host": "claudemcpcontent.com",
+          "exact": false
+        },
+        {
+          "host": "claudepages.dev",
+          "exact": false
+        },
+        {
+          "host": "claudestudio.com",
+          "exact": false
+        },
+        {
+          "host": "clawhub.ai",
+          "exact": false
+        },
+        {
+          "host": "cline.bot",
+          "exact": false
+        },
+        {
+          "host": "clipdrop.co",
+          "exact": false
+        },
+        {
+          "host": "cloudaicompanion.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "cloudcode-pa.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "codeium.com",
+          "exact": false
+        },
+        {
+          "host": "codeiumdata.com",
+          "exact": false
+        },
+        {
+          "host": "coderabbit.ai",
+          "exact": false
+        },
+        {
+          "host": "coderabbit.gallery.vsassets.io",
+          "exact": false
+        },
+        {
+          "host": "cohere.ai",
+          "exact": false
+        },
+        {
+          "host": "cohere.com",
+          "exact": false
+        },
+        {
+          "host": "comfy.org",
+          "exact": false
+        },
+        {
+          "host": "comfyci.org",
+          "exact": false
+        },
+        {
+          "host": "comfyregistry.org",
+          "exact": false
+        },
+        {
+          "host": "commandcode.ai",
+          "exact": false
+        },
+        {
+          "host": "context7.com",
+          "exact": false
+        },
+        {
+          "host": "copilot-proxy.githubusercontent.com",
+          "exact": true
+        },
+        {
+          "host": "copilot-stg.com",
+          "exact": false
+        },
+        {
+          "host": "copilot-workspace.githubnext.com",
+          "exact": true
+        },
+        {
+          "host": "copilot.cloud.microsoft",
+          "exact": false
+        },
+        {
+          "host": "copilot.com",
+          "exact": false
+        },
+        {
+          "host": "copilot.microsoft.com",
+          "exact": false
+        },
+        {
+          "host": "copilotprodattachments.blob.core.windows.net",
+          "exact": true
+        },
+        {
+          "host": "coze.com",
+          "exact": false
+        },
+        {
+          "host": "crewai.com",
+          "exact": false
+        },
+        {
+          "host": "crixet.com",
+          "exact": false
+        },
+        {
+          "host": "cursor-cdn.com",
+          "exact": false
+        },
+        {
+          "host": "cursor.com",
+          "exact": false
+        },
+        {
+          "host": "cursor.sh",
+          "exact": false
+        },
+        {
+          "host": "cursorapi.com",
+          "exact": false
+        },
+        {
+          "host": "cursorvm.com",
+          "exact": false
+        },
+        {
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "deepmind.com",
+          "exact": false
+        },
+        {
+          "host": "deepmind.google",
+          "exact": false
+        },
+        {
+          "host": "deepwiki.com",
+          "exact": false
+        },
+        {
+          "host": "deepwiki.org",
+          "exact": false
+        },
+        {
+          "host": "devin.ai",
+          "exact": false
+        },
+        {
+          "host": "diabrowser.com",
+          "exact": false
+        },
+        {
+          "host": "diabrowser.engineering",
+          "exact": false
+        },
+        {
+          "host": "dify.ai",
+          "exact": false
+        },
+        {
+          "host": "dola.com",
+          "exact": false
+        },
+        {
+          "host": "dreamgen.com",
+          "exact": false
+        },
+        {
+          "host": "duck.ai",
+          "exact": false
+        },
+        {
+          "host": "elevenlabs.com",
+          "exact": false
+        },
+        {
+          "host": "elevenlabs.io",
+          "exact": false
+        },
+        {
+          "host": "elevenlabsusercontent.com",
+          "exact": false
+        },
+        {
+          "host": "envato-static.com",
+          "exact": false
+        },
+        {
+          "host": "envato.com",
+          "exact": false
+        },
+        {
+          "host": "envatousercontent.com",
+          "exact": false
+        },
+        {
+          "host": "flow.google",
+          "exact": false
+        },
+        {
+          "host": "flow.google.com",
+          "exact": false
+        },
+        {
+          "host": "gateway.ai.cloudflare.com",
+          "exact": false
+        },
+        {
+          "host": "geller-pa.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "gemini.google",
+          "exact": false
+        },
+        {
+          "host": "gemini.google.com",
+          "exact": false
+        },
+        {
+          "host": "gemini.gstatic.com",
+          "exact": false
+        },
+        {
+          "host": "geminiweb-pa.clients.google.com",
+          "exact": true
+        },
+        {
+          "host": "geminiweb-pa.clients6.google.com",
+          "exact": true
+        },
+        {
+          "host": "gemma.ai",
+          "exact": false
+        },
+        {
+          "host": "generativeai.google",
+          "exact": false
+        },
+        {
+          "host": "generativelanguage.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "githubcopilot.com",
+          "exact": false
+        },
+        {
+          "host": "grazie.ai",
+          "exact": false
+        },
+        {
+          "host": "grazie.aws.intellij.net",
+          "exact": false
+        },
+        {
+          "host": "grok.com",
+          "exact": false
+        },
+        {
+          "host": "grok.x.com",
+          "exact": false
+        },
+        {
+          "host": "grokbot.com",
+          "exact": false
+        },
+        {
+          "host": "grokipedia.com",
+          "exact": false
+        },
+        {
+          "host": "groq.com",
+          "exact": false
+        },
+        {
+          "host": "h2o.ai",
+          "exact": false
+        },
+        {
+          "host": "hf.co",
+          "exact": false
+        },
+        {
+          "host": "host.livekit.cloud",
+          "exact": false
+        },
+        {
+          "host": "huggingface.co",
+          "exact": false
+        },
+        {
+          "host": "jasper.ai",
+          "exact": false
+        },
+        {
+          "host": "jetbrains.ai",
+          "exact": false
+        },
+        {
+          "host": "jules.google",
+          "exact": false
+        },
+        {
+          "host": "jules.google.com",
+          "exact": false
+        },
+        {
+          "host": "kimi.ai",
+          "exact": false
+        },
+        {
+          "host": "kiro.dev",
+          "exact": false
+        },
+        {
+          "host": "labs.google",
+          "exact": false
+        },
+        {
+          "host": "labs.google.com",
+          "exact": false
+        },
+        {
+          "host": "labstailwind.pa.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "langchain.com",
+          "exact": false
+        },
+        {
+          "host": "liveperson.net",
+          "exact": false
+        },
+        {
+          "host": "llama.com",
+          "exact": false
+        },
+        {
+          "host": "lmstudio.ai",
+          "exact": false
+        },
+        {
+          "host": "lovart.ai",
+          "exact": false
+        },
+        {
+          "host": "lpsnmedia.net",
+          "exact": false
+        },
+        {
+          "host": "magnific.com",
+          "exact": false
+        },
+        {
+          "host": "makersuite.google.com",
+          "exact": false
+        },
+        {
+          "host": "manus.im",
+          "exact": false
+        },
+        {
+          "host": "manuscdn.com",
+          "exact": false
+        },
+        {
+          "host": "marscode.com",
+          "exact": false
+        },
+        {
+          "host": "meta.ai",
+          "exact": false
+        },
+        {
+          "host": "metaaiusercontent.com",
+          "exact": false
+        },
+        {
+          "host": "metaaivm.com",
+          "exact": false
+        },
+        {
+          "host": "midjourney.com",
+          "exact": false
+        },
+        {
+          "host": "minimax.io",
+          "exact": false
+        },
+        {
+          "host": "mistral.ai",
+          "exact": false
+        },
+        {
+          "host": "moonshot.ai",
+          "exact": false
+        },
+        {
+          "host": "mozilla.ai",
+          "exact": false
+        },
+        {
+          "host": "muse.ai",
+          "exact": false
+        },
+        {
+          "host": "notebook.google",
+          "exact": false
+        },
+        {
+          "host": "notebook.google.com",
+          "exact": false
+        },
+        {
+          "host": "notebooklm-pa.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "notebooklm.google",
+          "exact": false
+        },
+        {
+          "host": "notebooklm.google.com",
+          "exact": false
+        },
+        {
+          "host": "notebooklm.googleapis.com",
+          "exact": true
+        },
+        {
+          "host": "notegpt.io",
+          "exact": false
+        },
+        {
+          "host": "nousresearch.com",
+          "exact": false
+        },
+        {
+          "host": "novelai.net",
+          "exact": false
+        },
+        {
+          "host": "oaistatic.com",
+          "exact": false
+        },
+        {
+          "host": "oaistatsig.com",
+          "exact": false
+        },
+        {
+          "host": "oaiusercontent.com",
+          "exact": false
+        },
+        {
+          "host": "ollama.com",
+          "exact": false
+        },
+        {
+          "host": "opal.google",
+          "exact": false
+        },
+        {
+          "host": "opal.google.com",
+          "exact": false
+        },
+        {
+          "host": "openai.com",
+          "exact": false
+        },
+        {
+          "host": "openai.com.cdn.cloudflare.net",
+          "exact": false
+        },
+        {
+          "host": "openai.org",
+          "exact": false
+        },
+        {
+          "host": "openaiapi-site.azureedge.net",
+          "exact": true
+        },
+        {
+          "host": "openaiassets.blob.core.windows.net",
+          "exact": true
+        },
+        {
+          "host": "openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net",
+          "exact": true
+        },
+        {
+          "host": "openaicom.imgix.net",
+          "exact": true
+        },
+        {
+          "host": "openaicomproductionae4b.blob.core.windows.net",
+          "exact": true
+        },
+        {
+          "host": "openaimerge.com",
+          "exact": false
+        },
+        {
+          "host": "openart.ai",
+          "exact": false
+        },
+        {
+          "host": "openclaw.ai",
+          "exact": false
+        },
+        {
+          "host": "opencode.ai",
+          "exact": false
+        },
+        {
+          "host": "openrouter.ai",
+          "exact": false
+        },
+        {
+          "host": "openspec.dev",
+          "exact": false
+        },
+        {
+          "host": "oystermercury.top",
+          "exact": false
+        },
+        {
+          "host": "perplexity.ai",
+          "exact": false
+        },
+        {
+          "host": "perplexity.com",
+          "exact": false
+        },
+        {
+          "host": "plannotator.ai",
+          "exact": false
+        },
+        {
+          "host": "poe.com",
+          "exact": false
+        },
+        {
+          "host": "poecdn.net",
+          "exact": false
+        },
+        {
+          "host": "ppl-ai-file-upload.s3.amazonaws.com",
+          "exact": true
+        },
+        {
+          "host": "pplx-res.cloudinary.com",
+          "exact": true
+        },
+        {
+          "host": "pplx.ai",
+          "exact": false
+        },
+        {
+          "host": "proactivebackend-pa.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "production-copilot-host-westus.webpubsub.azure.com",
+          "exact": true
+        },
+        {
+          "host": "production-openaicom-storage.azureedge.net",
+          "exact": true
+        },
+        {
+          "host": "qoder.com",
+          "exact": false
+        },
+        {
+          "host": "robinfrontend-pa.googleapis.com",
+          "exact": false
+        },
+        {
+          "host": "searchgpt.com",
+          "exact": false
+        },
+        {
+          "host": "servd-anthropic-website.b-cdn.net",
+          "exact": true
+        },
+        {
+          "host": "sider.ai",
+          "exact": false
+        },
+        {
+          "host": "sora.com",
+          "exact": false
+        },
+        {
+          "host": "spicywriter.com",
+          "exact": false
+        },
+        {
+          "host": "stitch.withgoogle.com",
+          "exact": false
+        },
+        {
+          "host": "syntx.ai",
+          "exact": false
+        },
+        {
+          "host": "talkai.info",
+          "exact": false
+        },
+        {
+          "host": "tapnow.ai",
+          "exact": false
+        },
+        {
+          "host": "themeforest.net",
+          "exact": false
+        },
+        {
+          "host": "trae.ai",
+          "exact": false
+        },
+        {
+          "host": "tripo3d.ai",
+          "exact": false
+        },
+        {
+          "host": "turn.livekit.cloud",
+          "exact": false
+        },
+        {
+          "host": "typesafe.ai",
+          "exact": false
+        },
+        {
+          "host": "vibes.ai",
+          "exact": false
+        },
+        {
+          "host": "webchannel-alkalimakersuite-pa.clients6.google.com",
+          "exact": true
+        },
+        {
+          "host": "windsurf.com",
+          "exact": false
+        },
+        {
+          "host": "x.ai",
+          "exact": false
+        },
+        {
+          "host": "youmind.ai",
+          "exact": false
+        },
+        {
+          "host": "youmind.com",
+          "exact": false
+        },
+        {
+          "host": "youmind.site",
+          "exact": false
+        }
+      ],
+      "omitted": [
+        "public-suffix: domain:ai.studio",
+        "public-suffix: domain:chatgpt.site",
+        "public-suffix: domain:claude.app",
+        "public-suffix: domain:claudeusercontent.com",
+        "public-suffix: domain:hf.space",
+        "public-suffix: domain:windsurf.build",
+        "tracking: full:browser-intake-datadoghq.com",
+        "tracking: full:copilot-telemetry-service.githubusercontent.com",
+        "tracking: full:copilot-telemetry.githubusercontent.com",
+        "tracking: full:http-intake.logs.us5.datadoghq.com",
+        "tracking: full:o1158394.ingest.us.sentry.io",
+        "tracking: full:o207216.ingest.sentry.io",
+        "tracking: full:o207216.ingest.us.sentry.io",
+        "tracking: full:o33249.ingest.sentry.io",
+        "tracking: full:o33249.ingest.us.sentry.io",
+        "tracking: full:openai.qualtrics.com",
+        "unsupported: regexp:^chatgpt-async-webps-prod-\\S+-\\d+\\.webpubsub\\.azure\\.com$"
+      ]
+    },
+    {
+      "id": "ai-cn",
+      "name": "AI services (China, includes Qwen)",
+      "category": "AI services",
+      "source": "category-ai-cn",
+      "domains": [
+        {
+          "host": "ai-indeed.com",
+          "exact": false
+        },
+        {
+          "host": "ai.zhaomi.cn",
+          "exact": true
+        },
+        {
+          "host": "aispeech.com",
+          "exact": false
+        },
+        {
+          "host": "antafu.com",
+          "exact": false
+        },
+        {
+          "host": "antaq.com",
+          "exact": false
+        },
+        {
+          "host": "aorizon.cn",
+          "exact": false
+        },
+        {
+          "host": "api-building.fun",
+          "exact": false
+        },
+        {
+          "host": "askdiandian.com",
+          "exact": false
+        },
+        {
+          "host": "baichuan-ai.com",
+          "exact": false
+        },
+        {
+          "host": "bigmodel.cn",
+          "exact": false
+        },
+        {
+          "host": "building.fun",
+          "exact": false
+        },
+        {
+          "host": "butterfly-static.cn",
+          "exact": false
+        },
+        {
+          "host": "butterflyai.cn",
+          "exact": false
+        },
+        {
+          "host": "chatglm.cn",
+          "exact": false
+        },
+        {
+          "host": "chatterfly.cn",
+          "exact": false
+        },
+        {
+          "host": "chatterfly.tencent.com",
+          "exact": false
+        },
+        {
+          "host": "chatterflycdn.com",
+          "exact": false
+        },
+        {
+          "host": "clawhub-mirror.com",
+          "exact": false
+        },
+        {
+          "host": "codebuddy.cn",
+          "exact": false
+        },
+        {
+          "host": "coze-dns-01.com",
+          "exact": false
+        },
+        {
+          "host": "coze.cn",
+          "exact": false
+        },
+        {
+          "host": "coze.email",
+          "exact": false
+        },
+        {
+          "host": "coze.site",
+          "exact": false
+        },
+        {
+          "host": "cozeapp.net",
+          "exact": false
+        },
+        {
+          "host": "cozebaas.cn",
+          "exact": false
+        },
+        {
+          "host": "cozebuild.com",
+          "exact": false
+        },
+        {
+          "host": "cozecdn.com",
+          "exact": false
+        },
+        {
+          "host": "cozedeploy.com",
+          "exact": false
+        },
+        {
+          "host": "cozefn.cn",
+          "exact": false
+        },
+        {
+          "host": "cozeide.cn",
+          "exact": false
+        },
+        {
+          "host": "cozesdk.com",
+          "exact": false
+        },
+        {
+          "host": "cozetest.cn",
+          "exact": false
+        },
+        {
+          "host": "cozetest2.cn",
+          "exact": false
+        },
+        {
+          "host": "cozetest3.cn",
+          "exact": false
+        },
+        {
+          "host": "cueme-api.quark.cn",
+          "exact": true
+        },
+        {
+          "host": "cueme.cn",
+          "exact": false
+        },
+        {
+          "host": "dbbuilding.fun",
+          "exact": false
+        },
+        {
+          "host": "deepseek.com",
+          "exact": false
+        },
+        {
+          "host": "deepseeksvc.com",
+          "exact": false
+        },
+        {
+          "host": "diandianlife.top",
+          "exact": false
+        },
+        {
+          "host": "doubao-dev.com",
+          "exact": false
+        },
+        {
+          "host": "doubao.com",
+          "exact": false
+        },
+        {
+          "host": "doubaoapps.com",
+          "exact": false
+        },
+        {
+          "host": "doubaocdn.com",
+          "exact": false
+        },
+        {
+          "host": "doudou.com",
+          "exact": false
+        },
+        {
+          "host": "dui.ai",
+          "exact": false
+        },
+        {
+          "host": "duiopen.com",
+          "exact": false
+        },
+        {
+          "host": "dumate.cn",
+          "exact": false
+        },
+        {
+          "host": "favonis.cloud",
+          "exact": false
+        },
+        {
+          "host": "favonis.com",
+          "exact": false
+        },
+        {
+          "host": "favonis.space",
+          "exact": false
+        },
+        {
+          "host": "faxingbao.com",
+          "exact": false
+        },
+        {
+          "host": "hailuoai.com",
+          "exact": false
+        },
+        {
+          "host": "happyhorse.cn",
+          "exact": false
+        },
+        {
+          "host": "happyshrimp.cn",
+          "exact": false
+        },
+        {
+          "host": "hi-butterfly.cn",
+          "exact": false
+        },
+        {
+          "host": "hunyuan.tencent.com",
+          "exact": false
+        },
+        {
+          "host": "instreet.com",
+          "exact": false
+        },
+        {
+          "host": "kakaxing.com",
+          "exact": false
+        },
+        {
+          "host": "kechuangai.com",
+          "exact": false
+        },
+        {
+          "host": "kimi.com",
+          "exact": false
+        },
+        {
+          "host": "kling-ai.com",
+          "exact": false
+        },
+        {
+          "host": "klingai.com",
+          "exact": false
+        },
+        {
+          "host": "liblib.art",
+          "exact": false
+        },
+        {
+          "host": "liblib.cloud",
+          "exact": false
+        },
+        {
+          "host": "liblib.tv",
+          "exact": false
+        },
+        {
+          "host": "linka2a.net",
+          "exact": false
+        },
+        {
+          "host": "maoxiangai.com",
+          "exact": false
+        },
+        {
+          "host": "marscode.cn",
+          "exact": false
+        },
+        {
+          "host": "marscode.com.cn",
+          "exact": false
+        },
+        {
+          "host": "mcbaas.work",
+          "exact": false
+        },
+        {
+          "host": "mcdemo.show",
+          "exact": false
+        },
+        {
+          "host": "mchost.guru",
+          "exact": false
+        },
+        {
+          "host": "mcprev.cn",
+          "exact": false
+        },
+        {
+          "host": "mcpworld.com",
+          "exact": false
+        },
+        {
+          "host": "meta.law",
+          "exact": false
+        },
+        {
+          "host": "metaso.cn",
+          "exact": false
+        },
+        {
+          "host": "miaibox.com",
+          "exact": false
+        },
+        {
+          "host": "miaoda.cn",
+          "exact": false
+        },
+        {
+          "host": "miaoyanai.com",
+          "exact": false
+        },
+        {
+          "host": "minimaxi.com",
+          "exact": false
+        },
+        {
+          "host": "moonshot.cn",
+          "exact": false
+        },
+        {
+          "host": "myparallelstory.com",
+          "exact": false
+        },
+        {
+          "host": "n.cn",
+          "exact": false
+        },
+        {
+          "host": "namiso.com",
+          "exact": false
+        },
+        {
+          "host": "nia-teams.com",
+          "exact": false
+        },
+        {
+          "host": "obriccloud.com",
+          "exact": false
+        },
+        {
+          "host": "obricclouddw.com",
+          "exact": false
+        },
+        {
+          "host": "oceancloudapi.com",
+          "exact": false
+        },
+        {
+          "host": "picpic-ai.cn",
+          "exact": false
+        },
+        {
+          "host": "pixeldance.com",
+          "exact": false
+        },
+        {
+          "host": "qianwen.aliyun.com",
+          "exact": false
+        },
+        {
+          "host": "qianwen.com",
+          "exact": false
+        },
+        {
+          "host": "qianwenai.com",
+          "exact": false
+        },
+        {
+          "host": "qwen.ai",
+          "exact": false
+        },
+        {
+          "host": "qwenlm.ai",
+          "exact": false
+        },
+        {
+          "host": "rwkv.cn",
+          "exact": false
+        },
+        {
+          "host": "rwkv.com",
+          "exact": false
+        },
+        {
+          "host": "safeskill.cn",
+          "exact": false
+        },
+        {
+          "host": "senseaudio.cn",
+          "exact": false
+        },
+        {
+          "host": "senseavatar.com",
+          "exact": false
+        },
+        {
+          "host": "sensecore.cn",
+          "exact": false
+        },
+        {
+          "host": "sensefoundry.cn",
+          "exact": false
+        },
+        {
+          "host": "sensenova.cn",
+          "exact": false
+        },
+        {
+          "host": "sensetime.com",
+          "exact": false
+        },
+        {
+          "host": "shunjing.xin",
+          "exact": false
+        },
+        {
+          "host": "skillhub.cn",
+          "exact": false
+        },
+        {
+          "host": "sleeplesshorizon.cn",
+          "exact": false
+        },
+        {
+          "host": "tapnow.top",
+          "exact": false
+        },
+        {
+          "host": "tcwqqdy.guru",
+          "exact": false
+        },
+        {
+          "host": "tiangong.cn",
+          "exact": false
+        },
+        {
+          "host": "tongyi.aliyun.com",
+          "exact": false
+        },
+        {
+          "host": "tongyi.com",
+          "exact": false
+        },
+        {
+          "host": "trae.cn",
+          "exact": false
+        },
+        {
+          "host": "trae.com.cn",
+          "exact": false
+        },
+        {
+          "host": "trae.guru",
+          "exact": false
+        },
+        {
+          "host": "workbuddy.cn",
+          "exact": false
+        },
+        {
+          "host": "workbuddy.host",
+          "exact": false
+        },
+        {
+          "host": "xiaoaiassist.com",
+          "exact": false
+        },
+        {
+          "host": "xiaohuanxiong.com",
+          "exact": false
+        },
+        {
+          "host": "xiaomimimo.com",
+          "exact": false
+        },
+        {
+          "host": "xiezuocat.com",
+          "exact": false
+        },
+        {
+          "host": "xinghuo.xfyun.cn",
+          "exact": false
+        },
+        {
+          "host": "xingyeai.com",
+          "exact": false
+        },
+        {
+          "host": "yiyan.baidu.com",
+          "exact": false
+        },
+        {
+          "host": "yoma.cn",
+          "exact": false
+        },
+        {
+          "host": "yuanbao.tencent.com",
+          "exact": false
+        },
+        {
+          "host": "yuanqi.tencent.com",
+          "exact": false
+        },
+        {
+          "host": "yzsgo.com",
+          "exact": false
+        },
+        {
+          "host": "z.ai",
+          "exact": false
+        },
+        {
+          "host": "zhiexa.com",
+          "exact": false
+        },
+        {
+          "host": "zhipuai.cn",
+          "exact": false
+        },
+        {
+          "host": "zhipucn.com",
+          "exact": false
+        }
+      ],
+      "omitted": []
+    }
+  ]
+}

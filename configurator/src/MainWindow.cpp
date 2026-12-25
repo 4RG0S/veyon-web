@@ -71,6 +71,10 @@ MainWindow::MainWindow( QWidget* parent ) :
 	{
 		page->connectWidgetsToProperties();
 		connect( page, &ConfigurationPage::widgetsChanged, this, &MainWindow::updateView );
+		connect( page, &ConfigurationPage::applyRequired, this, [this] {
+			m_applyPending = true;
+			updateConfigurationButtons();
+		} );
 	}
 
 	connect( ui->buttonBox, &QDialogButtonBox::clicked, this, &MainWindow::resetOrApply );
@@ -121,8 +125,8 @@ void MainWindow::reset( bool onlyUI )
 		page->resetWidgets();
 	}
 
-	ui->buttonBox->setEnabled( false );
 	m_configChanged = false;
+	updateConfigurationButtons();
 }
 
 
@@ -139,9 +143,14 @@ void MainWindow::apply()
 	ConfigurationManager configurationManager;
 	if (configurationManager.saveConfiguration())
 	{
-		if (configurationManager.applyConfiguration() == false)
+		const auto applied = configurationManager.applyConfiguration();
+		m_configChanged = false;
+		m_applyPending = !applied;
+		if (applied == false)
 		{
 			showError(configurationManager);
+			updateConfigurationButtons();
+			return;
 		}
 
 		const auto pages = findChildren<ConfigurationPage *>();
@@ -150,8 +159,7 @@ void MainWindow::apply()
 			page->applyConfiguration();
 		}
 
-		ui->buttonBox->setEnabled( false );
-		m_configChanged = false;
+		updateConfigurationButtons();
 	}
 	else
 	{
@@ -173,8 +181,16 @@ void MainWindow::resizeEvent( QResizeEvent* event )
 
 void MainWindow::configurationChanged()
 {
-	ui->buttonBox->setEnabled( true );
 	m_configChanged = true;
+	updateConfigurationButtons();
+}
+
+
+
+void MainWindow::updateConfigurationButtons()
+{
+	ui->buttonBox->button( QDialogButtonBox::Apply )->setEnabled( m_configChanged || m_applyPending );
+	ui->buttonBox->button( QDialogButtonBox::Reset )->setEnabled( m_configChanged );
 }
 
 
@@ -227,7 +243,7 @@ void MainWindow::saveSettingsToFile()
 		Configuration::JsonStore(Configuration::JsonStore::Scope::System, fileName).flush(&VeyonCore::config());
 
 		m_configChanged = configChangedPrevious;
-		ui->buttonBox->setEnabled( m_configChanged );
+		updateConfigurationButtons();
 	}
 }
 
@@ -370,10 +386,9 @@ void MainWindow::loadConfigurationPagePlugins()
 
 void MainWindow::closeEvent( QCloseEvent *closeEvent )
 {
-	if( m_configChanged &&
+	if( ( m_configChanged || m_applyPending ) &&
 		QMessageBox::question( this, tr( "Unsaved settings" ),
-							   tr( "There are unsaved settings. "
-								   "Quit anyway?" ),
+							   tr( "There are unsaved or unapplied changes. Quit anyway?" ),
 							   QMessageBox::Yes | QMessageBox::No ) !=
 		QMessageBox::Yes )
 	{

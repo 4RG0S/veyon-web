@@ -28,6 +28,7 @@
 
 #include "AccessBlockFeaturePlugin.h"
 #include "AccessBlockApplyDialog.h"
+#include "AccessBlockCatalog.h"
 #include "AccessBlockGroupSettings.h"
 #include "AccessBlockGroupsDialog.h"
 #include "BuiltinFeatures.h"
@@ -171,7 +172,21 @@ void AccessBlockFeaturePlugin::showBlockDialog( VeyonMasterInterface& master )
 		return;
 	}
 	const auto groupName = dialog.groupName();
-	sendBlockRequest( dialog.urls(), apps, connectedComputers, &groupName );
+	QString catalogError;
+	const auto urls = dialog.urls( &catalogError );
+	if( catalogError.isEmpty() )
+	{
+		catalogError = AccessBlockCatalog::limitError( urls, apps );
+	}
+	if( !catalogError.isEmpty() )
+	{
+		QMessageBox::warning( master.mainWindow(), tr("Block access"), catalogError );
+		return;
+	}
+	if( !sendBlockRequest( urls, apps, connectedComputers, &groupName ) )
+	{
+		return;
+	}
 	const auto groupId = dialog.groupId();
 	for( const auto& computer : connectedComputers )
 	{
@@ -216,7 +231,17 @@ bool AccessBlockFeaturePlugin::controlFeature( Feature::Uid featureUid, Operatio
 			profile.mergeUserTemplate( profileName );
 			AccessBlockUserConfiguration userConfig( &profile );
 			const AccessBlockGroupSettings settings( userConfig.groupSettings() );
-			defaultUrls = settings.commonUrls( m_configuration.blockedUrls() );
+			if( !arguments.contains( urlsKey ) )
+			{
+				QString catalogError;
+				defaultUrls = AccessBlockCatalog::instance().effectiveUrls(
+						settings.commonUrls( m_configuration.blockedUrls() ), settings.commonServices(), &catalogError );
+				if( !catalogError.isEmpty() )
+				{
+					vWarning() << "AccessBlock:" << catalogError;
+					return false;
+				}
+			}
 			defaultApps = settings.commonApps( m_configuration.blockedApps() );
 		}
 
@@ -250,6 +275,12 @@ bool AccessBlockFeaturePlugin::controlFeature( Feature::Uid featureUid, Operatio
 bool AccessBlockFeaturePlugin::sendBlockRequest( const QStringList& urls, const QStringList& apps,
 												const ComputerControlInterfaceList& computers, const QString* trackedGroup )
 {
+	const auto error = AccessBlockCatalog::limitError( urls, apps );
+	if( !error.isEmpty() )
+	{
+		vWarning() << "AccessBlock:" << error;
+		return false;
+	}
 	FeatureMessage request{m_accessBlockFeature.uid(), FeatureMessage::Command::Default};
 	request.addArgument( Argument::BlockedUrls, urls );
 	request.addArgument( Argument::BlockedApps, apps );

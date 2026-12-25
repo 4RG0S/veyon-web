@@ -31,6 +31,7 @@ private:
 	const QStringList m_legacyUrls;
 	const QStringList m_legacyApps;
 	QListWidget* const m_groups;
+	QListWidget* const m_services;
 	QPlainTextEdit* const m_urls;
 	QPlainTextEdit* const m_apps;
 	QPushButton* const m_rename;

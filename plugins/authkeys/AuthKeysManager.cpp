@@ -25,6 +25,8 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QRegularExpression>
+#include <QScopeGuard>
+#include <QTemporaryFile>
 
 #include "AuthKeysManager.h"
 #include "CommandLineIO.h"
@@ -214,17 +216,51 @@ bool AuthKeysManager::importKey( const QString& name, const QString& type, const
 		return false;
 	}
 
-	if( QFile::copy( inputFile, keyFileName ) == false )
+	QFile sourceKey( inputFile );
+	QTemporaryFile stagedKey( keyFileName + QStringLiteral(".import-XXXXXX") );
+	if( sourceKey.open( QIODevice::ReadOnly ) == false || stagedKey.open() == false )
 	{
 		m_resultMessage = tr( "Failed to write key file \"%1\"." ).arg( keyFileName ) + QLatin1Char(' ') + m_checkPermissions;
 		return false;
 	}
 
-	if( setKeyFilePermissions( name, type ) == false )
+	const auto stagedPath = stagedKey.fileName();
+	auto discardStagedKey = qScopeGuard( [this, &stagedKey, &stagedPath] {
+		if( stagedKey.remove() == false )
+		{
+			// Windows may require clearing the read-only attribute before deleting the file.
+			QFile::setPermissions( stagedPath, QFile::permissions( stagedPath ) | QFile::WriteUser );
+			if( QFile::remove( stagedPath ) == false )
+			{
+				m_resultMessage += QLatin1Char(' ') + tr( "Could not remove key file \"%1\"!" ).arg( stagedPath );
+			}
+		}
+	} );
+
+	const auto keyData = sourceKey.readAll();
+	if( sourceKey.error() != QFile::NoError || keyData.isEmpty() ||
+		stagedKey.write( keyData ) != keyData.size() || stagedKey.flush() == false )
+	{
+		m_resultMessage = tr( "Failed to write key file \"%1\"." ).arg( keyFileName ) + QLatin1Char(' ') + m_checkPermissions;
+		return false;
+	}
+
+	const auto permissionsSet = type == m_keyTypePrivate
+			? setPrivateKeyFilePermissions( stagedPath )
+			: setPublicKeyFilePermissions( stagedPath );
+	if( permissionsSet == false )
 	{
 		m_resultMessage = tr( "Failed to set permissions for key file \"%1\"!" ).arg( keyFileName ) + QLatin1Char(' ') + m_checkPermissions;
 		return false;
 	}
+
+	if( stagedKey.rename( keyFileName ) == false )
+	{
+		m_resultMessage = tr( "Failed to write key file \"%1\"." ).arg( keyFileName ) + QLatin1Char(' ') + m_checkPermissions;
+		return false;
+	}
+	stagedKey.setAutoRemove( false );
+	discardStagedKey.dismiss();
 
 	m_resultMessage = tr( "Key \"%1/%2\" has been imported successfully. Please check file permissions of \"%3\" "
 						  "in order to prevent unauthorized accesses." ).arg( name, type, keyFileName );
@@ -521,24 +557,6 @@ QString AuthKeysManager::keyFilePathFromType( const QString& name, const QString
 	}
 
 	return {};
-}
-
-
-
-bool AuthKeysManager::setKeyFilePermissions( const QString& name, const QString& type ) const
-{
-	const auto keyFilePath = keyFilePathFromType( name, type );
-
-	if( type == m_keyTypePrivate )
-	{
-		return setPrivateKeyFilePermissions( keyFilePath );
-	}
-	else if( type == m_keyTypePublic )
-	{
-		return setPublicKeyFilePermissions( keyFilePath );
-	}
-
-	return false;
 }
 
 

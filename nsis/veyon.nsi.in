@@ -169,6 +169,9 @@ File "veyon-worker.exe"
 File "*.dll"
 File "LICENSE.TXT"
 File "README.TXT"
+# AccessBlock catalog attribution, licenses and original PSL source
+SetOutPath "$INSTDIR\third-party\accessblock"
+File "third-party/accessblock/*"
 # plugins
 SetOutPath "$INSTDIR\plugins"
 File "plugins/*.dll"
@@ -308,6 +311,8 @@ RmDir /r "$INSTDIR\styles"
 RmDir /r "$INSTDIR\tls"
 RmDir /r "$INSTDIR\translations"
 RmDir /r "$INSTDIR\interception"
+RmDir /r "$INSTDIR\third-party\accessblock"
+RmDir "$INSTDIR\third-party"
 
 RmDir "$INSTDIR"
 

@@ -62,5 +62,6 @@ private:
 
 	QMap<Plugin::Uid, VncServerPluginInterface*> m_vncServerPluginInterfaces;
 	QWidget* m_vncServerPluginConfigurationWidget;
+	bool m_restartPending = false;
 
 };
