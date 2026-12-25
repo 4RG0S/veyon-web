@@ -75,13 +75,15 @@ void ServiceControl::stopService()
 
 
 
-void ServiceControl::restartService()
+bool ServiceControl::restartService()
 {
-	serviceControl(tr("Restarting %1").arg(m_displayName),
-				   QtConcurrent::run([this]() {
-		VeyonCore::platform().serviceFunctions().stop(m_name);
-		VeyonCore::platform().serviceFunctions().start(m_name);
-	}));
+	const auto operation = QtConcurrent::run([this]() {
+		auto& serviceFunctions = VeyonCore::platform().serviceFunctions();
+		return serviceFunctions.stop(m_name) && serviceFunctions.start(m_name) &&
+				serviceFunctions.isRunning(m_name);
+	});
+	serviceControl(tr("Restarting %1").arg(m_displayName), Operation(operation));
+	return operation.result();
 }
 
 

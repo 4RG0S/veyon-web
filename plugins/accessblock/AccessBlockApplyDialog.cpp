@@ -34,7 +34,6 @@ AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& 
 
 	QSet<QString> rememberedGroups;
 	bool hasNewTarget = false;
-	int connectedCount = 0;
 	for( const auto& computer : computers )
 	{
 		const auto& details = computer->computer();
@@ -43,7 +42,6 @@ AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& 
 		if( computer->state() == ComputerControlInterface::State::Connected )
 		{
 			targets->addItem( text );
-			++connectedCount;
 			const auto computerId = details.networkObjectUid().toString( QUuid::WithoutBraces );
 			const auto assignment = m_settings.assignments.value( computerId );
 			if( assignment.isString() )
@@ -101,9 +99,19 @@ AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& 
 	unblock->setAutoDefault( false );
 	connect( apply, &QPushButton::clicked, this, &QDialog::accept );
 	connect( unblock, &QPushButton::clicked, this, [this] { done( Unblock ); } );
-	unblock->setEnabled( connectedCount > 0 );
-
-	const auto updatePreview = [this, urlPreview, appPreview, ruleStatus, apply, connectedCount] {
+	const auto updatePreview = [this, urlPreview, appPreview, ruleStatus, apply, unblock, targets, computers] {
+		int connectedCount = 0;
+		for( int row = 0; row < computers.size(); ++row )
+		{
+			const auto& computer = computers.at( row );
+			const auto& details = computer->computer();
+			const auto name = computer->computerName();
+			const auto text = details.location().isEmpty() ? name : QStringLiteral("%1 / %2").arg( details.location(), name );
+			const bool connected = computer->state() == ComputerControlInterface::State::Connected;
+			targets->item( row )->setText( connected ? text : tr("%1 (offline)").arg( text ) );
+			connectedCount += connected;
+		}
+		unblock->setEnabled( connectedCount > 0 );
 		QString error;
 		const auto effectiveUrls = urls( &error );
 		const auto effectiveApps = apps();
@@ -119,6 +127,10 @@ AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& 
 						   ( effectiveUrls.isEmpty() == false || effectiveApps.isEmpty() == false ) );
 	};
 	connect( m_group, QOverload<int>::of( &QComboBox::currentIndexChanged ), this, updatePreview );
+	for( const auto& computer : computers )
+	{
+		connect( computer.data(), &ComputerControlInterface::stateChanged, this, updatePreview );
+	}
 	updatePreview();
 }
 

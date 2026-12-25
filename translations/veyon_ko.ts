@@ -2,6 +2,10 @@
 <context>
     <name>AccessBlockApplyDialog</name>
     <message>
+        <source>%1 / %2 URL rules, %3 application rules. Existing browser policies on the target may reduce available capacity.</source>
+        <translation>URL 규칙 %1 / %2개, 앱 규칙 %3개. 대상 PC의 기존 브라우저 정책에 따라 추가할 수 있는 규칙 수가 줄어들 수 있습니다.</translation>
+    </message>
+    <message>
         <source>Block</source>
         <translation>차단</translation>
     </message>
@@ -43,6 +47,25 @@
     </message>
 </context>
 <context>
+    <name>AccessBlockCatalog</name>
+    <message>
+        <source>The bundled service catalog is missing or invalid.</source>
+        <translation>내장 서비스 목록이 없거나 올바르지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Unknown service in the saved block group: %1</source>
+        <translation>저장된 차단 그룹에 알 수 없는 서비스가 있습니다: %1</translation>
+    </message>
+    <message>
+        <source>This selection produces %1 URL rules (maximum %2). Select fewer services or remove manual rules.</source>
+        <translation>선택한 항목의 URL 규칙은 %1개입니다(최대 %2개). 서비스 선택을 줄이거나 직접 입력한 규칙을 삭제하십시오.</translation>
+    </message>
+    <message>
+        <source>This selection produces %1 application rules (maximum %2).</source>
+        <translation>선택한 항목의 앱 규칙은 %1개입니다(최대 %2개).</translation>
+    </message>
+</context>
+<context>
     <name>AccessBlockFeaturePlugin</name>
     <message>
         <source>Block access</source>
@@ -79,6 +102,38 @@
 </context>
 <context>
     <name>AccessBlockGroupsDialog</name>
+    <message>
+        <source>AI services</source>
+        <translation>AI 서비스</translation>
+    </message>
+    <message>
+        <source>Search and portals</source>
+        <translation>검색 및 포털</translation>
+    </message>
+    <message>
+        <source>%1 / %2 (%3 rules)</source>
+        <translation>%1 / %2 (규칙 %3개)</translation>
+    </message>
+    <message>
+        <source>Source: %1
+Omitted entries: %2 (unsupported patterns, tracking or public suffixes).
+Service lists may include other products from the same provider.</source>
+        <translation>출처: %1
+제외된 항목: %2개(지원하지 않는 패턴, 추적 또는 공용 접미사).
+서비스 목록에 같은 제공업체의 다른 제품이 포함될 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Unavailable service: %1</source>
+        <translation>사용할 수 없는 서비스: %1</translation>
+    </message>
+    <message>
+        <source>Services (Chrome / Edge)</source>
+        <translation>서비스 (Chrome / Edge)</translation>
+    </message>
+    <message>
+        <source>Service selections expand automatically into HTTP/HTTPS rules. Review the combined list before applying. Catalog: %1</source>
+        <translation>선택한 서비스는 HTTP/HTTPS 규칙으로 자동 변환됩니다. 적용하기 전에 통합 목록을 확인하십시오. 목록 버전: %1</translation>
+    </message>
     <message>
         <source>Block groups</source>
         <translation>차단 그룹</translation>
@@ -3547,8 +3602,8 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>저장되지 않은 설정</translation>
     </message>
     <message>
-        <source>There are unsaved settings. Quit anyway?</source>
-        <translation>저장하지 않은 설정이 있습니다. 종료하시겠습니까?</translation>
+        <source>There are unsaved or unapplied changes. Quit anyway?</source>
+        <translation>저장하거나 적용하지 않은 변경 사항이 있습니다. 종료하시겠습니까?</translation>
     </message>
     <message>
         <source>Insufficient privileges</source>
@@ -4569,6 +4624,10 @@ Typically this is required to support terminal servers.</source>
     <message>
         <source>All settings were saved successfully. In order to take effect the Veyon service needs to be restarted. Restart it now?</source>
         <translation>설정을 저장했습니다. 설정을 적용하려면 Veyon 서비스를 다시 시작해야 합니다. 지금 다시 시작하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Could not restart the Veyon Service. Start the service and apply the changes again.</source>
+        <translation>Veyon 서비스를 다시 시작하지 못했습니다. 서비스를 시작한 다음 변경 사항을 다시 적용하십시오.</translation>
     </message>
     <message>
         <source>Running</source>

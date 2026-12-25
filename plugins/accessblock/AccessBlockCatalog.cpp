@@ -8,15 +8,6 @@
 #include <QRegularExpression>
 #include <QSet>
 
-namespace
-{
-QString catalogTr( const char* text )
-{
-	return QCoreApplication::translate( "AccessBlockCatalog", text );
-}
-}
-
-
 const AccessBlockCatalog& AccessBlockCatalog::instance()
 {
 	static const AccessBlockCatalog catalog;
@@ -30,7 +21,7 @@ AccessBlockCatalog::AccessBlockCatalog()
 	const auto document = file.open( QIODevice::ReadOnly ) ? QJsonDocument::fromJson( file.readAll() ) : QJsonDocument{};
 	const auto root = document.object();
 	const auto services = root.value( QStringLiteral("services") ).toArray();
-	m_error = catalogTr( "The bundled service catalog is missing or invalid." );
+	m_error = QCoreApplication::translate( "AccessBlockCatalog", "The bundled service catalog is missing or invalid." );
 	if( root.value( QStringLiteral("schema") ).toInt() != 1 || services.isEmpty() )
 	{
 		return;
@@ -69,6 +60,11 @@ AccessBlockCatalog::AccessBlockCatalog()
 
 QStringList AccessBlockCatalog::urls( const QStringList& serviceIds, QString* error ) const
 {
+	QString localError;
+	if( error == nullptr )
+	{
+		error = &localError;
+	}
 	error->clear();
 	if( serviceIds.isEmpty() )
 	{
@@ -102,7 +98,7 @@ QStringList AccessBlockCatalog::urls( const QStringList& serviceIds, QString* er
 		}
 		if( !found )
 		{
-			*error = catalogTr( "Unknown service in the saved block group: %1" ).arg( id );
+			*error = QCoreApplication::translate( "AccessBlockCatalog", "Unknown service in the saved block group: %1" ).arg( id );
 			return {};
 		}
 	}
@@ -143,6 +139,11 @@ QStringList AccessBlockCatalog::urls( const QStringList& serviceIds, QString* er
 
 QStringList AccessBlockCatalog::effectiveUrls( const QStringList& manualUrls, const QStringList& serviceIds, QString* error ) const
 {
+	QString localError;
+	if( error == nullptr )
+	{
+		error = &localError;
+	}
 	const auto generated = urls( serviceIds, error );
 	if( !error->isEmpty() )
 	{
@@ -156,12 +157,12 @@ QString AccessBlockCatalog::limitError( const QStringList& urls, const QStringLi
 {
 	if( urls.size() > MaximumUrls )
 	{
-		return catalogTr( "This selection produces %1 URL rules (maximum %2). Select fewer services or remove manual rules." )
+		return QCoreApplication::translate( "AccessBlockCatalog", "This selection produces %1 URL rules (maximum %2). Select fewer services or remove manual rules." )
 				.arg( urls.size() ).arg( MaximumUrls );
 	}
 	if( apps.size() > MaximumApps )
 	{
-		return catalogTr( "This selection produces %1 application rules (maximum %2)." ).arg( apps.size() ).arg( MaximumApps );
+		return QCoreApplication::translate( "AccessBlockCatalog", "This selection produces %1 application rules (maximum %2)." ).arg( apps.size() ).arg( MaximumApps );
 	}
 	return {};
 }

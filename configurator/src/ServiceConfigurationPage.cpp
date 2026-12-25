@@ -86,15 +86,27 @@ void ServiceConfigurationPage::applyConfiguration()
 {
 	VeyonServiceControl serviceControl(this);
 
-	if (serviceControl.isServiceRunning() &&
-		QMessageBox::question(this, tr("Restart Veyon Service"),
+	if (serviceControl.isServiceRunning() == false && m_restartPending == false)
+	{
+		return;
+	}
+
+	m_restartPending = true;
+	if (QMessageBox::question(this, tr("Restart Veyon Service"),
 			tr("All settings were saved successfully. In order to take "
 			   "effect the Veyon service needs to be restarted. "
 			   "Restart it now?"),
 			QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes) == QMessageBox::Yes)
 	{
-		serviceControl.restartService();
+		if (serviceControl.restartService())
+		{
+			m_restartPending = false;
+			return;
+		}
+		QMessageBox::critical(this, tr("Restart Veyon Service"),
+							 tr("Could not restart the Veyon Service. Start the service and apply the changes again."));
 	}
+	Q_EMIT applyRequired();
 }
 
 

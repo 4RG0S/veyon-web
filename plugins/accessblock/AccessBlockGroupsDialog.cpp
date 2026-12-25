@@ -57,8 +57,11 @@ AccessBlockGroupsDialog::AccessBlockGroupsDialog( const QJsonObject& settings, c
 		const auto service = value.toObject();
 		const auto id = service.value( QStringLiteral("id") ).toString();
 		knownIds.append( id );
+		const auto category = service.value( QStringLiteral("category") ).toString();
+		const auto categoryName = category == QStringLiteral("AI services") ? tr("AI services") :
+				category == QStringLiteral("Search and portals") ? tr("Search and portals") : category;
 		auto* item = new QListWidgetItem( tr("%1 / %2 (%3 rules)")
-				.arg( service.value( QStringLiteral("category") ).toString(), service.value( QStringLiteral("name") ).toString() )
+				.arg( categoryName, service.value( QStringLiteral("name") ).toString() )
 				.arg( service.value( QStringLiteral("domains") ).toArray().size() * 2 ), m_services );
 		item->setData( Qt::UserRole, id );
 		item->setCheckState( Qt::Unchecked );

@@ -144,9 +144,13 @@ void MainWindow::apply()
 	if (configurationManager.saveConfiguration())
 	{
 		const auto applied = configurationManager.applyConfiguration();
+		m_configChanged = false;
+		m_applyPending = !applied;
 		if (applied == false)
 		{
 			showError(configurationManager);
+			updateConfigurationButtons();
+			return;
 		}
 
 		const auto pages = findChildren<ConfigurationPage *>();
@@ -155,11 +159,6 @@ void MainWindow::apply()
 			page->applyConfiguration();
 		}
 
-		m_configChanged = false;
-		if (applied)
-		{
-			m_applyPending = false;
-		}
 		updateConfigurationButtons();
 	}
 	else
@@ -387,10 +386,9 @@ void MainWindow::loadConfigurationPagePlugins()
 
 void MainWindow::closeEvent( QCloseEvent *closeEvent )
 {
-	if( m_configChanged &&
+	if( ( m_configChanged || m_applyPending ) &&
 		QMessageBox::question( this, tr( "Unsaved settings" ),
-							   tr( "There are unsaved settings. "
-								   "Quit anyway?" ),
+							   tr( "There are unsaved or unapplied changes. Quit anyway?" ),
 							   QMessageBox::Yes | QMessageBox::No ) !=
 		QMessageBox::Yes )
 	{

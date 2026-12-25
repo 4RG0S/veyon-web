@@ -49,6 +49,25 @@ private Q_SLOTS:
 		QVERIFY( google.contains( QStringLiteral("https://google.com") ) );
 	}
 
+	void directServiceEndpoints()
+	{
+		QString error;
+		const auto& catalog = AccessBlockCatalog::instance();
+		const auto google = catalog.urls( {QStringLiteral("google-search")}, &error );
+		for( const auto& domain : {"google.com", "google.co.kr", "google.co.jp", "google.co.uk"} )
+		{
+			QVERIFY( google.contains( QStringLiteral("https://") + QString::fromLatin1( domain ) ) );
+		}
+		const auto claude = catalog.urls( {QStringLiteral("claude")}, &error );
+		QVERIFY( claude.contains( QStringLiteral("https://claude.ai") ) );
+		QVERIFY( claude.contains( QStringLiteral("https://claude.com") ) );
+		QVERIFY( claude.contains( QStringLiteral("https://anthropic.com") ) );
+		const auto openai = catalog.urls( {QStringLiteral("openai")}, &error );
+		QVERIFY( openai.contains( QStringLiteral("https://openai.com") ) );
+		QVERIFY( openai.contains( QStringLiteral("https://chatgpt.com") ) );
+		QVERIFY( error.isEmpty() );
+	}
+
 	void manualRulesAndUnknownIds()
 	{
 		QString error;
@@ -80,6 +99,16 @@ private Q_SLOTS:
 		QVERIFY( AccessBlockCatalog::limitError( {}, rules ).isEmpty() );
 		rules.append( QStringLiteral("overflow.exe") );
 		QVERIFY( !AccessBlockCatalog::limitError( {}, rules ).isEmpty() );
+	}
+
+	void nullErrorPointers()
+	{
+		const auto& catalog = AccessBlockCatalog::instance();
+		QVERIFY( !catalog.urls( {QStringLiteral("openai")}, nullptr ).isEmpty() );
+		QVERIFY( catalog.urls( {QStringLiteral("missing")}, nullptr ).isEmpty() );
+		const QStringList manual{QStringLiteral("example.com")};
+		QCOMPARE( catalog.effectiveUrls( manual, {}, nullptr ), manual );
+		QVERIFY( catalog.effectiveUrls( manual, {QStringLiteral("missing")}, nullptr ).isEmpty() );
 	}
 
 	void legacySettingsAndServicePersistence()
