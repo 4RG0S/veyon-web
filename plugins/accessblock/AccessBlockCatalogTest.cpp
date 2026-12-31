@@ -95,6 +95,31 @@ private Q_SLOTS:
 		QVERIFY( error.contains( QStringLiteral("missing") ) );
 	}
 
+	void retiredServicesMigrateWithoutBlockingExistingGroups()
+	{
+		QString error;
+		const auto& catalog = AccessBlockCatalog::instance();
+		// Common rule had retired "duckduckgo", group has "openai" -> still succeeds cleanly.
+		const auto combined = catalog.urls( {QStringLiteral("duckduckgo"), QStringLiteral("openai")}, &error );
+		QVERIFY2( error.isEmpty(), qPrintable( error ) );
+		QCOMPARE( combined, catalog.urls( {QStringLiteral("openai")}, &error ) );
+		// Retired broad AI bundles expand to the retained individual AI services.
+		const auto aiIntl = catalog.urls( {QStringLiteral("ai-international")}, &error );
+		QVERIFY2( error.isEmpty(), qPrintable( error ) );
+		QVERIFY( aiIntl.contains( QStringLiteral("https://chatgpt.com") ) );
+		QVERIFY( aiIntl.contains( QStringLiteral("https://claude.ai") ) );
+		const auto aiCn = catalog.urls( {QStringLiteral("ai-cn")}, &error );
+		QVERIFY2( error.isEmpty(), qPrintable( error ) );
+		QCOMPARE( aiCn, catalog.urls( {QStringLiteral("deepseek")}, &error ) );
+		// Dialog cleans up retired IDs without displaying them as unavailable services.
+		AccessBlockGroupSettings settings( QJsonObject{} );
+		settings.setCommonServices( {QStringLiteral("duckduckgo"), QStringLiteral("ai-cn")} );
+		AccessBlockGroupsDialog dialog( settings.toJson(), {}, {}, nullptr );
+		dialog.findChild<QDialogButtonBox*>()->button( QDialogButtonBox::Save )->click();
+		const AccessBlockGroupSettings saved( dialog.settings() );
+		QCOMPARE( saved.commonServices(), QStringList{QStringLiteral("deepseek")} );
+	}
+
 	void limits()
 	{
 		QStringList rules;

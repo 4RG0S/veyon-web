@@ -73,5 +73,21 @@
       "category": "AI services",
       "source": "github-copilot"
     }
-  ]
+  ],
+  "retired": {
+    "duckduckgo": [],
+    "yahoo": [],
+    "baidu": [],
+    "ai-international": [
+      "gemini",
+      "openai",
+      "claude",
+      "perplexity",
+      "grok",
+      "github-copilot"
+    ],
+    "ai-cn": [
+      "deepseek"
+    ]
+  }
 }

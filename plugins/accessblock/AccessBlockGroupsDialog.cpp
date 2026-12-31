@@ -96,10 +96,10 @@ AccessBlockGroupsDialog::AccessBlockGroupsDialog( const QJsonObject& settings, c
 		m_serviceItems.append( item );
 	}
 	// Preserve unavailable IDs from a newer/different catalog so they cannot silently disappear on Save.
-	auto savedIds = m_settings.commonServices();
+	auto savedIds = catalog.resolveServiceIds( m_settings.commonServices() );
 	for( const auto& group : m_settings.groups )
 	{
-		savedIds.append( AccessBlockGroupSettings::rules( group.toObject().value( QStringLiteral("services") ) ) );
+		savedIds.append( catalog.resolveServiceIds( AccessBlockGroupSettings::rules( group.toObject().value( QStringLiteral("services") ) ) ) );
 	}
 	for( const auto& id : AccessBlockGroupSettings::uniqueRules( savedIds ) )
 	{
@@ -243,7 +243,8 @@ void AccessBlockGroupsDialog::selectGroup( QListWidgetItem* current, QListWidget
 	const auto groupId = current ? current->data( Qt::UserRole ).toString() : QString();
 	const bool common = groupId.isEmpty();
 	const auto group = m_settings.groups.value( groupId ).toObject();
-	const auto services = common ? m_settings.commonServices() : AccessBlockGroupSettings::rules( group.value( QStringLiteral("services") ) );
+	const auto services = AccessBlockCatalog::instance().resolveServiceIds(
+			common ? m_settings.commonServices() : AccessBlockGroupSettings::rules( group.value( QStringLiteral("services") ) ) );
 	{
 		const QSignalBlocker blocker( m_services );
 		for( auto* item : std::as_const( m_serviceItems ) )

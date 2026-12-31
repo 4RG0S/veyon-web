@@ -100,6 +100,17 @@ class GeneratorTest(unittest.TestCase):
         self.assertIn("Permission is hereby granted", (data / "LICENSE.domain-list-community").read_text())
         self.assertIn("Mozilla Public License", (data / "LICENSE.MPL-2.0").read_text())
 
+    def test_retired_service_validation(self):
+        psl = b"com\n"
+        base = {"dlc": {}, "psl": {"sha256": hashlib.sha256(psl).hexdigest()},
+                "services": [{"id": "openai", "source": "openai"}]}
+        files = {"openai": "openai.com\n"}
+        compiled = catalog.compile_catalog({**base, "retired": {"duckduckgo": [], "ai-international": ["openai"]}}, files, psl)
+        self.assertEqual(compiled["retired"], {"ai-international": ["openai"], "duckduckgo": []})
+        for bad_retired in ({"openai": []}, {"legacy": ["missing"]}):
+            with self.subTest(bad_retired=bad_retired), self.assertRaises(ValueError):
+                catalog.compile_catalog({**base, "retired": bad_retired}, files, psl)
+
 
 if __name__ == "__main__":
     unittest.main()

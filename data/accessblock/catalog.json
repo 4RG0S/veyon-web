@@ -1744,5 +1744,21 @@
         "tracking: full:copilot-telemetry.githubusercontent.com"
       ]
     }
-  ]
+  ],
+  "retired": {
+    "ai-cn": [
+      "deepseek"
+    ],
+    "ai-international": [
+      "gemini",
+      "openai",
+      "claude",
+      "perplexity",
+      "grok",
+      "github-copilot"
+    ],
+    "baidu": [],
+    "duckduckgo": [],
+    "yahoo": []
+  }
 }

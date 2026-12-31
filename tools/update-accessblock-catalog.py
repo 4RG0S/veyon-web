@@ -161,8 +161,18 @@ def compile_catalog(config, files, psl_bytes):
         if not compiled:
             raise ValueError(f"Empty service: {service['id']}")
         services.append({**service, "domains": compiled, "omitted": sorted(omitted)})
-    return {"schema": 1, "sources": {"dlc": config["dlc"], "psl": config["psl"]},
-            "services": services}
+    retired = {}
+    for old_id, replacements in sorted(config.get("retired", {}).items()):
+        if not old_id or old_id in identifiers:
+            raise ValueError(f"Invalid retired service ID: {old_id!r}")
+        if not isinstance(replacements, list) or any(target not in identifiers for target in replacements):
+            raise ValueError(f"Invalid retired replacement for {old_id!r}: {replacements!r}")
+        retired[old_id] = list(dict.fromkeys(replacements))
+    result = {"schema": 1, "sources": {"dlc": config["dlc"], "psl": config["psl"]},
+              "services": services}
+    if retired:
+        result["retired"] = retired
+    return result
 
 
 def source_files(config, directory=None, archive=None):
