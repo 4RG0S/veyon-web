@@ -115,6 +115,26 @@ public:
 		return m_location;
 	}
 
+	void setLocationUid( NetworkObject::Uid locationUid )
+	{
+		m_locationUid = locationUid;
+	}
+
+	NetworkObject::Uid locationUid() const
+	{
+		return m_locationUid;
+	}
+
+	void setLocationPath( const QString& locationPath )
+	{
+		m_locationPath = locationPath;
+	}
+
+	const QString& locationPath() const
+	{
+		return m_locationPath;
+	}
+
 private:
 	NetworkObject::Uid m_networkObjectUid;
 	QString m_displayName;
@@ -122,6 +142,8 @@ private:
 	QHostAddress m_hostAddress;
 	QString m_macAddress;
 	QString m_location;
+	NetworkObject::Uid m_locationUid;
+	QString m_locationPath;
 };
 
 using ComputerList = QVector<Computer>;

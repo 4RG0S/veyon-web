@@ -523,11 +523,26 @@ ComputerList ComputerManager::selectedComputers(const QModelIndex& parent) const
 		}
 		else if( objectType == NetworkObject::Type::Host )
 		{
-			computers += Computer( model->data( entryIndex, NetworkObjectModel::UidRole ).toUuid(),
-								   model->data( entryIndex, NetworkObjectModel::NameRole ).toString(),
-								   model->data( entryIndex, NetworkObjectModel::HostAddressRole ).toString(),
-								   model->data( entryIndex, NetworkObjectModel::MacAddressRole ).toString(),
-								   model->data( parent, NetworkObjectModel::NameRole ).toString() );
+			Computer computer( model->data( entryIndex, NetworkObjectModel::UidRole ).toUuid(),
+							   model->data( entryIndex, NetworkObjectModel::NameRole ).toString(),
+							   model->data( entryIndex, NetworkObjectModel::HostAddressRole ).toString(),
+							   model->data( entryIndex, NetworkObjectModel::MacAddressRole ).toString(),
+							   model->data( parent, NetworkObjectModel::NameRole ).toString() );
+			if( parent.isValid() )
+			{
+				QStringList locationSegments;
+				for( QModelIndex ancestor = parent; ancestor.isValid(); ancestor = ancestor.parent() )
+				{
+					const auto segment = model->data( ancestor, NetworkObjectModel::NameRole ).toString().trimmed();
+					if( segment.isEmpty() == false )
+					{
+						locationSegments.prepend( segment );
+					}
+				}
+				computer.setLocationUid( model->data( parent, NetworkObjectModel::UidRole ).toUuid() );
+				computer.setLocationPath( locationSegments.join( QStringLiteral(" / ") ) );
+			}
+			computers += computer;
 		}
 	}
 

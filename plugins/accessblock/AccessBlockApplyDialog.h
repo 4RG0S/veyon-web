@@ -26,7 +26,13 @@ public:
 		bool online = false;
 		bool preselected = false;
 		QString statusText;
+		QString locationKey;
 	};
+
+	static QString formatBlockStatus( bool connected, bool showStatus,
+									  const ComputerControlInterface::AccessBlockStatus& status,
+									  const QString& confirmedGroup,
+									  const ComputerControlInterface::AccessBlockRequest& request );
 
 	AccessBlockApplyDialog( const AccessBlockGroupSettings& settings, const QStringList& commonUrls,
 							const QStringList& commonApps, const ComputerControlInterfaceList& computers,

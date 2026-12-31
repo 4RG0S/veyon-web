@@ -3,6 +3,7 @@
 
 #include <QFormLayout>
 #include <QHBoxLayout>
+#include <QHash>
 #include <QLabel>
 #include <QListWidget>
 #include <QMap>
@@ -17,31 +18,16 @@ namespace
 {
 QString computerBlockStatusText( const ComputerControlInterface::Pointer& computer )
 {
-	if( !computer || computer->state() != ComputerControlInterface::State::Connected )
+	if( !computer )
 	{
 		return {};
 	}
-	if( computer->showAccessBlockStatus() )
-	{
-		const auto& status = computer->accessBlockStatus();
-		if( !status.active && status.browserEnforcementUnconfirmed != true )
-		{
-			return AccessBlockApplyDialog::tr("Not blocked");
-		}
-		const auto group = computer->accessBlockStatusGroup();
-		return group.isEmpty() ? AccessBlockApplyDialog::tr("Blocked") : group;
-	}
-	const auto& request = computer->accessBlockRequest();
-	if( request.time.isValid() && request.group.isEmpty() == false )
-	{
-		using Delivery = ComputerControlInterface::AccessBlockRequest::Delivery;
-		if( request.delivery == Delivery::Failed || request.delivery == Delivery::Rejected )
-		{
-			return AccessBlockApplyDialog::tr("%1 (failed)").arg( request.group );
-		}
-		return request.group;
-	}
-	return AccessBlockApplyDialog::tr("Not blocked");
+	return AccessBlockApplyDialog::formatBlockStatus(
+			computer->state() == ComputerControlInterface::State::Connected,
+			computer->showAccessBlockStatus(),
+			computer->accessBlockStatus(),
+			computer->accessBlockStatusGroup(),
+			computer->accessBlockRequest() );
 }
 
 QList<AccessBlockApplyDialog::Target> buildTargets( const ComputerControlInterfaceList& computers,
@@ -61,17 +47,74 @@ QList<AccessBlockApplyDialog::Target> buildTargets( const ComputerControlInterfa
 	for( const auto& computer : computers )
 	{
 		const auto& details = computer->computer();
+		const auto locationLabel = details.locationPath().isEmpty()
+				? details.location().trimmed()
+				: details.locationPath().trimmed();
+		const auto locationKey = details.locationUid().isNull()
+				? locationLabel
+				: details.locationUid().toString( QUuid::WithoutBraces );
 		result.append( {
 			details.networkObjectUid().toString( QUuid::WithoutBraces ),
-			details.location().trimmed(),
+			locationLabel,
 			computer->computerName(),
 			computer->state() == ComputerControlInterface::State::Connected,
 			preselectedSet.contains( computer.data() ),
-			computerBlockStatusText( computer )
+			computerBlockStatusText( computer ),
+			locationKey
 		} );
 	}
 	return result;
 }
+}
+
+
+QString AccessBlockApplyDialog::formatBlockStatus( bool connected, bool showStatus,
+												   const ComputerControlInterface::AccessBlockStatus& status,
+												   const QString& confirmedGroup,
+												   const ComputerControlInterface::AccessBlockRequest& request )
+{
+	if( !connected )
+	{
+		return {};
+	}
+	const bool statusKnown = status.revision.isNull() == false;
+	const bool statusActive = statusKnown && ( status.active || status.browserEnforcementUnconfirmed == true );
+	const auto activeLabel = confirmedGroup.isEmpty() ? tr("Blocked") : confirmedGroup;
+	if( showStatus )
+	{
+		return statusActive ? activeLabel : tr("Not blocked");
+	}
+	if( request.time.isValid() )
+	{
+		using Delivery = ComputerControlInterface::AccessBlockRequest::Delivery;
+		const bool clearing = request.group.isEmpty();
+		const bool failed = request.delivery == Delivery::Failed || request.delivery == Delivery::Rejected;
+		const bool pending = request.delivery == Delivery::Queued ||
+							 request.delivery == Delivery::Sent ||
+							 request.delivery == Delivery::Unverified;
+		if( clearing )
+		{
+			if( failed )
+			{
+				return statusActive ? tr("%1 (unblock failed)").arg( activeLabel ) : tr("Unblock failed");
+			}
+			if( pending )
+			{
+				return statusActive ? tr("%1 (unblock unconfirmed)").arg( activeLabel ) : tr("Unblock unconfirmed");
+			}
+			return statusActive ? activeLabel : tr("Not blocked");
+		}
+		if( failed )
+		{
+			return statusActive ? tr("%1 (apply failed)").arg( activeLabel ) : tr("%1 (failed)").arg( request.group );
+		}
+		if( pending )
+		{
+			return statusActive ? tr("%1 (update unconfirmed)").arg( activeLabel ) : tr("%1 (unconfirmed)").arg( request.group );
+		}
+		return request.group;
+	}
+	return statusActive ? activeLabel : tr("Not blocked");
 }
 
 
@@ -144,33 +187,42 @@ AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& 
 	targetsLayout->addWidget( m_targets );
 	form->addRow( tr("Target computers"), targetsContainer );
 
-	bool hasPreselection = false;
+	QSet<QStringList> rememberedAssignments;
+	bool hasNewTarget = false;
+	QHash<QString, QTreeWidgetItem*> locationNodes;
+	QHash<QString, int> labelTotalCounts;
+	QSet<QString> seenKeys;
 	for( const auto& entry : m_targetEntries )
 	{
-		if( entry.preselected )
+		const auto locationName = entry.location.isEmpty() ? tr("Ungrouped") : entry.location;
+		const auto locationKey = entry.locationKey.isEmpty() ? locationName : entry.locationKey;
+		if( seenKeys.contains( locationKey ) == false )
 		{
-			hasPreselection = true;
-			break;
+			seenKeys.insert( locationKey );
+			labelTotalCounts[locationName] += 1;
 		}
 	}
 
-	QSet<QStringList> rememberedAssignments;
-	bool hasNewTarget = false;
-	QMap<QString, QTreeWidgetItem*> locationNodes;
+	QHash<QString, int> labelSeenCounts;
 	m_targetItems.reserve( m_targetEntries.size() );
 	for( int row = 0; row < m_targetEntries.size(); ++row )
 	{
 		const auto& entry = m_targetEntries.at( row );
 		const auto locationName = entry.location.isEmpty() ? tr("Ungrouped") : entry.location;
-		auto* locationItem = locationNodes.value( locationName, nullptr );
+		const auto locationKey = entry.locationKey.isEmpty() ? locationName : entry.locationKey;
+		auto* locationItem = locationNodes.value( locationKey, nullptr );
 		if( locationItem == nullptr )
 		{
+			const int duplicateIndex = ++labelSeenCounts[locationName];
+			const auto displayLocation = labelTotalCounts.value( locationName ) > 1
+					? QStringLiteral("%1 #%2").arg( locationName ).arg( duplicateIndex )
+					: locationName;
 			locationItem = new QTreeWidgetItem( m_targets );
 			locationItem->setData( 0, Qt::UserRole, -1 );
-			locationItem->setData( 0, Qt::UserRole + 1, locationName );
+			locationItem->setData( 0, Qt::UserRole + 1, displayLocation );
 			locationItem->setFlags( Qt::ItemIsEnabled | Qt::ItemIsUserCheckable );
 			locationItem->setCheckState( 0, Qt::Unchecked );
-			locationNodes.insert( locationName, locationItem );
+			locationNodes.insert( locationKey, locationItem );
 			m_locationItems.append( locationItem );
 		}
 
@@ -178,7 +230,8 @@ AccessBlockApplyDialog::AccessBlockApplyDialog( const AccessBlockGroupSettings& 
 		item->setData( 0, Qt::UserRole, row );
 		item->setText( 0, entry.online ? entry.name : tr("%1 (offline)").arg( entry.name ) );
 		item->setFlags( entry.online ? ( Qt::ItemIsEnabled | Qt::ItemIsUserCheckable ) : Qt::ItemIsUserCheckable );
-		const bool checked = entry.online && ( hasPreselection == false || entry.preselected );
+		// Only pre-check explicitly preselected online targets to prevent accidental mass block/unblock.
+		const bool checked = entry.online && entry.preselected;
 		item->setCheckState( 0, checked ? Qt::Checked : Qt::Unchecked );
 		m_targetItems.append( item );
 

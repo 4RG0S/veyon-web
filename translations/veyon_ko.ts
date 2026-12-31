@@ -58,6 +58,34 @@
         <translation>%1 (실패)</translation>
     </message>
     <message>
+        <source>%1 (unblock failed)</source>
+        <translation>%1 (해제 실패)</translation>
+    </message>
+    <message>
+        <source>Unblock failed</source>
+        <translation>해제 실패</translation>
+    </message>
+    <message>
+        <source>%1 (unblock unconfirmed)</source>
+        <translation>%1 (해제 미확인)</translation>
+    </message>
+    <message>
+        <source>Unblock unconfirmed</source>
+        <translation>해제 미확인</translation>
+    </message>
+    <message>
+        <source>%1 (apply failed)</source>
+        <translation>%1 (적용 실패)</translation>
+    </message>
+    <message>
+        <source>%1 (update unconfirmed)</source>
+        <translation>%1 (변경 미확인)</translation>
+    </message>
+    <message>
+        <source>%1 (unconfirmed)</source>
+        <translation>%1 (미확인)</translation>
+    </message>
+    <message>
         <source>%1 +%2</source>
         <translation>%1 외 %2건</translation>
     </message>
