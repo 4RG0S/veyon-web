@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
+#include <QHash>
 #include <QJsonArray>
 #include <QStringList>
 
@@ -12,6 +13,7 @@ public:
 	const QJsonArray& services() const { return m_services; }
 	QString revision() const { return m_revision; }
 	QString error() const { return m_error; }
+	QStringList resolveServiceIds( const QStringList& serviceIds ) const;
 	QStringList urls( const QStringList& serviceIds, QString* error ) const;
 	QStringList effectiveUrls( const QStringList& manualUrls, const QStringList& serviceIds, QString* error ) const;
 
@@ -24,6 +26,7 @@ public:
 private:
 	AccessBlockCatalog();
 	QJsonArray m_services;
+	QHash<QString, QStringList> m_retired;
 	QString m_revision;
 	QString m_error;
 };

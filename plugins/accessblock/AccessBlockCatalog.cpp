@@ -51,10 +51,58 @@ AccessBlockCatalog::AccessBlockCatalog()
 			}
 		}
 	}
+	QHash<QString, QStringList> retired;
+	if( root.contains( QStringLiteral("retired") ) )
+	{
+		const auto retiredValue = root.value( QStringLiteral("retired") );
+		if( !retiredValue.isObject() )
+		{
+			return;
+		}
+		const auto retiredObject = retiredValue.toObject();
+		for( auto it = retiredObject.constBegin(); it != retiredObject.constEnd(); ++it )
+		{
+			if( it.key().isEmpty() || ids.contains( it.key() ) || !it.value().isArray() )
+			{
+				return;
+			}
+			QStringList replacements;
+			for( const auto& entry : it.value().toArray() )
+			{
+				const auto target = entry.toString();
+				if( !entry.isString() || !ids.contains( target ) )
+				{
+					return;
+				}
+				replacements.append( target );
+			}
+			retired.insert( it.key(), AccessBlockGroupSettings::uniqueRules( replacements ) );
+		}
+	}
 	m_services = services;
+	m_retired = retired;
 	m_revision = root.value( QStringLiteral("sources") ).toObject()
 			.value( QStringLiteral("dlc") ).toObject().value( QStringLiteral("commit") ).toString();
 	m_error.clear();
+}
+
+
+QStringList AccessBlockCatalog::resolveServiceIds( const QStringList& serviceIds ) const
+{
+	QStringList resolved;
+	for( const auto& id : serviceIds )
+	{
+		const auto retiredIt = m_retired.constFind( id );
+		if( retiredIt != m_retired.constEnd() )
+		{
+			resolved.append( retiredIt.value() );
+		}
+		else
+		{
+			resolved.append( id );
+		}
+	}
+	return AccessBlockGroupSettings::uniqueRules( resolved );
 }
 
 
@@ -75,9 +123,10 @@ QStringList AccessBlockCatalog::urls( const QStringList& serviceIds, QString* er
 		*error = m_error;
 		return {};
 	}
+	const auto resolvedIds = resolveServiceIds( serviceIds );
 	QSet<QString> suffixes;
 	QSet<QString> exactHosts;
-	for( const auto& id : serviceIds )
+	for( const auto& id : resolvedIds )
 	{
 		bool found = false;
 		for( const auto& value : m_services )
