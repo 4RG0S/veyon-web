@@ -91,8 +91,6 @@ AI 서비스 / LLM
 
 <kbd>도메인 · URL 패턴</kbd> &nbsp; <kbd>IP · CIDR</kbd> &nbsp; <kbd>실행 파일 (.exe)</kbd>
 
-> 카탈로그는 [`domain-list-community`](https://github.com/v2fly/domain-list-community)와 [Public Suffix List](https://publicsuffix.org/)를 고정 커밋과 SHA-256으로 검증해 만든 뒤 바이너리에 넣어 둡니다. 포함 범위와 갱신 방법은 [docs/ACCESSBLOCK_CATALOG.md](docs/ACCESSBLOCK_CATALOG.md)에 정리해 두었습니다.
-
 ---
 
 ## 차단 아키텍처
