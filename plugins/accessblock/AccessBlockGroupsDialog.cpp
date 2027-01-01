@@ -226,9 +226,17 @@ void AccessBlockGroupsDialog::removeGroup()
 	const auto computerIds = m_settings.assignments.keys();
 	for( const auto& computerId : computerIds )
 	{
-		if( m_settings.assignments.value( computerId ).toString() == id )
+		auto assigned = AccessBlockGroupSettings::assignedGroupIds( m_settings.assignments.value( computerId ) );
+		if( assigned.removeAll( id ) > 0 )
 		{
-			m_settings.assignments.remove( computerId );
+			if( assigned.isEmpty() )
+			{
+				m_settings.assignments.remove( computerId );
+			}
+			else
+			{
+				m_settings.assignments.insert( computerId, AccessBlockGroupSettings::assignmentValue( assigned ) );
+			}
 		}
 	}
 	const auto row = m_groups->currentRow();
