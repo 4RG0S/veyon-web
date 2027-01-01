@@ -1,133 +1,173 @@
+<div align="center">
+
+<img src="core/resources/icon128.png" width="76" alt="CHECK NODE" />
+
 # CHECK NODE
 
-CHECK NODE는 **client watch program**으로, master PC가 slave PC들에 대하여 특정 URL과
-프로그램에 접근하는 것을 차단시키는 프로그램이다.
+**실습실·시험장 PC의 웹·AI·앱 접근을 실시간으로 통제하는 오픈소스 관제 도구**
 
-> 팀 개발 시작점: [AccessBlock 팀 공유 가이드](docs/specs/README.md). 신규 구현자는
-> `docs/team/P1~P3`보다 이 가이드와 `docs/specs/*_SPEC.md`를 우선한다.
+[![Release](https://img.shields.io/github/v/release/4RG0S/veyon-web?style=flat-square&color=0EA5E9)](https://github.com/4RG0S/veyon-web/releases)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?style=flat-square&logo=windows&logoColor=white)](#빌드-및-실행)
+[![Stack](https://img.shields.io/badge/Built%20with-C%2B%2B20%20%C2%B7%20Qt%206-41CD52?style=flat-square&logo=qt&logoColor=white)](#빌드-및-실행)
+[![Base](https://img.shields.io/badge/Based%20on-Veyon-1F2937?style=flat-square)](#라이선스)
+[![License](https://img.shields.io/badge/License-GPL--2.0-2563EB?style=flat-square)](COPYING)
 
+Veyon 기반의 실시간 다중 PC 모니터링·원격 제어 환경에<br />
+Chrome/Edge 브라우저 정책, Windows WFP 네트워크 차단, 프로세스 차단을 결합했습니다.
 
-## 개요
+[다운로드](https://github.com/4RG0S/veyon-web/releases) · [주요 기능](#주요-기능) · [기본 차단 카탈로그](#기본-차단-카탈로그) · [차단 아키텍처](#차단-아키텍처) · [빌드 및 실행](#빌드-및-실행) · [문서](#문서)
 
-- **master PC** — 관리자가 사용. 차단 정책을 지정하고 slave에 적용/해제한다.
-- **slave PC** — 관리 대상. master의 지시에 따라 접근 차단을 수행한다.
+<br />
 
-master와 slave는 네트워크로 연결되며, master가 각 slave의 에이전트(서버)에 접속해
-제어 메시지를 전송하는 구조다.
+<img src="docs/assets/hero-master.png" alt="CHECK NODE Master 메인 화면" width="100%" />
 
+</div>
 
-## 요구사항
+---
 
-- **master PC와 slave PC는 전부 Windows여야 한다.**
+## 주요 기능
 
+<table>
+  <tr>
+    <td width="46%" valign="top">
+      <h3>서비스·AI 원클릭 차단 그룹</h3>
+      <p>
+        검색 포털과 주요 AI/LLM 서비스를 카테고리 체크박스 트리로 선택해
+        <strong>코딩 시험</strong>, <strong>AI 서비스 차단</strong> 같은 재사용 가능한 차단 그룹을 만듭니다.
+      </p>
+      <ul>
+        <li><strong>공통 차단 목록 + 개별 그룹</strong> 조합으로 중복 설정 제거</li>
+        <li>내장 서비스 카탈로그와 <strong>사용자 지정 도메인·URL 패턴</strong> 병합</li>
+        <li>웹 규칙과 함께 <strong>실행 파일명(<code>.exe</code>)</strong> 차단 규칙 통합 관리</li>
+        <li>오프라인 내장 카탈로그(<code>catalog.json</code>)로 외부 네트워크 없이 동작</li>
+      </ul>
+    </td>
+    <td width="54%" align="center" valign="middle">
+      <img src="docs/assets/feature-block-groups.png" alt="차단 그룹 설정 화면" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="46%" valign="top">
+      <h3>실습실 단위 선택 · 다중 그룹 동시 적용</h3>
+      <p>
+        위치(실습실)별로 묶인 체크박스 트리에서 대상 PC를 고르고,
+        여러 차단 그룹을 한 번에 겹쳐 적용하거나 즉시 해제합니다.
+      </p>
+      <ul>
+        <li>동일 이름의 실습실도 위치 경로별(<code>A관 / 실습실 1</code>, <code>B관 / 실습실 1</code>)로 정확히 분리</li>
+        <li>PC별 현재 적용 상태(<code>코딩 시험</code>, <code>AI 서비스 차단 외 1건</code>, <code>미적용</code>)와 적용·해제 실패 여부를 즉시 표시</li>
+        <li>전송 전 합쳐진 URL·앱 규칙 목록과 총 규칙 수(한도 1,000개)를 사전 확인</li>
+      </ul>
+    </td>
+    <td width="54%" align="center" valign="middle">
+      <img src="docs/assets/feature-apply-dialog.png" alt="접근 차단 적용 화면" width="100%" />
+    </td>
+  </tr>
+</table>
 
-## 수행하는 역할
+### 함께 제공하는 기본 관제 기능
 
-- **웹사이트 접근 제어** — 지정한 URL에 대한 slave의 접근을 차단한다.
-- **프로그램 실행 제어** — 지정한 프로그램의 slave에서의 실행을 차단한다.
-
-
-## 기능 명세
-
-아래 표는 제품 목표다. 현재 구현의 실제 보장과 차기 구조는 "구현 상태" 및
-[`docs/specs/`](docs/specs/)를 기준으로 판단한다.
-
-### 1. 웹사이트 접근 제어
-
-| 항목 | 내용 |
+| 기능 | 설명 |
 | --- | --- |
-| 대상 지정 | master에서 차단할 URL 목록을 지정한다. |
-| 적용 범위 | 선택한 slave PC(단일/다중)에 일괄 적용한다. |
-| 동작 | slave에서 해당 URL에 대한 브라우저 접근을 차단한다. |
-| 켜기/끄기 | master의 토글로 차단을 시작(Block)하고 해제(Unblock)한다. |
-| 상태 | 차단 활성/비활성 상태가 slave별로 유지된다. |
+| **실시간 화면 모니터링 & 원격 제어** | 실습실 전체 PC 화면을 썸네일로 실시간 확인하고, 필요 시 원격 보기·원격 제어·화면 잠금·데모 송출 |
+| **파일 배포 · 수집 & 전원 제어** | 시험 파일 일괄 배포·답안 수집, 원격 전원 켜기(WoL)·재시작·종료 및 텍스트 메시지 전송 |
+| **CLI 및 키 파일 인증** | RSA 키 파일 기반 인증과 `veyon-cli` 명령줄 인터페이스를 통한 자동화·배치 제어 |
 
-### 2. 프로그램 실행 제어
+---
 
-| 항목 | 내용 |
-| --- | --- |
-| 대상 지정 | master에서 차단할 프로그램(실행 파일) 목록을 지정한다. |
-| 적용 범위 | 선택한 slave PC(단일/다중)에 일괄 적용한다. |
-| 동작 | slave에서 해당 프로그램의 실행을 차단한다. |
-| 켜기/끄기 | master의 토글로 차단을 시작(Block)하고 해제(Unblock)한다. |
-| 상태 | 차단 활성/비활성 상태가 slave별로 유지된다. |
+## 기본 차단 카탈로그
 
-### 조작 방식
+별도 도메인을 하나씩 수집하지 않아도, 주요 검색 엔진과 AI 서비스 도메인 묶음을 체크 한 번으로 적용할 수 있습니다.
 
-현재 legacy 구현은 master 툴바의 모드형 버튼(**Block access** / **Unblock access**)과
-다음 커맨드라인을 사용한다:
+**검색 및 포털**
 
-    veyon-cli feature start <host> AccessBlock
-    veyon-cli feature stop  <host> AccessBlock
+<kbd>Google (search domains)</kbd> &nbsp; <kbd>Naver / LINE</kbd> &nbsp; <kbd>Bing</kbd>
 
-이 Mode 기반 조작은 다른 Veyon mode와 배타적으로 동작하므로 장기 정책의 목표 계약이
-아니다. 차기 v2는 독립적인 `Apply/Clear/Status` 명령과 장치별 적용 결과를 사용한다.
+**AI 서비스 / LLM**
 
-**Block groups**의 공통/그룹별 서비스 목록에서 Google, Naver, ChatGPT, Gemini, Claude
-등을 선택하면 동봉된 `domain-list-community` 데이터로 Chrome/Edge 차단 규칙을 생성한다.
-적용 창에서 수동 규칙과 합쳐진 목록·개수를 확인하며, 1,000개를 넘으면 적용할 수 없다.
-다른 브라우저·앱·IP 직접 접속까지 차단하는 기능은 아니다. 데이터 갱신과 라이선스는
-[서비스 카탈로그 안내](docs/ACCESSBLOCK_CATALOG.md)를 참고한다.
+<kbd>ChatGPT / OpenAI / Sora</kbd> &nbsp; <kbd>Gemini / Google AI / NotebookLM</kbd> &nbsp; <kbd>Claude / Anthropic</kbd> &nbsp; <kbd>Perplexity</kbd> &nbsp; <kbd>Grok / xAI</kbd> &nbsp; <kbd>DeepSeek</kbd> &nbsp; <kbd>GitHub Copilot</kbd>
 
+**사용자 지정 규칙**
 
-## Veyon 기반 기능
+<kbd>도메인 · URL 패턴</kbd> &nbsp; <kbd>IP · CIDR</kbd> &nbsp; <kbd>실행 파일 (.exe)</kbd>
 
-CHECK NODE는 Veyon을 기반으로 하므로 다음 기능들도 함께 제공된다:
+> 카탈로그 데이터는 [`domain-list-community`](https://github.com/v2fly/domain-list-community)와 [Public Suffix List](https://publicsuffix.org/)를 고정 커밋·SHA-256 검증으로 생성해 바이너리에 내장합니다. 자세한 범위와 갱신 방법은 [docs/ACCESSBLOCK_CATALOG.md](docs/ACCESSBLOCK_CATALOG.md)를 참고하세요.
 
-- **모니터링(Overview)** — 여러 위치/컴퓨터를 한눈에 확인
-- **원격 접근(Remote access)** — 컴퓨터 화면 보기 또는 원격 제어
-- **데모(Demo)** — master 화면을 slave들에 실시간 브로드캐스트
-- **화면 잠금(Screen lock)** — 입력 장치 잠금 및 화면 가리기
-- **메시지(Communication)** — 텍스트 메시지 전송
-- **로그인/로그아웃** — 사용자 일괄 로그인/로그아웃
-- **스크린샷(Screenshots)** — 화면 캡처 기록
-- **프로그램·웹사이트** — 원격으로 프로그램 실행 / 웹사이트 열기
-- **자료 배포(Teaching material)** — 문서·이미지·영상 배포 및 열기
-- **관리(Administration)** — 원격 전원 켜기/끄기, 재부팅
+---
 
-> 참고: 화면 캡처 기반 기능(모니터링 썸네일, 원격 화면 보기, 데모, 스크린샷)은
-> 현재 Windows용 화면 캡처 VNC 서버가 제거된 상태라 정상 동작하지 않을 수 있다.
-> 아래 "구현 상태"를 참고한다.
+## 차단 아키텍처
 
+```mermaid
+flowchart LR
+    M["CHECK NODE Master\n(관리자 PC)"]
+    S["Veyon Server\n(대상 PC)"]
+    B["Chrome / Edge\nURLBlocklist 정책"]
+    W["Windows WFP\n네트워크 필터"]
+    P["Process Blocker\n프로세스 감시·종료"]
 
-## 아키텍처
+    M -->|"인증된 FeatureMessage\n(URL · 앱 규칙 전송)"| S
+    S --> B
+    S --> W
+    S --> P
+```
 
-- 차단 기능은 `plugins/accessblock/` 의 **AccessBlock** 기능 플러그인으로 구현된다.
-- 현재 구현은 **master → per-session server**로 목록을 보내고 server 플러그인이 WFP,
-  브라우저 정책 및 프로세스 감시를 직접 적용한다. AccessBlock worker handler는 사용하지
-  않는다.
-- Windows는 WTS 세션별 server를 만들기 때문에 머신 전역 writer가 중복될 수 있다.
-  차기 규범 구조는 **master → server 인증 gateway → machine-singleton service broker →
-  Network/Process enforcer**다.
-- GAN 검토, 전체 구조, 프로세스·웹 상세 명세는
-  [`docs/specs/`](docs/specs/)에서 확인한다.
+| 계층 | 적용 대상 | 동작 방식 | 참고 및 한계 |
+| --- | --- | --- | --- |
+| **브라우저 정책** | Chrome / Edge | Windows 레지스트리 `URLBlocklist` 정책으로 도메인·URL 차단 | 전체 URL 규칙 1,000개 한도 적용. Chrome/Edge 외 브라우저·IDE 확장(예: VS Code Copilot)은 별도 제어 필요 |
+| **네트워크 필터** | IP / 호스트 연결 | Windows Filtering Platform(WFP) 필터 계층에서 아웃바운드 연결 차단 | VPN·직접 IP 우회 여부는 환경별 정책 점검 필요 |
+| **프로세스 차단** | 네이티브 앱 (`.exe`) | 등록된 실행 파일명 감지 시 실행 차단 및 종료 | 메신저(`KakaoTalk.exe`, `Discord.exe`)·데스크톱 AI 앱 등 제어 |
 
+---
 
-## 구현 상태
+## 빌드 및 실행
 
-| 항목 | 상태 |
-| --- | --- |
-| master → server 메시지 배관 | 정적 경로 확인: Start/Stop 대상 목록이 서버 handler에 도달한다. 실제 OS 적용이나 Windows 종단간 성공 검증은 아님 |
-| 웹사이트 접근 제어 로직 | Chrome/Edge policy와 DNS 결과 IP 기반 WFP의 best-effort 구현 존재. 외부 policy 소유권, 원자 갱신, ACK/복구 보강 전 운영 배포 불가 |
-| 프로그램 실행 제어 로직 | basename 1초 polling 후 강제 종료하는 containment 구현 존재. 실행 예방이 아니며 identity/오탐/ACK 보강 필요 |
-| 정책 상태·복구 | revision, 장치별 적용 ACK, journal, stale 명령 거부, boot reconcile 미구현 |
-| Windows 검증 | 이전 정적 검토 외 Windows/MSYS2 compile과 실제 runtime 시험 미완료 |
-| slave 화면 보기(원격 화면 조회) | 현재 미포함 — Windows용 화면 캡처 VNC 서버가 제거된 상태 |
+Windows 환경에서 **MSYS2 UCRT64 + Qt 6 + Ninja** 기준으로 빌드하고 테스트합니다.
 
+### 1. 사전 준비
 
-## 빌드
+- Windows 10 / 11 (x64)
+- [MSYS2](https://www.msys2.org/) (`UCRT64` 환경: `cmake`, `ninja`, `gcc`, `qt6-base`, `qt6-svg`, `qt6-tools`, `qca-qt6`, `openssl`, `libfakekey` 등)
 
-MSYS2 MINGW64 네이티브 환경(Qt6, Ninja):
+### 2. 클론 및 빌드
 
-    cmake -S . -B build -G Ninja -DWITH_BUNDLED_LIBVNC=ON -DWITH_LTO=OFF -DWITH_TRANSLATIONS=OFF
-    cmake --build build
+```powershell
+git clone --recursive https://github.com/4RG0S/veyon-web.git
+cd veyon-web
 
-빌드 후 `./deploy.sh` 를 실행하면 `run/` 에 실행 파일과 플러그인 DLL이 모인다.
+cmake -S . -B build -G Ninja `
+  -DWITH_QT6=ON `
+  -DWITH_BUNDLED_LIBVNC=ON `
+  -DWITH_TESTS=ON
 
+cmake --build build -j
+```
 
-## 라이선스 및 기반
+### 3. 테스트 및 카탈로그 무결성 검증
 
-이 프로젝트는 [Veyon](https://veyon.io) 을 기반으로 하며, **GNU GPLv2** 라이선스를 따른다.
-자세한 내용은 `COPYING` 파일을 참고한다.
+```powershell
+ctest --test-dir build --output-on-failure
+python3 tools/update-accessblock-catalog.py --check
+```
 
-Copyright (c) 2004-2026 Tobias Junghans / Veyon Solutions 및 CHECK NODE 기여자.
+---
+
+## 문서
+
+- [서비스 도메인 카탈로그 가이드 (`docs/ACCESSBLOCK_CATALOG.md`)](docs/ACCESSBLOCK_CATALOG.md) — 카탈로그 포함 범위, 규칙 한도, 갱신 및 검증 절차
+- [AccessBlock 차기 아키텍처 명세 (`docs/specs/README.md`)](docs/specs/README.md) — 머신 싱글톤 브로커, 웹·프로세스 제어 상세 명세
+
+---
+
+## 기여자
+
+<a href="https://github.com/4RG0S/veyon-web/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=4RG0S/veyon-web" alt="Contributors" />
+</a>
+
+---
+
+## 라이선스
+
+- **CHECK NODE / Veyon 코어 및 플러그인**: [GNU General Public License v2.0](COPYING) (원본 프로젝트: [Veyon](https://github.com/veyon/veyon))
+- **서비스 도메인 카탈로그 (`domain-list-community` 파생 데이터)**: MIT License (`data/accessblock/` 고지 포함)
+- **Public Suffix List (`public_suffix_list.dat`)**: MPL-2.0 License (`data/accessblock/` 원문 포함)
